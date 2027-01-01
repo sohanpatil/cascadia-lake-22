@@ -52,7 +52,12 @@ function fitHead17(T,neck,person,lid,attention){
   const ao=shade*(1-.30*orbital-.46*nostril-.33*bell(y-6.604,.018)*bell(h,.195))*
     (1-.43*lash-.18*trough-.14*corner)
   const flush=cheek*.059+alar*.071+lip*.059+.13*corner+.026*malar30
-  rgb.push(ao*(1+flush),ao*(1-.47*flush),ao*(1-.21*flush))
+  // Warm the vermilion edge without painting the mouth onto the mesh.
+  // Occlusion in the philtrum and under the lower lip moves with the jaw.
+  const groove31=bell(y-6.728,.071)*bell(h,.04)
+  const roll31=bell(y-6.466,.036)*bell(h,.17)
+  const relief31=1-.14*groove31-.21*roll31+.075*rim
+  rgb.push(ao*relief31*(1+flush),ao*relief31*(1-.47*flush),ao*relief31*(1-.21*flush))
   // Compress both lid loops to a shared crease when blinking. The brow
   // remains anchored and the inner surface follows the edge of the lid.
   const close=sat((.16-Math.abs(ex))/.058)*sat((.135-Math.abs(ey))/.077)*sat((z-1.28)*16)
@@ -194,7 +199,16 @@ function dress17(limbs,neck,body,head,bag,person,rig){
     const clearance=arm?.029:.021
     const ease=Math.min(1,(t-.025)*5,(.975-t)*5)
     const d=Math.min(.006,Math.max(-.008,(skin+clearance-r)*.33))*ease
-    p.setXYZ(i,x*(1+d/r),y,z*(1+d/r))
+    // Fold cloth into a double-felled outseam. The seam deforms with
+    // the fitted joint compression targets baked after this operation.
+    const seam31=z+(arm?.016:.008)*Math.sin(5*t+.2*L.s);
+    const out31=ease*Math.max(0,x*L.s/r);
+    const welt31=out31*Math.exp(-((seam31/.007)**2));
+    const pin31=out31*Math.exp(-(((seam31-.011)/.006)**2));
+    const tuck31=.0026*welt31-.0022*pin31;
+    const c=g.attributes.color,shade=1-.22*pin31+.13*welt31;
+    c.setXYZ(i,c.getX(i)*shade,c.getY(i)*shade,c.getZ(i)*shade);
+    p.setXYZ(i,x*(1+(d+tuck31)/r),y,z*(1+(d+tuck31)/r))
    }
    g.computeVertexNormals()
   }

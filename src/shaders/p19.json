@@ -61,17 +61,9 @@
     "matrix": 0
    },
    {
-    "name": "air25",
-    "type": "vec3",
-    "offset": 320,
-    "count": 1,
-    "stride": 0,
-    "matrix": 0
-   },
-   {
     "name": "sec25",
     "type": "float",
-    "offset": 332,
+    "offset": 320,
     "count": 1,
     "stride": 0,
     "matrix": 0
@@ -79,7 +71,7 @@
    {
     "name": "weather25",
     "type": "float",
-    "offset": 336,
+    "offset": 324,
     "count": 1,
     "stride": 0,
     "matrix": 0
@@ -87,7 +79,15 @@
    {
     "name": "level25",
     "type": "float",
-    "offset": 340,
+    "offset": 328,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "air25",
+    "type": "vec3",
+    "offset": 336,
     "count": 1,
     "stride": 0,
     "matrix": 0
@@ -95,7 +95,7 @@
    {
     "name": "aperture25",
     "type": "float",
-    "offset": 344,
+    "offset": 348,
     "count": 1,
     "stride": 0,
     "matrix": 0
@@ -177,17 +177,9 @@
     "matrix": 0
    },
    {
-    "name": "air25",
-    "type": "vec3",
-    "offset": 320,
-    "count": 1,
-    "stride": 0,
-    "matrix": 0
-   },
-   {
     "name": "sec25",
     "type": "float",
-    "offset": 332,
+    "offset": 320,
     "count": 1,
     "stride": 0,
     "matrix": 0
@@ -195,7 +187,7 @@
    {
     "name": "weather25",
     "type": "float",
-    "offset": 336,
+    "offset": 324,
     "count": 1,
     "stride": 0,
     "matrix": 0
@@ -203,7 +195,15 @@
    {
     "name": "level25",
     "type": "float",
-    "offset": 340,
+    "offset": 328,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "air25",
+    "type": "vec3",
+    "offset": 336,
     "count": 1,
     "stride": 0,
     "matrix": 0
@@ -211,7 +211,7 @@
    {
     "name": "aperture25",
     "type": "float",
-    "offset": 344,
+    "offset": 348,
     "count": 1,
     "stride": 0,
     "matrix": 0

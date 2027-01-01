@@ -171,8 +171,8 @@ T.ShaderChunk.fog_fragment=`
  }
 #endif`
 scene.background=new T.Color(0xb6c5c6);scene.fog=new T.FogExp2(0xb5c5c7,.043);
-scene.add(new T.HemisphereLight(0xe7f3ff,0xb7a895,2.24));
-let sun=new T.DirectionalLight(0xfff8ef,2.39);sun.position.set(3,8,-8);scene.add(sun);
+scene.add(new T.HemisphereLight(0xe7f3ff,0xb7a895,2.69));
+let sun=new T.DirectionalLight(0xfff8ef,2.63);sun.position.set(3,8,-8);scene.add(sun);
 const textures={},loader=new T.TextureLoader();
 function tex(n){if(textures[n])return textures[n];let t=textures[n]=loader.load(maps[n]);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=n==='trail'?4:n.endsWith("N")?1:2;if(!n.endsWith('N'))t.colorSpace=T.SRGBColorSpace;return t}
 const data25=typeof cache25==='undefined'?null:cache25
@@ -783,6 +783,7 @@ Array.from(el('party').children).forEach((b,i)=>b.onclick=()=>pick(i))
 Array.from(el('playtype').children).forEach((b,i)=>b.onclick=()=>{game=i;pick(0)})
 Array.from(el('modes').children).forEach((b,i)=>b.onclick=()=>{mode=i;updatePack()})
 function show(next){
+ if(lens31.active)lens31.close()
  if(next!=='play')journal30.cancel()
  if(next==='pause')showChart21('pauseRoute',-Math.max(...people.map(q=>q.z)))
  state=next;trailAudio.change(next);keys.clear();drag=false;for(const q of people)releaseBrace(q)
@@ -866,7 +867,7 @@ function exchange(p,q,kind){
  perform(p,kind,'give',q);perform(q,kind,'take',p)
 }
 function consume(i,p=player){
- if(state!=='play'||p.busy>0||p.fall>0||p.slide||p.arrived)return
+ if(state!=='play'||p.assist23?.kind==='stand'||p.busy>0||p.fall>0||p.slide||p.arrived)return
  if(p.speed>1.55)return notify('Slow down to use supplies',1,p)
  if(!p.items[i])return notify('No '+goods[i].name.toLowerCase()+' left',1.5,p)
  if(p.energy>p.cap-5&&(!i||p.balance>.9))return notify('Save it for later',1.5,p)
@@ -877,7 +878,7 @@ function consume(i,p=player){
 function teamAction(code){
  if(game!==1||state!=='play')return
  const [a,b]=people
- if(people.some(p=>p.fall||p.slide||p.busy))return
+ if(people.some(p=>p.fall||p.slide||p.busy||p.assist23?.kind==="stand"))return
  if(people.some(p=>p.speed>1.55))return notify("Slow down to use gear")
  if(Math.hypot(a.x-b.x,a.z-b.z)>2&&!(code==='KeyT'&&people.some(q=>!q.energy)))return notify('Move together first')
  if(code==='KeyT'){
@@ -894,7 +895,7 @@ function teamAction(code){
 function pass(from,item){
  if(game!==1||state!=='play')return
  let p=people[from],q=people[1-from]
- if(p.fall||q.fall||p.slide||q.slide||p.busy||q.busy)return
+ if(p.fall||q.fall||p.slide||q.slide||p.busy||q.busy||p.assist23?.kind==="stand")return
  if(max(q.speed,p.speed)>1.55)return notify('Slow down to share',1,p)
  if(q.energy>0&&Math.hypot(p.x-q.x,p.z-q.z)>2)return notify('Move closer to share',2,p)
  if(!p.items[item]||q.items[item]>=4)return notify('Check pack supply and space',2,p)
@@ -911,16 +912,26 @@ onkeydown=e=>{
  if(e.repeat)return
  const k=e.code
  if(k==='Enter'&&state==='pack')return begin()
+ if(lens31.active)return lens31.input(k)
+ if(k==='KeyX')return lens31.open()
+ if(k==='Digit5'||k==='Digit0'){
+  if(state!=='play'||game!==1)return
+  const q=people[k==='Digit5'?0:1]
+  if(!q.fall&&!q.slide&&!q.busy&&!q.assist23&&!q.point31){
+   q.point31=1.7;q.bearing31=q.yaw+clamp(look,-1.2,1.2)
+  }
+  return
+ }
  if(k==='KeyB')return journal30.snap()
  if(k==='KeyV')return cycleDisplay18()
  if(k==='KeyM')return trailAudio.toggle()
  if(k==='KeyR'&&(state==='pause'||state==='done'))return reset()
  if(k==='Escape')return togglePause()
  if(state!=='play')return
- if(['KeyW','KeyA','KeyS','KeyD'].includes(k))player.regroup=false
+ if(resumeStep31(player,['KeyW','KeyA','KeyS','KeyD'],k))player.regroup=false
  if(game===1){
   if(['KeyF','KeyG','KeyT'].includes(k))teamAction(k)
-  if(['KeyI','KeyJ','KeyK','KeyL'].includes(k))people[1].regroup=false
+  if(resumeStep31(people[1],['KeyI','KeyJ','KeyK','KeyL'],k))people[1].regroup=false
   if(k==='Digit8'||k==='Digit9')consume(k==='Digit8'?0:1,people[1])
   if(k==='Digit3'||k==='Digit4')pass(0,k==='Digit3'?0:1)
   if(k==='Digit6'||k==='Digit7')pass(1,k==='Digit6'?0:1)
@@ -937,7 +948,10 @@ onkeydown=e=>{
  if(k==='KeyH'&&!people.some(p=>p.slide)){hide=!hide;el('ui').hidden=hide}
  if(k==='Digit1'||k==='Digit2')consume(k==='Digit1'?0:1)
  if(k==='KeyC')recenter()
- if(k==='Minus'||k==='Equal')zoom(k==='Minus'?-3:3)
+ if(k==='Minus'||k==='Equal')zoom(k==='Minus'?3:-3)
+}
+function resumeStep31(q,dirs,key){
+ return q?.regroup&&!q.fall&&dirs.includes(key)&&!dirs.some(d=>keys.has(d))
 }
 function releaseBrace(p){
  if(!p)return
@@ -947,12 +961,12 @@ function releaseBrace(p){
  p.braking=0
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')show('pause')})
-onkeyup=e=>{keys.delete(e.code);if(e.code==='Space')releaseBrace(player);if(game===1&&e.code==='KeyU')releaseBrace(people[1]);if(player&&['KeyW','KeyA','KeyS','KeyD'].includes(e.code))player.regroup=false;if(game===1&&people[1]&&['KeyI','KeyJ','KeyK','KeyL'].includes(e.code))people[1].regroup=false};onblur=()=>{keys.clear();drag=false;if(state==='play')show('pause')}
+onkeyup=e=>{keys.delete(e.code);if(e.code==='Space')releaseBrace(player);if(game===1&&e.code==='KeyU')releaseBrace(people[1]);if(player&&resumeStep31(player,['KeyW','KeyA','KeyS','KeyD'],e.code))player.regroup=false;if(game===1&&people[1]&&resumeStep31(people[1],['KeyI','KeyJ','KeyK','KeyL'],e.code))people[1].regroup=false};onblur=()=>{keys.clear();drag=false;if(state==='play')show('pause')}
 const canvas=renderer.domElement
 canvas.onpointerdown=e=>{if(state==='play'){drag=true;canvas.setPointerCapture(e.pointerId)}}
 canvas.onlostpointercapture=canvas.onpointerup=()=>drag=false
-canvas.onpointermove=e=>{if(drag){look=clamp(look-e.movementX*.005,-1.55,1.55);pitch=clamp(pitch-e.movementY*.005,-.88,1.69)}}
-canvas.onwheel=e=>{if(state==='play')zoom(clamp(e.deltaY*.032,-4,4))}
+canvas.onpointermove=e=>{if(drag){if(lens31.active)return lens31.dragBy(e.movementX,e.movementY);look=clamp(look-e.movementX*.005,-1.55,1.55);pitch=clamp(pitch-e.movementY*.005,-.88,1.69)}}
+canvas.onwheel=e=>{if(lens31.active)return lens31.zoomBy(clamp(e.deltaY*.032,-4,4));if(state==='play')zoom(clamp(e.deltaY*.032,-4,4))}
 // Local rain pockets share the contact mask used for boot effects and grip.
 function wetPocket23(d,z){
  if(!wetPocket23.rows){
@@ -993,7 +1007,7 @@ for(let i=0;i<12;i++){
  bc.fillRect(10,i*11,44,4)
  for(let j=0;j<4;j++)bc.fillRect(6+j*14,i*11+4,10,5)
 }
-const stampN=18,stampGeo=new T.BufferGeometry(),stampPos=new T.BufferAttribute(new Float32Array(stampN*45),3),stampUV=[],stampIndex=[],stampColor=new T.BufferAttribute(new Float32Array(stampN*60),4)
+const stampN=128,stampGeo=new T.BufferGeometry(),stampPos=new T.BufferAttribute(new Float32Array(stampN*45),3),stampUV=[],stampIndex=[],stampColor=new T.BufferAttribute(new Float32Array(stampN*60),4)
 for(let i=0;i<stampN;i++)for(let j=0;j<15;j++){
  const k=i*15+j;stampUV.push((j%3)/2,Math.floor(j/3)/4)
  if(j<12&&j%3<2)stampIndex.push(k,k+1,k+3,k+1,k+4,k+3)
@@ -1002,16 +1016,20 @@ stampGeo.setIndex(stampIndex);stampGeo.setAttribute('position',stampPos);stampGe
 const prints=new T.Mesh(stampGeo,new T.MeshBasicMaterial({map:new T.CanvasTexture(bootCanvas),transparent:true,vertexColors:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}))
 prints.frustumCulled=false;scene.add(prints)
 let footIndex=0
-const printMask20=new Float32Array(stampN*15),strength20=new Float32Array(stampN),ages=Array(stampN).fill(100),sprayGeo=new T.BufferGeometry(),sprayPos=new T.BufferAttribute(new Float32Array(72*3),3),splashes=[]
+const printMask20=new Float32Array(stampN*15),strength20=new Float32Array(stampN),ages=Array(stampN).fill(Infinity),life31=new Float32Array(stampN),sprayGeo=new T.BufferGeometry(),sprayPos=new T.BufferAttribute(new Float32Array(72*3),3),splashes=[]
 sprayGeo.setAttribute('position',sprayPos)
 const spray=new T.Points(sprayGeo,new T.PointsMaterial({size:.023,color:0xe4f6ff,opacity:.79,transparent:true,depthWrite:false}));spray.frustumCulled=false;scene.add(spray)
-function clearTracks(){terrain20.clear();prints.visible=false;ages.fill(100);stampColor.array.fill(0);stampColor.needsUpdate=true;splashes.length=0;spray.visible=false}
+function clearTracks(){if(typeof pages!=='undefined')pages.restore31?.();terrain20.clear();prints.visible=false;ages.fill(Infinity);stampPos.clearUpdateRanges();stampColor.array.fill(0);stampColor.needsUpdate=true;splashes.length=0;spray.visible=false}
 function plant(p,X,Y,Z,angle,side){
  if(state!=='play'||fall>0)return
  const i=footIndex++%stampN,cs=cos(angle),sn=sin(angle),wet=deck25(-Z)?weather.pools29>.42:wetAt(X,Z)||poolUnder29(X,Z)>.58
  const contactY20=walk(X,Z),material20=support18(X,Z,contactY20)?.surface||"soil"
  trailAudio.step(p,X,Z,side,wet,material20)
  strength20[i]=terrain20.plant(X,Y,Z,angle,side,wet,p,contactY20,material20)
+ // Soft impressions survive longer than water tracked across planks.
+ const mud31=material20==='soil'&&(wet||weather.wet26>.45)
+ life31[i]=mud31?110:material20==='soil'?48:13
+ if(mud31)strength20[i]=max(.66,strength20[i])
  ages[i]=0;prints.visible=true
  for(let j=0;j<15;j++){
   let u=(j%3-1)*.08,v=Math.floor(j/3)*.08-.105
@@ -1020,7 +1038,8 @@ function plant(p,X,Y,Z,angle,side){
   stampColor.setXYZW(i*15+j,.021,.013,.008,0)
   printMask20[i*15+j]=clamp((.094-abs(yy-contactY20))/.047,0,1)
  }
- stampPos.needsUpdate=true
+ stampPos.addUpdateRange(i*45,45);stampPos.needsUpdate=true
+ stampGeo.setDrawRange(0,Math.min(footIndex,stampN)*48)
  if(wet)for(let k=0;k<20;k++){
   let a=k*2.4,r=.34+Math.random()*.78
   splashes.push([X+.06*cos(a),Y+.03,Z+.09*sin(a),cos(a)*r,.6+Math.random()*1.33,r*sin(a),0])
@@ -1029,12 +1048,12 @@ function plant(p,X,Y,Z,angle,side){
 function tracks(dt){
  terrain20.update(dt)
  let dirty=false,active=false
- for(let i=0;i<stampN;i++)if(ages[i]<13){
+ for(let i=0;i<min(stampN,footIndex);i++)if(ages[i]<life31[i]){
   ages[i]+=dt
-  if(ages[i]<13)active=true
-  if(ages[i]<6.5&&stampColor.getW(i*15+7)>0)continue
+  if(ages[i]<life31[i])active=true
+  if(ages[i]<life31[i]*.82&&stampColor.getW(i*15+7)>0)continue
   dirty=true
-  let alpha=strength20[i]*min(1,max(0,1-ages[i]/13)*2)
+  let alpha=strength20[i]*min(1,max(0,1-ages[i]/life31[i])*5.56)
   for(let j=0;j<15;j++)stampColor.setW(i*15+j,alpha*printMask20[i*15+j])
  }
  prints.visible=active
@@ -1069,7 +1088,7 @@ const up29=new T.Vector3().crossVectors(lightAxis29,right29)
 const focus29=new T.Vector3(),faceDir29=new T.Vector3(),head29=new T.Vector3(),rot29=new T.Quaternion()
 function lightRig29(){
  const shadow=sun.shadow.camera
- const span=game!==1?1.85:2.65
+ const span=game!==1||!people[1]?1.85:abs(people[0].x-people[1].x)>3.6?3.65:2.65
  if(shadow.right!==span){
   Object.assign(shadow,{left:-span,right:span,bottom:-span,top:span})
   shadow.updateProjectionMatrix()
@@ -1147,6 +1166,23 @@ function ledge22(x,z){
 function assistPair23(dt){
  const [a,b]=people
  const old=a.assist23
+ // Let a steady partner pull the injured hiker through the last part of
+ // the rise. Damage and the need to release movement survive the lift.
+ if(a.fall||b.fall){
+  const q=a.fall?a:b,h=q===a?b:a
+  const underway=old?.kind==='stand'
+  if(q.impact&&q.health>0&&q.fall<=1.04&&!h.fall&&!h.slide&&!h.busy&&!h.regroup&&h.health>0&&
+    (underway||(q.fall>.62&&h.energy>3&&h.balance>.54&&h.speed<.65&&!h.recover&&!h.arrived&&
+     keys.has(h.id?'KeyN':'KeyZ')&&Math.hypot(q.x-h.x,q.y-h.y,q.z-h.z)<=1.05))){
+   if(!underway){
+    h.energy-=1.4+loadFrac(q.items);h.assists++;trailAudio.cue(h,'assist')
+   }
+   const start=underway?old.start:q.fall,progress29=clamp(1-(q.fall-dt*1.25)/start,0,1)
+   h.assist23={start,progress29,kind:'stand',role:'anchor',x:q.x,y:q.y,z:q.z}
+   q.assist23={start,progress29,kind:'stand',role:'reach',x:h.x,y:h.y,z:h.z}
+   return
+  }
+ }
  if(old?.kind==='catch'&&a.busy>dt&&b.busy>dt){
   a.assist23.progress29=b.assist23.progress29=1-(min(a.busy,b.busy)-dt)/.65
   return
@@ -1215,7 +1251,7 @@ function move(p,dt){
  if(p.braking>=.38){catchStep(p,true);balance=p.balance;speed=p.speed}
  const teammate=game===1?people[1-p.id]:null
  const locked=p.assist23?.role==='anchor'||fall>0||p.regroup||p.busy>0||p.energy<=0||p.arrived
- if(locked){speed=0;f=s=0;fall=max(0,fall-dt)}
+ if(locked){speed=0;f=s=0;fall=max(0,fall-dt*(p.assist23?.kind==='stand'?1.25:1))}
  const a=Math.atan2(path(z-2)-path(z+2),4),m=Math.hypot(f,s),load=loadFrac(p.items),fatigue=clamp((36-p.energy)/36+.29*max(0,p.exertion-.28),0,1)
  p.packLoad29=load
  const injury=1-p.health/100,route=routes.at(x,z)
@@ -1227,7 +1263,18 @@ function move(p,dt){
   p.footing=shoe25(p,footing13(x,z,walk(x,z),wetAt(x,z),route))
   p.footAge=.09
  }
- const foot=p.footing,grip=foot.grip
+ const foot=p.footing
+ // The low tip of the cedar has a walk-around lane. On descent the same
+ // tip is on the opposite side. Probe before the sole contacts the crown.
+ const d31=station25(-z),u31=(x-path(z))*(z< -6000?-1:1)
+ let log31=0
+ for(const d of logs30)if(abs(d-d31)<.52){
+  log31=(1-smooth21(.8,1.24,u31))*(1-smooth21(.19,.52,abs(d-d31)))
+  break
+ }
+ const slick31=log31*(.22+.78*weather.wet26)
+ const grip=max(.18,foot.grip-.38*slick31)
+ p.grip31=grip;p.cedar31=log31>.1
  const descent=clamp(-foot.descent*cos(yaw)-foot.cross*sin(yaw),-.8,.8)
  const support=clamp(p.poleSupport||0,0,1)
  const rock=ledge22(x,z)
@@ -1341,7 +1388,7 @@ function move(p,dt){
    let edge=tread||rock&&radius<1.55?0:max(0,abs(nx-path(nz))-.73)
    const loose=1-grip,down=max(0,descent)
    const cut=abs(p.yawRate)*hurry*.024
-   const risk=.007+.135*hurry+.115*edge+(wet?.085:0)+.048*fatigue+cut
+   const risk=1.48*slick31*hurry+.007+.135*hurry+.115*edge+(wet?.085:0)+.048*fatigue+cut
    // The heavy pouch rotates with the torso. Project downhill onto its
    // local right axis, including the fore-aft grade on a side step.
    const bodyBank=foot.cross*cos(yaw)-foot.descent*sin(yaw)
@@ -1378,7 +1425,7 @@ function move(p,dt){
  x=nx;z=nz;phase+=dist*Math.PI/.67*(climbing?1.22:1+.09*roughness);y+=(height-y)*(1-exp(-dt*15))
  if(balance===0&&z> -LENGTH21&&fall===0){
   fall=fallTime;balance=.01;speed=0;p.slips++;p.regroup=true
-  p.damage=Math.round([16,26,34][mode]+6*load+4*hurry+(wet?3:0))
+  p.damage=Math.round([16,26,34][mode]+min(8,injury*10+5*slick31)+6*load+4*hurry+(wet?3:0))
   p.impact=false
  }
  if(fall>0&&!p.impact&&fall<=fallTime*.66){
@@ -1403,6 +1450,9 @@ function move(p,dt){
  if(!p.rest21&&p.health>0&&!p.busy&&!fall&&!p.slide&&(p.energy<=0||(!p.regroup&&!f&&!s&&Math.abs(speed)<.05))&&z<=-273&&z>=-283&&x-path(z)<-1.28&&p.energy<p.cap){
   p.rest21=true;p.shelter=true;p.busy=4;notify('Resting · recovering energy',4,p)
  }
+ p.point31=fall||p.slide||p.busy||p.assist23||brace?0:max(0,(p.point31||0)-dt)
+ p.partner31=teammate?{x:teammate.x,z:teammate.z,waiting}:null
+ p.gust31=sin(elapsed*.91+z*.028)*(.22+.78*weather.wet26)
  rigs[p.id](x,y,z,yaw,phase,dist/dt,lean,walk,dt,brace,.54*load+.46*fatigue,p.onPlant??=plant.bind(null,p),fall?1-fall/fallTime:-1,1-p.health/100,p.action,p.items[1]>0,p)
  const aheadX=x-sin(yaw)*1.06,aheadZ=z-cos(yaw)*1.06
  const upcoming=wetAt(aheadX,aheadZ)||poolUnder29(aheadX,aheadZ)>.58
@@ -1428,7 +1478,7 @@ function hike(dt){
   const foot=q.footing
   if(foot){
    const breath=q.resting>.72&&q.exertion>.025?'Resting':q.exertion>.83?'Winded · stop to rest':q.exertion>.59?'Breathing hard':''
-   setText('footing'+i,foot.label+'  ·  '+(foot.grip<.56?'Low grip':foot.grip<.77?'Fair grip':'Firm grip')+(breath?'  ·  '+breath:''))
+   setText('footing'+i,(q.cedar31?'Cedar':foot.label)+'  ·  '+((q.grip31??foot.grip)<.56?'Low grip':(q.grip31??foot.grip)<.77?'Fair grip':'Firm grip')+(breath?'  ·  '+breath:''))
   }
   setText('who'+i,(isDuo?names[q.id]+'　':'')+(q.health<100?(q.hurtSide>0?'Right':'Left')+' leg · pace −'+Math.round(.52*(100-q.health))+'%':''))
   ;[q.health,q.energy,q.balance*100].forEach((v,j)=>{
@@ -1463,8 +1513,12 @@ function view(dt){
  const follow=ramp*ramp*(3-2*ramp)*clamp(1-abs(pitch)*1.6,0,1)
  let distance=(state==='pack'?3.25:game===1?3.52:2.24+.32*follow)*(1-.28*down)
  // Drift in from the trailhead. Moving or looking hands control back immediately.
+ // Ease the horizon up between the outlet trees. Yield immediately to
+ // manual framing and disable the reveal under reduced motion.
+ const reveal31=state==='play'&&!reduceMotion28?span25(-z,4198,4204,14)*clamp(1-abs(look)*2-abs(pitch)*3,0,1):0
  const opening30=state==='play'&&!reduceMotion28?journal30.opening:0
- distance+=opening30*1.12
+ distance+=opening30*1.12+.57*reveal31
+ if(game===1&&state==='play')distance+=max(0,abs(people[0].x-people[1].x)-1.8)*.58
  for(const tree of pages.trees(z)){
   const X=tree.x-x,Z=tree.z-z,along=X*sx+Z*cz
   if(along<.1||along>distance+2.2)continue
@@ -1474,7 +1528,7 @@ function view(dt){
  camRadius=tracking?min(distance,camRadius+dt*3.4):distance
  let cx=x+sx*camRadius,zz=z+cz*camRadius
  let cy=max(walk(cx,zz)+.46,grade(z)+1.81+fordView*1.08+down*(game===1?1.67:1.24)-min(1,up)*1.37)
- cam.position.lerp(eye20.set(cx,cy+.39*opening30,zz),tracking?1-exp(-dt*21):1)
+ cam.position.lerp(eye20.set(cx,cy+.39*opening30+.36*reveal31,zz),tracking?1-exp(-dt*21):1)
  tracking=true
  cam.rotation.order='YXZ'
  cam.rotation.set(-.295-.21*follow-.197*fordView+pitch*.95+(game===1?.077*min(1,down*3):0)-(1-min(1,camRadius/2.84))*.28,angle-(state==='pack'?.32:game===1?.035:.374-.151*follow-.38*fordView),0)

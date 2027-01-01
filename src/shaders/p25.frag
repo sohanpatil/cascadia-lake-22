@@ -1739,6 +1739,19 @@ IncidentLight directLight;
     float light30=clear30*shafts30*(.29+.71*cloud30);
     outgoingLight*=vec3(.795,.834,.86)+vec3(.93,.68,.43)*light30+.085*smoothstep(.21,.58,sparkle);
     outgoingLight+=pool*light30*vec3(.24,.21,.165)*v;
+    // Disjoint cells carry expanding rings with a delayed secondary crest.
+    // Only near, exposed water needs the additional arithmetic.
+    if(pool>.04&&riverClock.y>.14&&vFogDepth<9.){
+      vec2 cell31=pt25.xz*2.75;
+      vec2 index31=floor(cell31);
+      float seed31=fract(52.982*fract(dot(index31,vec2(.06711,.00584))));
+      float age31=fract(riverClock.x*(1.24+.5*seed31)+seed31*5.);
+      vec2 origin31=vec2(.5)+.106*(fract(seed31*vec2(13.,51.))-.5);
+      float delta31=length(fract(cell31)-origin31)-age31*.417;
+      float ring31=1.-smoothstep(.0,.053,min(abs(delta31),abs(delta31+.076)));
+      float flash31=ring31*(1.-age31)*smoothstep(.17,.85,riverClock.y);
+      outgoingLight+=vec3(.34,.47,.56)*flash31*(1.-smoothstep(5.,9.,vFogDepth));
+    }
     outgoingLight=mix(outgoingLight,vec3(.34,.42,.45)*(.18+sparkle),clamp(pool*(.34+.64*v),0.,.82))*shade;
 #ifdef OPAQUE
 diffuseColor.a = 1.0;

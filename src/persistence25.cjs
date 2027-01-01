@@ -5,10 +5,11 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  try{
   for(const pass of [0,1]){
    const page=await context.newPage()
-   page.on('pageerror',e=>console.error(e.message.slice(0,160)))
+   page.on('pageerror',e=>{console.error(e.stack.slice(0,520));process.exitCode=1})
    await page.goto('file://'+process.cwd()+'/Full25.html')
    await page.waitForFunction(()=>el('load').hidden,null,{timeout:25000})
    await page.locator('#playtype button').nth(1).click()
+   await page.waitForTimeout(200) // Render the co-op preview before selecting a start.
    await page.locator('#start25').selectOption('4190')
    if(!pass){
     await page.locator('#shoes25').selectOption('2')

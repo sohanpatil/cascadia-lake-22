@@ -965,6 +965,16 @@ IncidentLight directLight;
 	#endif
 #endif
 	vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;
+  if(shininess>40.){
+    // Tangent space timber grain breaks up the grazing sky reflection.
+    vec3 view31=normalize(vViewPosition);
+    float facing31=max(0.,dot(normal,view31));
+    float glaze31=pow(1.-min(1.,facing31),3.);
+    float sky31=smoothstep(.04,.73,(reflect(-view31,normal)*mat3(viewMatrix)).y);
+    float grain31=smoothstep(.009,.15,diffuseColor.g);
+    float wet31=clamp((shininess-40.)/26.,0.,1.);
+    outgoingLight+=vec3(.225,.304,.346)*wet31*(.17+.83*grain31)*(.10+1.12*sky31)*(.14+.86*glaze31);
+  }
 #ifdef USE_ENVMAP
 	#ifdef ENV_WORLDPOS
 		vec3 cameraToFrag;

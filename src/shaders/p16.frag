@@ -79,12 +79,19 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
    vec2 bearing=normalize(ray.xz+vec2(0.,.0001));
    vec2 uv=bearing*.331+cameraPosition.xz*.00022;
    vec4 mass=texture2D(noise25,uv);
-   float edge=.134+.265*mass.a-.083*mass.b+.035*mass.r;
+   // Ridge layers emerge through moving cloud, strongest toward the
+   // basin at the outlet. Use the same bearing for the reflected sky.
+   float saddle31=smoothstep(.47,.95,abs(bearing.y));
+   float edge=.131+.235*mass.a-.076*mass.b+.028*mass.r+.097*saddle31;
    float tree=.007*texture2D(noise25,uv*5.12).r;
    float low=.049+.151*mass.b+.019*mass.g+tree;
    float crease=texture2D(noise25,uv*2.+vec2(0.,ray.y*.2)).g;
    vec3 base=mix(vec3(.226,.314,.33),air25,.54+.23*weather25+.12*crease);
-   skyColor=mix(skyColor,base,.74*(1.-smoothstep(edge-.002,edge+.003,ray.y)));
+   float face31=texture2D(noise25,uv*12.5+vec2(2.36,5.11)*ray.y).b;
+   float snow31=smoothstep(.23,.29,ray.y+(face31-.6)*.103+.034*(crease-.5));
+   base*=.91+.12*crease+.06*face31;
+   base=mix(base,vec3(.84,.865,.882)-.21*weather25,.21*snow31);
+   skyColor=mix(skyColor,base,.78*(1.-smoothstep(edge-.002,edge+.003,ray.y)));
    skyColor=mix(skyColor,base*vec3(.7,.78,.78),.83*(1.-smoothstep(low-.002,low+.002,ray.y)));
    skyColor=mix(skyColor,air25,.28*(1.-smoothstep(-.035,.076,ray.y)));
   }
@@ -142,12 +149,32 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
     c=mix(c,vec3(.82,.91,1.05)*sqrt(basalt)*(.62+.53*lum),.72*nearRock);
    }
    float snow=smoothstep(.78,.92,tag25.x+.61*absN.y+.26*(strata.b-.5)+.32*(detail.a-.5));
-   c=mix(c,vec3(.802,.858,.885)*(.49+.52*lum),snow);
+   // Dark vertical seams hold meltwater. Lichen follows the benches
+   // and shaded snow fans descend below the exposed summit.
+   float elevation31=p.y-level25;
+   float headwall31=smoothstep(20.,83.,elevation31)*smoothstep(75.,148.,distance(cameraPosition,p));
+   vec2 seam31=vec2(p.z-.16*p.y+.33*p.x+3.1*slab.b,p.y+.14*p.z);
+   vec4 rift31=texture2D(noise25,seam31*vec2(.067,.008));
+   float fluting31=dot(rift31.rgb,vec3(.28,.46,.26));
+   float bench31=smoothstep(.59,.84,.6*shelf+.4*rift31.b+.28*absN.y);
+   vec3 schist31=mix(vec3(.092,.133,.166),vec3(.663,.667,.652),smoothstep(.18,.84,fluting31));
+   schist31=mix(schist31,vec3(.207,.285,.117),bench31*.89);
+   c=mix(c,schist31*lum*(.74+.38*grit),headwall31*.68);
+   float fan31=smoothstep(.49,.61,.33*strata.a+.25*slab.g+.19*rift31.a+.42*absN.y-.13*rift31.b);
+   snow=max(snow,fan31*headwall31*smoothstep(22.,71.,elevation31)*smoothstep(.17,.48,tag25.x+.44-.66*tag25.y));
+   c=mix(c,vec3(.914,.942,.963)*(.69+.38*lum),snow);
    // Both the rock and the inverted reflection use the same sun gap.
    float gap30=smoothstep(.34,.71,billow25((p.xz-p.y*vec2(1.,-.6625))*.00146+vec2(-.0015,.00079)*sec25));
    c*=mix(vec3(.78,.84,.91),vec3(1.21,1.115,1.014),gap30*(1.-.72*weather25));
    #ifdef MIRROR25
     c=mix(c,vec3(.086,.201,.19),.22);
    #endif
-   gl_FragColor=vec4(mist25(c,p),1.);
+   vec2 drift31=vec2(.0028*sec25,-.00064*sec25);
+   float cloud31=billow25(p.zy*vec2(.00165,.0031)+p.xx*.00088+drift31);
+   float cap31=smoothstep(126.,224.,elevation31+92.*(cloud31-.46));
+   float vapour31=cap31*smoothstep(.31,.77,cloud31+.1*weather25);
+   c=mix(c,air25*1.11,.86*vapour31);
+   // Dissolve far waterline ledges at the same depth as the near forest.
+   float lip31=(1.-smoothstep(13.,30.,abs(p.x)))*smoothstep(38.,108.,distance(cameraPosition,p));
+   gl_FragColor=vec4(mix(mist25(c,p),air25,.66*lip31),1.);
   }

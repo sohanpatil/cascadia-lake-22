@@ -28,6 +28,10 @@ node tests25.cjs
 node tests/weather29.cjs
 node tests/forest.cjs
 node tests/scenery30.cjs
+node tests/forest31.cjs
+node tests/lake31.cjs
+node tests/game31.cjs
+node engine/partner31.cjs
 python3 bindcheck24.py
 node bridgecheck25.cjs
 (cd engine && node gait26.cjs && node motion26.cjs && node movement29.cjs && node traversal30.cjs)
@@ -51,3 +55,20 @@ sh runs26.sh
 ```
 
 If a shader changes, run `node capture26.cjs`, `node extra26.cjs`, `python3 translate24.py` and `python3 bindcheck24.py` before packaging. Translation requires glslang and SPIRV-Cross. See [playtest results](Playtest.md), [source notes](../src/geography25.txt), [environment credits](Credits.txt), [character credits](credits17.txt) and the [Three.js license](../src/engine/license).
+
+## Matched views
+
+Run the first command against the earlier browser build. Keep the baseline directory when rebuilding. Run the second command against the candidate. Both commands use the current test script.
+
+```sh
+node tests/views31.cjs results/base
+node tests/views31.cjs results/candidate results/base
+```
+
+Compare the six JPEG pairs in random order with release labels hidden. The script records camera position, rotation and field of view in `poses.json` and replays them after 36 simulation frames at each stop. Check the trail, creek, ravine, talus, outlet and south shore separately. The captures test visual changes in Chrome. Use the packaged app separately to measure Metal presentation times.
+
+```sh
+CASCADIA_FRAMES=1800 ./Trailward.app/Contents/MacOS/Trailward --check --game=0 --at=0
+CASCADIA_FRAMES=1800 ./Trailward.app/Contents/MacOS/Trailward --check --game=1 --at=0
+FRAMES=600 node webBench25.cjs 0
+```

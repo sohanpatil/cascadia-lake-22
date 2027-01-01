@@ -80,12 +80,19 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
    vec2 bearing=normalize(ray.xz+vec2(0.,.0001));
    vec2 uv=bearing*.331+cameraPosition.xz*.00022;
    vec4 mass=texture2D(noise25,uv);
-   float edge=.134+.265*mass.a-.083*mass.b+.035*mass.r;
+   // Ridge layers emerge through moving cloud, strongest toward the
+   // basin at the outlet. Use the same bearing for the reflected sky.
+   float saddle31=smoothstep(.47,.95,abs(bearing.y));
+   float edge=.131+.235*mass.a-.076*mass.b+.028*mass.r+.097*saddle31;
    float tree=.007*texture2D(noise25,uv*5.12).r;
    float low=.049+.151*mass.b+.019*mass.g+tree;
    float crease=texture2D(noise25,uv*2.+vec2(0.,ray.y*.2)).g;
    vec3 base=mix(vec3(.226,.314,.33),air25,.54+.23*weather25+.12*crease);
-   skyColor=mix(skyColor,base,.74*(1.-smoothstep(edge-.002,edge+.003,ray.y)));
+   float face31=texture2D(noise25,uv*12.5+vec2(2.36,5.11)*ray.y).b;
+   float snow31=smoothstep(.23,.29,ray.y+(face31-.6)*.103+.034*(crease-.5));
+   base*=.91+.12*crease+.06*face31;
+   base=mix(base,vec3(.84,.865,.882)-.21*weather25,.21*snow31);
+   skyColor=mix(skyColor,base,.78*(1.-smoothstep(edge-.002,edge+.003,ray.y)));
    skyColor=mix(skyColor,base*vec3(.7,.78,.78),.83*(1.-smoothstep(low-.002,low+.002,ray.y)));
    skyColor=mix(skyColor,air25,.28*(1.-smoothstep(-.035,.076,ray.y)));
   }
@@ -114,9 +121,10 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
    float h=tag25.y, j=tag25.z;
    float side=tag25.x;
    float phase=(11.+21.*j)*h+j*13.+abs(side)*1.08+side*.23;
-   float twigs=texture2D(noise25,vec2(side*.08+17.*j,h*.24+j)).r;
+   float twigs=texture2D(noise25,vec2(side*.36+17.*j,h*1.37+j)).r;
+   phase+=1.38*(twigs-.5);
    float rank=fract(phase);
-   float bough=.26+.38*rank+.11*sin(phase*37.)+.40*twigs;
+   float bough=.09+.33*rank+.11*sin(phase*37.)+.68*twigs;
    float x=abs(side+.06*sin(phase*6.)+.24*(j-.5)*h+.023*sin(sec25*1.63+j*27.)*h*h);
    if(x>max(.017,(1.-h)*bough*(.85+.15*sin(h*13.+j*19.))))discard;
    vec3 green=mix(vec3(.049,.105,.10),vec3(.133,.193,.15),j);

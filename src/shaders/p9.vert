@@ -506,7 +506,9 @@ vec3 transformed = vec3( position );
     vec3 root27=instanceMatrix[3].xyz;
     float phase27=dot(root27.xz,vec2(.39,.23))+wind27*1.6;
     float flex27=min(.24,max(0.,position.y)*.019+min(.028,length(position.xz)*.048));
-    transformed.xz+=vec2(.88,.42)*flex27*(sin(phase27)+.36*sin(2.76*phase27+position.y));
+    float gust31=.68+.58*sin(.27*phase27+.15*root27.z);
+    vec2 flow31=vec2(.88,.42)+vec2(-.13,.27)*sin(.43*phase27);
+    transformed.xz+=flow31*gust31*flex27*(sin(phase27)+.36*sin(2.76*phase27+position.y));
    
 #ifdef USE_MORPHTARGETS
 	transformed *= morphTargetBaseInfluence;

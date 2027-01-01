@@ -80,7 +80,11 @@ function makeWeather(scene,cam,sun,drops) {
     const shadow=1-daylight;
     // Low cloud closes over the exposed traverse and the lake in bands.
     const cloudBank=edge(haze+.32*recent,.56,1.16)*(.66+.34*Math.sin(seconds*.046+altitude*.012));
-    fog.density=.033+.023*haze+.0018*gust+.003*shadow+cloudBank*(.011+.024*exposure);
+    // A damp bank slides down the forest in layers. Elevation changes
+    // the phase continuously, with no dependence on frame count.
+    const roll=.5+.5*Math.sin(.078*seconds+.094*altitude+1.38*Math.sin(seconds*.037-.042*altitude));
+    result.mist31=edge(roll,.16,.97)*edge(storm,.12,.88);
+    fog.density=.033+.023*haze+.0018*gust+.003*shadow+cloudBank*(.011+.024*exposure)+.008*result.mist31*(1-exposure);
     result.baseFog29=fog.density;
     fog.color.copy(mist).lerp(cloud,cloudCover).lerp(dawnFog26,gold*.32).lerp(duskFog26,shadow*.82);
     sun.color.copy(clearSun).lerp(stormSun,cloudCover).lerp(dawn26,gold*.71).lerp(dusk26,shadow*.84);

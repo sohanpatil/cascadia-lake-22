@@ -32,7 +32,7 @@ const events=game.eval(`(down,up)=>{
 }`)
 const status=game.eval(`()=>({state,leg,elapsed,alertMask:people.reduce((mask,p)=>mask|(((p.slide?1+(p.slide>0):0)|(p.braking>0?4:0)|(p.fall&&p.impact?8:0))<<(4*p.id)),0),d:-Math.max(...people.map(p=>p.z)),finished,
  text:people.filter(p=>p.slide).map(p=>(p.id?'Blue ':'Orange ')+p.info+'  ').join('')+people.map(p=>(p.id?'Blue ':'Orange ')+Math.ceil(p.health)+' HP  '+Math.ceil(p.energy)+' E  '+Math.ceil(p.balance*100)+'% balance  '+p.items.join('/')+'  '+(p.slide?'':p.info)).join('   |   ')})`)
-const turn26=game.eval('(dx,dy)=>{if(state==="play"){look=clamp(look-dx*.005,-1.55,1.55);pitch=clamp(pitch-dy*.005,-.88,1.69)}}')
+const turn26=game.eval('(dx,dy)=>{if(lens31.active)return lens31.dragBy(dx,dy);if(state==="play"){look=clamp(look-dx*.005,-1.55,1.55);pitch=clamp(pitch-dy*.005,-.88,1.69)}}')
 const pilot=game.eval(`() =>{
  const wanted=[]
  for(const q of people){
@@ -47,6 +47,7 @@ const pilot=game.eval(`() =>{
  pitch=phase<6?.58*Math.sin(phase*Math.PI/6):0
  return wanted
 }`)
+const lensTitle=game.eval('()=>lens31.active?lens31.hints():null')
 let prev=[],last=performance.now(),start=last,frame=0,mark=60,times=[],d=Number(process.argv.find(v=>v.startsWith('--at='))?.slice(5)||0)
 if(!Number.isFinite(d)||d<0||d>=10200)throw Error('Start must be in 0–10199 m')
 if(!live.start(d,opts.resume))process.exit(29)
@@ -90,7 +91,7 @@ try{
    if(lastHud!==data){packet=data;lastHud=data}
   }
   const prompt=!auto&&!smoke&&!focused
-  const input=headless?'':m.events(prompt?'Lake 22   ·   Click the trail to play':'Trailward    /    Lake 22     ·     '+Math.floor(s.d)+' m',packet)
+  const input=headless?'':m.events(lensTitle()||(prompt?'Lake 22   ·   Click the trail to play':'Trailward    /    Lake 22     ·     '+Math.floor(s.d)+' m'),packet)
   if(input==='quit'){if(!auto&&!smoke&&!headless)game.eval('checkpoints23.flush28()');break}
   if(!auto&&!smoke&&!focused){
    if(input==='blur'){sleep(18);last=performance.now();deadline=last;continue}

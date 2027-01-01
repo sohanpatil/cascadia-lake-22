@@ -560,6 +560,37 @@ fragment main0_out main0(main0_in in [[stage_in]], constant Block& _744 [[buffer
     float light30 = (clear30 * shafts30) * (0.2899999916553497314453125 + (0.709999978542327880859375 * cloud30));
     outgoingLight *= ((float3(0.795000016689300537109375, 0.83399999141693115234375, 0.86000001430511474609375) + (float3(0.930000007152557373046875, 0.680000007152557373046875, 0.430000007152557373046875) * light30)) + float3(0.085000000894069671630859375 * smoothstep(0.20999999344348907470703125, 0.579999983310699462890625, sparkle)));
     outgoingLight += ((float3(0.23999999463558197021484375, 0.20999999344348907470703125, 0.16500000655651092529296875) * (pool * light30)) * v);
+    bool _1411 = pool > 0.039999999105930328369140625;
+    bool _1417;
+    if (_1411)
+    {
+        _1417 = _744.riverClock.y > 0.14000000059604644775390625;
+    }
+    else
+    {
+        _1417 = _1411;
+    }
+    bool _1424;
+    if (_1417)
+    {
+        _1424 = in.vFogDepth < 9.0;
+    }
+    else
+    {
+        _1424 = _1417;
+    }
+    if (_1424)
+    {
+        float2 cell31 = in.pt25.xz * 2.75;
+        float2 index31 = floor(cell31);
+        float seed31 = fract(52.981998443603515625 * fract(dot(index31, float2(0.067110002040863037109375, 0.0058400002308189868927001953125))));
+        float age31 = fract((_744.riverClock.x * (1.2400000095367431640625 + (0.5 * seed31))) + (seed31 * 5.0));
+        float2 origin31 = float2(0.5) + ((fract(float2(13.0, 51.0) * seed31) - float2(0.5)) * 0.105999998748302459716796875);
+        float delta31 = length(fract(cell31) - origin31) - (age31 * 0.416999995708465576171875);
+        float ring31 = 1.0 - smoothstep(0.0, 0.0529999993741512298583984375, fast::min(abs(delta31), abs(delta31 + 0.075999997556209564208984375)));
+        float flash31 = (ring31 * (1.0 - age31)) * smoothstep(0.17000000178813934326171875, 0.85000002384185791015625, _744.riverClock.y);
+        outgoingLight += ((float3(0.3400000035762786865234375, 0.4699999988079071044921875, 0.560000002384185791015625) * flash31) * (1.0 - smoothstep(5.0, 9.0, in.vFogDepth)));
+    }
     outgoingLight = mix(outgoingLight, float3(0.3400000035762786865234375, 0.4199999868869781494140625, 0.449999988079071044921875) * (0.180000007152557373046875 + sparkle), float3(fast::clamp(pool * (0.3400000035762786865234375 + (0.63999998569488525390625 * v)), 0.0, 0.819999992847442626953125))) * shade;
     diffuseColor.w = 1.0;
     out.pc_fragColor = float4(outgoingLight, diffuseColor.w);
@@ -571,17 +602,17 @@ fragment main0_out main0(main0_in in [[stage_in]], constant Block& _744 [[buffer
     float pocket26 = (0.930000007152557373046875 + ((0.119999997317790985107421875 * sin((f26.x * 0.7400000095367431640625) + (f26.z * 0.7400000095367431640625))) * sin((f26.z * 1.12000000476837158203125) - (f26.y * 0.550000011920928955078125)))) + (0.070000000298023223876953125 * layer26);
     float3 shade26 = mix(float3(0.7799999713897705078125, 0.86000001430511474609375, 0.939999997615814208984375), float3(1.12000000476837158203125, 1.08500003814697265625, 1.019999980926513671875), float3(smoothstep(0.800000011920928955078125, 1.2000000476837158203125, pocket26)));
     float fall26 = smoothstep(0.01200000010430812835693359375, 0.03599999845027923583984375, _744.fogDensity);
-    float4 _1523 = out.pc_fragColor;
-    float3 _1525 = _1523.xyz * mix(float3(1.0), shade26, float3(fall26));
-    out.pc_fragColor.x = _1525.x;
-    out.pc_fragColor.y = _1525.y;
-    out.pc_fragColor.z = _1525.z;
+    float4 _1626 = out.pc_fragColor;
+    float3 _1628 = _1626.xyz * mix(float3(1.0), shade26, float3(fall26));
+    out.pc_fragColor.x = _1628.x;
+    out.pc_fragColor.y = _1628.y;
+    out.pc_fragColor.z = _1628.z;
     float3 air26 = float3(_744.fogColor) * float3(0.954999983310699462890625, 0.9969999790191650390625, 0.99199998378753662109375);
-    float4 _1542 = out.pc_fragColor;
-    float3 _1555 = mix(_1542.xyz, air26, float3(1.0 - exp((-haze26) * (0.699999988079071044921875 + (0.4600000083446502685546875 * layer26)))));
-    out.pc_fragColor.x = _1555.x;
-    out.pc_fragColor.y = _1555.y;
-    out.pc_fragColor.z = _1555.z;
+    float4 _1645 = out.pc_fragColor;
+    float3 _1658 = mix(_1645.xyz, air26, float3(1.0 - exp((-haze26) * (0.699999988079071044921875 + (0.4600000083446502685546875 * layer26)))));
+    out.pc_fragColor.x = _1658.x;
+    out.pc_fragColor.y = _1658.y;
+    out.pc_fragColor.z = _1658.z;
     return out;
 }
 

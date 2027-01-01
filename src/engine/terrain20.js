@@ -61,7 +61,8 @@ function makeTerrain20(T,scene,walk){
   if(!soil&&!gravel)return wet?.39:.16
   const speed=Math.min(1,(p.speed||0)/2.2)
   const force=Math.min(1,.17+.61*speed+.25*(p.stopLoad||0)+(p.slide?.32:0))
-  const mud=soil&&(wet||p.raining)
+  const mud=soil&&(wet||p.raining||(typeof weather!=='undefined'&&weather?.wet26>.45))
+  if(mud&&typeof pages!=='undefined')pages.press31?.(X,Z,angle,force)
   if(!gravel&&!mud&&force<.36)return .49
   const slot=serial++%slots,base=slot*stride
   let seed=(Math.round(X*1000)^Math.imul(Math.round(Z*1000),65537)^serial)>>>0
@@ -74,7 +75,7 @@ function makeTerrain20(T,scene,walk){
   tint.array.fill(0,base*4,(base+stride)*4)
   birth.array.fill(now,base,base+stride)
   if(soil){
-   const height=mud?.008+.012*force:.004+.004*force
+   const height=mud?.011+.018*force:.004+.004*force
    const strength=mud?.56:.23
    pos.setXYZ(base,X,groundY+.003,Z)
    tint.setXYZW(base,.015,.011,.008,strength*.58)

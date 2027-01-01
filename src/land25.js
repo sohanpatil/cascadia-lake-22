@@ -7,6 +7,12 @@ const span25=(s,a,b,r)=>smooth21(a-r,a,s)*(1-smooth21(b,b+r,s))
 const station25=s=>s>6000?10200-s:s
 const talus25=s=>span25(station25(s),2420,3340,55)
 const water25=s=>span25(s,4200,6000,22)
+// Small granite shelves where the elevation profile approaches the water.
+// The shoulder blends back to the ordinary trail over seven metres.
+function shore31(s){
+ if(s<4210||s>5940)return 0
+ return s<4400?span25(s,4218,4222,7):s<5600?span25(s,5260,5278,8):span25(s,5912,5925,8)
+}
 const restSites25=[278,832,1300,1900,2330,2770,3290,3770,4230,4630,5190,5740,6430,6900,7410,7940,8400,8950,9480,9960]
 function station21(z){
  for(const [at,angle] of turns26){
@@ -98,6 +104,19 @@ function ground(x,z){
  let value=h+texture+stones+bank+.026*side*sin(t*.655)
  if(planks)value=min(value,h-.065+.38*edge)
  if(lake>0&&u< -1.5)value=value*(1-lake)+lake*(h+texture*.15-(a-1.5)*.53-max(0,a-2.3)*3.8)
+ if(lake>0&&u< -1.13){
+  const shore=shore31(s)
+  if(shore){
+   // Match the lateral limit with a dry, walkable slab. The same
+   // triangulation supports both the boot probes and the inset coast.
+   const apron=smooth21(1.13,1.48,a)*smooth21(0,.037,shore)
+   const edge31=1.38+2.62*shore
+   const outlet=grade(-4200)-.8
+   const shelf=h-(h-outlet-.18)*smooth21(1.4,4.35,a)+.026*soil25(side,t)
+   const weight=apron*(1-smooth21(edge31+.55,edge31+1.24,a))
+   value+=(shelf-value)*weight
+  }
+ }
  if(side>1.4&&(abs(t-1120)<24||abs(t-2025)<24)){
   const [at,drop]=falls25[t<1500?0:1],delta=t-at
   const gap=abs(side-rill25(delta))/(2.17+.33*cos(delta*.82))
@@ -112,21 +131,22 @@ function walk(x,z){
  return deck25(-z)&&abs(u)<1.55?grade(z)+.06:ground(x,z)
 }
 function wetAt(x,z){
- if(deck25(-z))return true
+ if(deck25(-z)||shore31(-z)&&x-path(z)<-2.98)return true
  const s=station25(-z),u=(x-path(z))*(z< -6000?-1:1)
  return sin(s*.66+.3*u)+.58*cos(u*2.57+s*.34)>(s>3350?1.01:1.22)
 }
 function support18(x,z){
  const u=x-path(z)
  const s=-z
- const mat=deck25(s)?'cedar':stone25(u,s)>.02||talus25(s)>.6?'stone':cos(station25(s)*1.84+u*(s>6000?-.74:.74)+sin(station25(s)*.3)*1.42)>.973?'root':''
+ const mat=deck25(s)?'cedar':stone25(u,s)>.02||talus25(s)>.6||shore31(s)&&u< -1.5?'stone':cos(station25(s)*1.84+u*(s>6000?-.74:.74)+sin(station25(s)*.3)*1.42)>.973?'root':''
  return mat?{surface:mat,ax:0,bx:0,az:0,bz:0,ay:0,by:0}:null
 }
 const routes={
- bounds(z){return deck25(-z)?[-1.3,1.3]:[-1.38,1.38]},
+ bounds(z){return deck25(-z)?[-1.3,1.3]:[-1.38-2.62*shore31(-z),1.38]},
  at(x,z){
   if(deck25(-z))return {label:'Wet timber',risk:.54,effort:1.04}
   const a=talus25(-z),u=(x-path(z))*(z< -6000?-1:1),t=station25(-z)
+  if(shore31(-z)&&u< -1.5)return {label:'Lakeside ledge',risk:u< -2.98?1.21:.95,effort:1.09}
   if(a>.39)return abs(u+.63*sin(t*.26))<.5?{label:'Firm rock',risk:.74,effort:1.18}:{label:'Loose talus',risk:1.46,effort:1.03}
   if(wetAt(x,z))return {label:'Rain channel',risk:1.17,effort:1.02}
   return {label:'',risk:1,effort:1}

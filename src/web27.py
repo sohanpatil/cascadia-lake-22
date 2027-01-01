@@ -325,6 +325,7 @@ if(document.documentElement&&document.querySelector('#packFill27')){
    const distance=-Math.max(...people.map(p=>p.z))
    el('pauseFill27').style.width=100*distance/LENGTH21+'%'
    setText('conditions28',weather.clock26+'  ·  '+Math.round(weather.temp26)+' °C  ·  '+weather.forecast28)
+   put('cameraHelp31',(game===2?'':'Photo mode　 X　 ·　 ')+'Quick shot　 B'+(game===1?'　 ·　 Point　 5 / 0':''))
    put('vitals27',people.map(p=>`<div><b style="color:${p.id?'#92d5f3':'#ffc780'}">${game?names[p.id]:modes[mode].name}</b><br>${p.health}% health · ${Math.ceil(p.energy)}/${p.cap} energy<br>${Math.ceil(p.hydration26)}% water · ${condition26(p)}${p.health<100?'<br>'+(p.hurtSide>0?'Right':'Left')+' leg · −'+Math.round(.52*(100-p.health))+'% pace':''}</div>`).join(''))
    put('team27',game!==1?'':'<hr>'+[['Blue moves','I J K L'],['Hurry / safe walk','O / U'],['Balance left / right','Y / P'],['Eat / drink','8 / 9'],['Pass food / water','3 / 4　·　6 / 7'],['Assist','Z / N'],['Swap kit / shelter','F / G'],['Use shelter','T']].map(v=>row(...v)).join(''))
    setText('auto27',game===2?'Races start fresh.':'Pause or close to save your last steady step. Trail checkpoints every 250 m require enough supplies.')

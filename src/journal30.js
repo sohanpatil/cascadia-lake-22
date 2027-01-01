@@ -59,6 +59,7 @@ const journal30=(()=>{
   }catch{return false}
  }
  function note(s){
+  if(lens31.active)return lens31.note(s)
   feedback=s;until=elapsed+2
   if(browser){
    const toast=el('snap30')

@@ -12,3 +12,4 @@
 #album30 canvas{display:block;position:static;width:100%;height:45px;margin:8px 0 14px}
 #snap30{position:absolute;top:11%;left:50%;transform:translateX(-50%);background:#0b211cdd;padding:9px 15px;border-radius:20px;font-size:14px}
 #recap30{margin:8px 0 12px;color:#ffce93;font-size:14px}
+#lens31{pointer-events:none;position:fixed;z-index:20;left:50%;bottom:5%;transform:translateX(-50%);padding:9px 17px;background:#071912ae;border-radius:20px;white-space:pre-wrap;color:#fff6e8;text-align:center;font:500 13px system-ui;width:max-content;max-width:88vw}

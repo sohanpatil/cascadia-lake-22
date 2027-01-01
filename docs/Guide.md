@@ -9,7 +9,11 @@ Open [Trailward.html](../outputs/Trailward.html) in desktop Chrome to play offli
 
 Press **B** on the trail to photograph the current view without the HUD. Each outing has room for three shots. The shutter leaves time and movement running. Open **Journal** at the trailhead to revisit a picture, browse older hikes or delete an entry. Deletion keeps the playable save.
 
-A photograph creates an entry immediately. Finishing records the route from your chosen start, climbing gain along the elevation profile, time in rain, falls, companions and rescues. Expedition follows the trailing hiker. Each successful race leg gets its own page. For an older save, the rain timer starts when you resume in v30. Journal entries stay on this device in the edition you used. Keep the browser file at the same path and use the same profile.
+For a still shot in Solo or Expedition, press **X** once both feet are steady. The whole hike pauses, including your partner and the weather. Drag or use the arrows to aim, **W / S** to change height and **+ / −** to zoom. **H** hides both hikers. **C** resets the view. Press **B** to keep the shot, then **X** or **Esc** to return. Race allows quick shots only.
+
+Try stepping toward the water at **4,218 m**, **5,265 m** or **5,920 m**. Each rock shelf gives a different view across the lake.
+
+A photograph creates an entry immediately. Finishing records the route from your chosen start, climbing gain along the elevation profile, time in rain, falls, companions and rescues. Expedition follows the trailing hiker. Each successful race leg gets its own page. For an older save, the rain timer starts when you resume. Journal entries stay on this device in the edition you used. Keep the browser file at the same path and use the same profile.
 
 ## Choose your hike
 
@@ -17,7 +21,7 @@ A photograph creates an entry immediately. Finishing records the route from your
 - **Expedition** puts two hikers on one keyboard. Pack for each hiker, share the camera and finish together. The pause map tracks whoever is farther back.
 - **Race** gives each player a turn from the trailhead using Orange’s controls. Each fall adds five seconds. Times within 0.1 seconds tie. In the Mac app, press Return to begin the second turn.
 
-Walk from the trailhead to see your hiker step over a fallen cedar at 48 m and duck under a branch at 69 m. Both movements are automatic.
+Walk from the trailhead to see your hiker step over a fallen cedar at 48 m and duck under a branch at 69 m. Both movements are automatic. A wet log can throw you sideways at speed. Brace or pass the low end on your right going up and on your left coming down.
 
 For a first look at the lake, start at **4,190 m** and walk forward. The start menu also offers these spots along the route.
 
@@ -42,7 +46,7 @@ Use Orange’s keys in Solo and for both turns in Race. Blue joins in Expedition
 | Counter left / right | Q / E | Y / P | LB / RB |
 | Eat / drink | 1 / 2 | 8 / 9 | X / Y |
 | Pass food / water | 3 / 4 | 6 / 7 | D-pad ← / → |
-| Anchor or catch | Z | N | A |
+| Anchor, catch or lift | Z | N | A |
 
 | Shared action | Keyboard and mouse | Standard gamepad |
 | --- | --- | --- |
@@ -73,6 +77,8 @@ Water keeps collecting after a shower. Look for puddles in the tread and watch t
 **Hold brace** to slow down before wet rock or to scramble up a ledge. If you skid, keep holding to plant your poles. To recover with a step, tap the direction opposite the slip. For example, if Orange slides left, tap **E**.
 
 After a fall, release the movement keys and press again to get moving. An injury can reduce health, speed and maximum energy for the rest of the hike.
+
+Point with **5** for Orange or **0** for Blue in Expedition. Look toward the spot first. If your partner lands hard, stop within a metre and hold **Z** for Orange or **N** for Blue as they start to rise. Pulling them up costs energy and leaves their injuries in place.
 
 In Expedition, stop beside a braced climber and hold your anchor key to help them up. Use the same key near a slipping partner to catch them. Stay within 1.35 m, including the height difference. A heavy pack costs the helper more energy to catch. An injured or winded helper needs steadier footing.
 

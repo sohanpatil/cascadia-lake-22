@@ -62,12 +62,19 @@ function alpine25(T,scene){
    vec2 bearing=normalize(ray.xz+vec2(0.,.0001));
    vec2 uv=bearing*.331+cameraPosition.xz*.00022;
    vec4 mass=texture2D(noise25,uv);
-   float edge=.134+.265*mass.a-.083*mass.b+.035*mass.r;
+   // Ridge layers emerge through moving cloud, strongest toward the
+   // basin at the outlet. Use the same bearing for the reflected sky.
+   float saddle31=smoothstep(.47,.95,abs(bearing.y));
+   float edge=.131+.235*mass.a-.076*mass.b+.028*mass.r+.097*saddle31;
    float tree=.007*texture2D(noise25,uv*5.12).r;
    float low=.049+.151*mass.b+.019*mass.g+tree;
    float crease=texture2D(noise25,uv*2.+vec2(0.,ray.y*.2)).g;
    vec3 base=mix(vec3(.226,.314,.33),air25,.54+.23*weather25+.12*crease);
-   skyColor=mix(skyColor,base,.74*(1.-smoothstep(edge-.002,edge+.003,ray.y)));
+   float face31=texture2D(noise25,uv*12.5+vec2(2.36,5.11)*ray.y).b;
+   float snow31=smoothstep(.23,.29,ray.y+(face31-.6)*.103+.034*(crease-.5));
+   base*=.91+.12*crease+.06*face31;
+   base=mix(base,vec3(.84,.865,.882)-.21*weather25,.21*snow31);
+   skyColor=mix(skyColor,base,.78*(1.-smoothstep(edge-.002,edge+.003,ray.y)));
    skyColor=mix(skyColor,base*vec3(.7,.78,.78),.83*(1.-smoothstep(low-.002,low+.002,ray.y)));
    skyColor=mix(skyColor,air25,.28*(1.-smoothstep(-.035,.076,ray.y)));
   }
@@ -91,7 +98,18 @@ function alpine25(T,scene){
  function material(code,extra={}){
   return new T.ShaderMaterial({fog:false,toneMapped:false,side:T.DoubleSide,depthWrite:true,
    uniforms,vertexShader:`attribute vec3 aux25;varying vec3 point25,tag25;
+   #ifdef MIRROR25
+    uniform float sec25,weather25,level25;
+   #endif
    void main(){point25=(modelMatrix*vec4(position,1.)).xyz;tag25=aux25;
+   #ifdef MIRROR25
+    // Anchor the reflection at the waterline. A shared capillary wave
+    // shifts only the projected image, leaving world-space shading intact.
+    float amp31=smoothstep(0.,36.,level25-point25.y)*(.64+weather25);
+    float ripple31=sin(dot(point25.xz,vec2(.62,.31))+sec25*1.44)+
+                 .46*sin(dot(point25.xz,vec2(1.38,-.54))-sec25*2.16);
+    point25.y+=amp31*ripple31;
+   #endif
    gl_Position=projectionMatrix*viewMatrix*vec4(point25,1.);}`,fragmentShader:common+code,...extra})
  }
  const sky=new T.Mesh(new T.SphereGeometry(1,24,12),material(`
@@ -154,14 +172,34 @@ function alpine25(T,scene){
     c=mix(c,vec3(.82,.91,1.05)*sqrt(basalt)*(.62+.53*lum),.72*nearRock);
    }
    float snow=smoothstep(.78,.92,tag25.x+.61*absN.y+.26*(strata.b-.5)+.32*(detail.a-.5));
-   c=mix(c,vec3(.802,.858,.885)*(.49+.52*lum),snow);
+   // Dark vertical seams hold meltwater. Lichen follows the benches
+   // and shaded snow fans descend below the exposed summit.
+   float elevation31=p.y-level25;
+   float headwall31=smoothstep(20.,83.,elevation31)*smoothstep(75.,148.,distance(cameraPosition,p));
+   vec2 seam31=vec2(p.z-.16*p.y+.33*p.x+3.1*slab.b,p.y+.14*p.z);
+   vec4 rift31=texture2D(noise25,seam31*vec2(.067,.008));
+   float fluting31=dot(rift31.rgb,vec3(.28,.46,.26));
+   float bench31=smoothstep(.59,.84,.6*shelf+.4*rift31.b+.28*absN.y);
+   vec3 schist31=mix(vec3(.092,.133,.166),vec3(.663,.667,.652),smoothstep(.18,.84,fluting31));
+   schist31=mix(schist31,vec3(.207,.285,.117),bench31*.89);
+   c=mix(c,schist31*lum*(.74+.38*grit),headwall31*.68);
+   float fan31=smoothstep(.49,.61,.33*strata.a+.25*slab.g+.19*rift31.a+.42*absN.y-.13*rift31.b);
+   snow=max(snow,fan31*headwall31*smoothstep(22.,71.,elevation31)*smoothstep(.17,.48,tag25.x+.44-.66*tag25.y));
+   c=mix(c,vec3(.914,.942,.963)*(.69+.38*lum),snow);
    // Both the rock and the inverted reflection use the same sun gap.
    float gap30=smoothstep(.34,.71,billow25((p.xz-p.y*vec2(1.,-.6625))*.00146+vec2(-.0015,.00079)*sec25));
    c*=mix(vec3(.78,.84,.91),vec3(1.21,1.115,1.014),gap30*(1.-.72*weather25));
    #ifdef MIRROR25
     c=mix(c,vec3(.086,.201,.19),.22);
    #endif
-   gl_FragColor=vec4(mist25(c,p),1.);
+   vec2 drift31=vec2(.0028*sec25,-.00064*sec25);
+   float cloud31=billow25(p.zy*vec2(.00165,.0031)+p.xx*.00088+drift31);
+   float cap31=smoothstep(126.,224.,elevation31+92.*(cloud31-.46));
+   float vapour31=cap31*smoothstep(.31,.77,cloud31+.1*weather25);
+   c=mix(c,air25*1.11,.86*vapour31);
+   // Dissolve far waterline ledges at the same depth as the near forest.
+   float lip31=(1.-smoothstep(13.,30.,abs(p.x)))*smoothstep(38.,108.,distance(cameraPosition,p));
+   gl_FragColor=vec4(mix(mist25(c,p),air25,.66*lip31),1.);
   }`
  const rock=material(rockCode),reverseRock=material(rockCode,{defines:{MIRROR25:1}})
  const treeCode=`
@@ -173,9 +211,10 @@ function alpine25(T,scene){
    float h=tag25.y, j=tag25.z;
    float side=tag25.x;
    float phase=(11.+21.*j)*h+j*13.+abs(side)*1.08+side*.23;
-   float twigs=texture2D(noise25,vec2(side*.08+17.*j,h*.24+j)).r;
+   float twigs=texture2D(noise25,vec2(side*.36+17.*j,h*1.37+j)).r;
+   phase+=1.38*(twigs-.5);
    float rank=fract(phase);
-   float bough=.26+.38*rank+.11*sin(phase*37.)+.40*twigs;
+   float bough=.09+.33*rank+.11*sin(phase*37.)+.68*twigs;
    float x=abs(side+.06*sin(phase*6.)+.24*(j-.5)*h+.023*sin(sec25*1.63+j*27.)*h*h);
    if(x>max(.017,(1.-h)*bough*(.85+.15*sin(h*13.+j*19.))))discard;
    vec3 green=mix(vec3(.049,.105,.10),vec3(.133,.193,.15),j);
@@ -184,12 +223,22 @@ function alpine25(T,scene){
   }`
  const conifer=material(treeCode),reverseConifer=material(treeCode,{defines:{MIRROR25:1}})
  function fir(out,x,y,z,height,side){
-  const w=height*(.138+.115*random()),t=random()
-  const dx=w*(.67+.44*random()),dz=w*side
-  const first=out.v(x-dx,y,z-dz,-1,0,t)
-  out.v(x+dx,y,z+dz,1,0,t)
-  out.v(x+(random()-.5)*.38*w,y+height,z+.29*w*(random()-.5),0,1,t)
-  out.tri(first,first+1,first+2)
+  // Cross the closer crowns so they retain their width while looking
+  // along the slope. One face suffices at the opposite shore.
+  const width=random(),t=random(),a=(random()-.5)*1.48
+  const aspect=.72+.39*width+.28*noise(x/32,z/41)
+  const w=height*(.176+.112*width),h=height*aspect
+  const lean=w*(random()-.5)*.59,sweep=w*(random()-.5)*.52
+  const top=out.v(x+lean,y+h,z+sweep,0,1,t)
+  const crossed=abs(x)<80
+  function spray(turn,scale){
+   const dx=w*cos(turn)*scale,dz=w*sin(turn)*scale
+   const k=out.v(x-dx,y,z-dz,-1,0,t)
+   out.v(x+dx,y,z+dz,1,0,t)
+   out.tri(k,k+1,top)
+  }
+  spray(a-side*.55,1)
+  if(crossed)spray(a-side*.55+1.57,.78+.13*sin(z*.38))
  }
  // Estimate the opposing shore using the mapped loop. The trail is
  // unrolled, so equal-distance pairs meet at the south end. Blend toward
@@ -212,9 +261,9 @@ function alpine25(T,scene){
  function wall(s,t){
   const opposite=max(4200,min(6000,10200-s))
   const bank=profile26(opposite,2)
-  const high=138+225*bowl(s,5030,415)+56*bowl(s,5680,155)+48*bank
+  const high=151+267*bowl(s,5020,378)+94*bowl(s,5420,169)+102*bowl(s,4550,158)+58*bank
   const height=high*(.869+.22*crags(s/157,9)+.125*crags(s/44,5))
-  const shelf=.72*crags(s/85,t*4)+.28*crags(s/24,t*11)
+  const shelf=.63*crags(s/85,t*4)+.37*crags(s/24,t*11)+.085*noise(s/16,t*24)
   const setback=15+height*((.48-.12*bank)*t+.21*curve(.69,1,t)+.12*curve(.02,.15,t))
   const fold=height*(.116*shelf+.051*sin(.048*s+2*t))*curve(.0,.19,t)
   return [-coast(s)-setback-fold,lakeY-4+t*height,-s]
@@ -232,12 +281,12 @@ function alpine25(T,scene){
    }
   }
   if(isLake){
-   strip(354,43,wall,(s,t)=>[.54*curve(.52,.96,t)*bowl(s,5060,610),.91-.86*curve(.038,.29,t)+.38*crags(s/113,t*4),.81+.22*crags(s/123,t*2)])
+   strip(354,43,wall,(s,t)=>[.78*curve(.37,.98,t)*bowl(s,5060,845)+.18*crags(s/66,t*2),.91-.86*curve(.038,.42,t)+.38*crags(s/113,t*4),.81+.28*crags(s/123,t*2)+.16*noise(s/27,t*14)])
    for(let i=0;i<4400;i++){
-    const s=3850+random()*2560,t=.024+.162*random()**2
+    const s=3850+random()*2560,t=.023+(.172+.082*sin(s*.048)+.082*cos(s*.021))*random()**1.76
     const [x,y,z]=wall(s,t)
     if(noise(s*.028,t*12)<-.21&&t>.065)continue
-    fir(trees,x+2,y-4,z,9+random()*18,1)
+    fir(trees,x+1.7,y-4,z,7+random()*17+5*noise(s/49,8),1)
    }
   }else{
    strip(208,25,(s,t)=>{
@@ -276,9 +325,10 @@ function alpine25(T,scene){
   ranges.push({mesh,first,spacing,count,reach})
  }
  const margin=batch(),surface=batch(),scree=batch(),shelf=batch(),stones=batch(),autumn=batch()
- const atWater=s=>3.4+max(0,grade(-s)-lakeY-.75)*.91+.36*sin(s*.44)+.83*curve(0,1,noise(s/29,8)+.5)
+ const apron31=s=>2.29+2.12*shore31(s)
+ const atWater=s=>3.4+1.92*shore31(s)+max(0,grade(-s)-lakeY-.75)*.91+.36*sin(s*.44)+.83*curve(0,1,noise(s/29,8)+.5)
  const shore=(s,t)=>{
-  const edge=path(-s)-2.29,reach=atWater(s)-2.29
+  const edge=path(-s)-apron31(s),reach=atWater(s)-apron31(s)
   const y=ground(edge,-s),p=clamp(t)
   const height=y+(lakeY-y)*p+.12*sin(PI*p)*crags(s*.62,3*t)
   return [edge-reach*t,height-.047-1.51*max(0,t-1),-s]
@@ -298,10 +348,15 @@ function alpine25(T,scene){
  const edgeFirst=4100,edgeLast=6100
  for(let i=0;i<=(edgeLast-edgeFirst)*2;i++){
   const s=edgeFirst+i*.5
-  for(let j=0;j<6;j++){
-   const t=j/4
-   const k=margin.v(...shore(s,t),0,.3-.22*t,.95-.39*t)
-   if(i&&j)margin.quad(k-7,k-1,k-6,k)
+  // Carry the ledge into the wooded hillside beyond the last close
+  // terrain page. Terminating at the water-facing lip left a suspended
+  // strip against the sky when looking along the length of the lake.
+  for(let j=0;j<9;j++){
+   const t=(j-3)/4
+   const u=j===0?11:j===1?6:.7
+   const point=j<3?[path(-s)+u,ground(path(-s)+u,-s)-.38,-s]:shore(s,t)
+   const k=margin.v(...point,0,j<3?.82:.3-.22*t,.95-.39*t)
+   if(i&&j)margin.quad(k-10,k-1,k-9,k)
   }
   if(i%2===0){
    const reach=atWater(s)
@@ -312,10 +367,10 @@ function alpine25(T,scene){
   }
   if(i%3===0){
    const t=.14+random()*.98
-   broken(stones,...shore(s,t),.13+.49*random()**2,.24+random()*.37)
+   broken(stones,...shore(s,t),(.13+.49*random()**2)*(1-.55*shore31(s)),.24+random()*.37)
   }
  }
- window25(margin.draw(lake,'Shoreline ledges',rock),edgeFirst,.5,30,123)
+ window25(margin.draw(lake,'Shoreline ledges',rock),edgeFirst,.5,48,123)
  window25(stones.draw(lake,'Wet granite at the waterline',rock),edgeFirst,1.5,36,103)
  // Shelf and scree on both sides of the exposed traverse.
  for(let i=0;i<=3200;i++){
@@ -325,17 +380,18 @@ function alpine25(T,scene){
    for(let j=0;j<6;j++){
     const span=[0,1.23,2.59,5.23,14,34][j],x=edge+sign*span
     const height=y+sign*(.41+.32*curve(4,26,span))*span+clamp(span)*crags(s*.53,j*1.3)*(.57+span*.12)
-    const k=shelf.v(x,height-.068,-s,0,.16+.24*sin(s*.033),.8+.19*random())
+    const rib=crags((s+span*.52)/11,span*.31)
+    const k=shelf.v(x,height-.068+.37*clamp(span*.35)*rib,-s,0,.22+.17*sin(s*.033)+.31*rib,.81+.19*random()+.24*rib)
     if(i&&j)shelf.quad(k-13,k-1,k-12,k)
    }
    const edgeRock=2.13+random()*2.41
    broken(scree,edge+sign*edgeRock,min(ground(edge+sign*edgeRock,-s),y+sign*edgeRock*.48)-.14,-s,.24+random()**2*(sign>0?1.29:.63),random()*.45)
-   if(sign<0&&i%17===0)fir(autumn,edge-6,y-5.9,-s,3+random()*6.1,1)
+   if(sign<0&&i%17===0)fir(autumn,edge-6+1.1*cos(s*.33),y-5.9,-s+2.6*sin(s*2),3+random()*5.7,1)
   }
  }
  window25(shelf.draw(talus,'Boulder apron',rock),2080,.5,60,153)
  window25(scree.draw(talus,'Detached slabs',rock),2080,.5,72,88)
- window25(autumn.draw(talus,'Valley edge firs',conifer),2080,8.5,3,123)
+ window25(autumn.draw(talus,'Valley edge firs',conifer),2080,8.5,6,123)
  const water=material(`
   void main(){
    vec3 p=point25;
@@ -353,11 +409,14 @@ function alpine25(T,scene){
    float glance=clamp(dot(viewDir,n),0.,1.);
    float fresnel=.05+.95*pow(1.-glance,4.);
    float riffle=smoothstep(.63,.92,s.g*.42+r.b*.47+q.a*.19)*.24;
-   vec3 deep=vec3(.046,.213,.23);
+   vec3 deep=vec3(.044,.152,.132);
    vec3 edge=mix(vec3(.204,.275,.204),vec3(.217,.394,.328),r.a);
    vec3 c=mix(deep,edge,nearEdge);
    vec3 reflection=day25(dir);
-   c=mix(c,reflection,fresnel*.21+riffle);
+   // Short capillary lines break up the long mountain reflection.
+   float crest31=smoothstep(.64,.96,s.g*.43+r.g*.31+q.g*.26);
+   c=mix(c,reflection,fresnel*.15+riffle*.62+.16*crest31);
+   c*=.90+.15*q.b+.06*s.b;
    float glint30=max(0.,dot(dir,normalize(vec3(-.58,.46,-.55))));
    c+=(pow(glint30,260.)+.26*pow(glint30,36.))*vec3(.48,.42,.31)*(1.-.89*weather25);
    // Rain rings advance at independent phases and broaden near shore.
@@ -368,21 +427,21 @@ function alpine25(T,scene){
    c+=vec3(.12,.137,.123)*calm*(.3+.7*weather25)*(1.-phase)*(1.-smoothstep(.0,.013+fw,ring))*(1.-smoothstep(.044,.23,fw));
    c+=vec3(.054,.067,.071)*smoothstep(.69,.94,s.a)*nearEdge;
    c=mix(c,reflection*.94,smoothstep(102.,341.,distance25));
-   float transmit=clamp(.85-.52*fresnel+.087*(s.a-r.a)+.31*nearEdge,.31,.95);
+   float transmit=clamp(.71-.53*fresnel+.19*(s.a-r.a)+.34*nearEdge+.16*crest31,.19,.95);
    gl_FragColor=vec4(c,aperture25*mix(transmit,1.,smoothstep(205.,380.,distance25)));
   }`,{transparent:true})
  surface.draw(lake,'Lake Twenty-Two • wind ripples',water,7)
  // Thread cascades along existing folds. A bright spray apron breaks up
  // the base before the meltwater passes behind the shoreline canopy.
  const falls=batch()
- for(const [at,width,top] of [[4396,2.1,.49],[4756,1.6,.46],[4953,2.65,.88],[4959,1.25,.81],[5281,3.04,.67],[5456,1.73,.64],[5690,2.1,.51]]){
+ for(const [at,width,top] of [[4326,2.66,.68],[4396,2.44,.59],[4756,1.6,.46],[4953,2.65,.88],[4959,1.25,.81],[5278,1.31,.55],[5281,3.54,.73],[5456,1.73,.64],[5690,2.1,.51]]){
   for(let i=0;i<=82;i++){
    const f=i/82,t=.027+(top-.027)*f
    const d=at+2.55*sin(t*7.8)+1.08*sin(t*18.)+.44*cos(t*61)
    const w=width*(.59+.95*(1.-f)**4+.13*sin(t*29.))
    for(const side of [-1,1]){
     const [x,y,z]=wall(d+w*side,t)
-    const k=falls.v(x+1.2+abs(sin(t*9.))*.76,y,z,side,f,at*.051)
+    const k=falls.v(x+4.6+abs(sin(t*9.))*.76,y,z,side,f,at*.051)
     if(i&&side===1)falls.quad(k-3,k-1,k-2,k)
    }
   }
@@ -393,10 +452,16 @@ function alpine25(T,scene){
    vec2 p=vec2(tag25.x*.041+tag25.z,fall*.66+sec25*.029);
    vec4 s=texture2D(noise25,p);
    float plume27=texture2D(noise25,p*vec2(2.3,1.7)+vec2(.003*sin(fall*12.),sec25*.043)).g;
-   float width=.19+.29*plume27+.35*s.g+.28*s.a+.16*(1.-fall);
+   // Snowmelt widens over successive shelves. The streaks accelerate
+   // downward independently of the turbulent edge and spray.
+   float drop31=sqrt(max(.001,1.-fall));
+   float pulse31=.5+.5*cos(31.*drop31+tag25.z-3.7*sec25);
+   float ledge31=smoothstep(.84,1.,cos(fall*25.+tag25.z));
+   float width=.19+.24*plume27+.27*s.g+.21*s.a+.16*(1.-fall)+.33*ledge31+.21*pulse31;
    float a=(1.-smoothstep(.16,.97,abs(tag25.x)/width))*smoothstep(.0,.13,fall)*(1.-smoothstep(.925,1.,fall));
    vec3 foam=mix(vec3(.51,.609,.624),vec3(.827,.895,.895),s.r*.55+s.a*.45);
-   gl_FragColor=vec4(mist25(foam,point25),a*aperture25*(.67+.33*plume27));
+   foam*=.81+.33*pulse31+.22*ledge31;
+   gl_FragColor=vec4(mist25(foam,point25),a*aperture25*(.49+.28*plume27+.3*pulse31));
   }`,{transparent:true,depthWrite:false})
  falls.draw(lake,'Snowmelt threads',streams,8)
  // Each mountain keeps one indexed draw. Bucket complete triangles only once.

@@ -182,7 +182,7 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
    label25(duo?@"Blue   IJKL move    O hurry    U brace\nY / P balance    8 / 9 eat or drink\nZ / N assist    3 / 4 and 6 / 7 pass supplies\nF / G swap gear    T shelter":@"Arrows look    C recenter    + / − view\nAt a seat, stop on the left for four seconds.\nRelease movement after a fall, then walk\nagain. Rest to catch your breath.",367,139,w-391,12,0xc6d9d0,NSFontWeightMedium,0,68);
    label25(@"GAMEPAD",367,214,w-393,11,0xf3bc82,NSFontWeightBold);
    label25(@"Sticks move / look    LT brace    RT hurry\nLB / RB balance    X / Y eat or drink\nA assist    B recenter    Menu pause\n← → pass    ↑ shelter    ↓ mute    L3 / R3 gear",367,231,w-391,11,0xe9f3e8,NSFontWeightMedium,0,64);
-   label25(game==2?@"Race attempts start fresh.":@"B   Photo      S or pad X   Save",367,298,w-390,12,0xffd8a4);
+   label25(game==2?@"B   Photo     Race attempts start fresh.":!duo?@"X   Camera   B   Photo   S   Save":@"X   Camera   B   Photo   5 / 0   Point   S   Save",367,298,w-390,12,0xffd8a4);
   }else{
    label25(@"HIKE LOG",365,76,w-390,11,0xf3bc82,NSFontWeightBold);
    label25(a[@"log"],365,100,w-390,13,0xe9f3e8,NSFontWeightMedium,0,190);
@@ -454,7 +454,7 @@ METHOD(events24)
    }
   }
   if(e.type==NSEventTypeScrollWheel&&[phase25 isEqual:@"play"]&&fabs(e.scrollingDeltaY)>.1){
-   NSString *zoom=e.scrollingDeltaY>0?@"Minus":@"Equal";
+   NSString *zoom=e.scrollingDeltaY>0?@"Equal":@"Minus";
    keyDown25(zoom,edges);keyUp25(zoom,edges);continue;
   }
   if(e.type==NSEventTypeLeftMouseDragged&&[phase25 isEqual:@"play"]){

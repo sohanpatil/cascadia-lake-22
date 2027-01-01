@@ -36,7 +36,7 @@ Array.from(el('playtype').children).forEach((b,i)=>b.onclick=()=>{
     m=m.replace("showChart21(\"packRoute\",0)", "showChart21(\"packRoute\",startStation25())")
     m=m.replace("smooth21(139,144,-z)*(1-smooth21(147,151,-z))","smooth21(950,958,station25(-z))*(1-smooth21(970,978,station25(-z)))")
     m=m.replace("if(!p.rest21&&p.health>0", """const rest=restSites25.find(r=>r>p.rest21&&abs(-z-r)<=5)
- if(rest&&p.health>0""").replace("&&z<=-273&&z>=-283&&x-path(z)<-1.28","&&x-path(z)<-.76").replace("p.rest21=true;p.shelter","p.rest21=rest;p.shelter")
+ if(rest&&!p.assist23&&p.health>0""").replace("&&z<=-273&&z>=-283&&x-path(z)<-1.28","&&x-path(z)<-.76").replace("p.rest21=true;p.shelter","p.rest21=rest;p.shelter")
     m=m.replace("only supplies and dedicated rest spots restore energy.","left-side rest spots restore 12 energy once per hiker.").replace("Rest clears strain, but left-side","Rest clears strain. The left-side")
     m=m.replace("function ledge22(x,z){\n for(const ledge of ledges22)if(abs(z-ledge.z)<4.6)return ledge\n}","""const nearbyLedges25=new Map()
 for(const rock of ledges22)for(let offset=-5;offset<=5;offset++)nearbyLedges25.set(offset-rock.z,rock)

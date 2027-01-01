@@ -78,12 +78,19 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
    vec2 bearing=normalize(ray.xz+vec2(0.,.0001));
    vec2 uv=bearing*.331+cameraPosition.xz*.00022;
    vec4 mass=texture2D(noise25,uv);
-   float edge=.134+.265*mass.a-.083*mass.b+.035*mass.r;
+   // Ridge layers emerge through moving cloud, strongest toward the
+   // basin at the outlet. Use the same bearing for the reflected sky.
+   float saddle31=smoothstep(.47,.95,abs(bearing.y));
+   float edge=.131+.235*mass.a-.076*mass.b+.028*mass.r+.097*saddle31;
    float tree=.007*texture2D(noise25,uv*5.12).r;
    float low=.049+.151*mass.b+.019*mass.g+tree;
    float crease=texture2D(noise25,uv*2.+vec2(0.,ray.y*.2)).g;
    vec3 base=mix(vec3(.226,.314,.33),air25,.54+.23*weather25+.12*crease);
-   skyColor=mix(skyColor,base,.74*(1.-smoothstep(edge-.002,edge+.003,ray.y)));
+   float face31=texture2D(noise25,uv*12.5+vec2(2.36,5.11)*ray.y).b;
+   float snow31=smoothstep(.23,.29,ray.y+(face31-.6)*.103+.034*(crease-.5));
+   base*=.91+.12*crease+.06*face31;
+   base=mix(base,vec3(.84,.865,.882)-.21*weather25,.21*snow31);
+   skyColor=mix(skyColor,base,.78*(1.-smoothstep(edge-.002,edge+.003,ray.y)));
    skyColor=mix(skyColor,base*vec3(.7,.78,.78),.83*(1.-smoothstep(low-.002,low+.002,ray.y)));
    skyColor=mix(skyColor,air25,.28*(1.-smoothstep(-.035,.076,ray.y)));
   }
@@ -109,8 +116,14 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
    vec2 p=vec2(tag25.x*.041+tag25.z,fall*.66+sec25*.029);
    vec4 s=texture2D(noise25,p);
    float plume27=texture2D(noise25,p*vec2(2.3,1.7)+vec2(.003*sin(fall*12.),sec25*.043)).g;
-   float width=.19+.29*plume27+.35*s.g+.28*s.a+.16*(1.-fall);
+   // Snowmelt widens over successive shelves. The streaks accelerate
+   // downward independently of the turbulent edge and spray.
+   float drop31=sqrt(max(.001,1.-fall));
+   float pulse31=.5+.5*cos(31.*drop31+tag25.z-3.7*sec25);
+   float ledge31=smoothstep(.84,1.,cos(fall*25.+tag25.z));
+   float width=.19+.24*plume27+.27*s.g+.21*s.a+.16*(1.-fall)+.33*ledge31+.21*pulse31;
    float a=(1.-smoothstep(.16,.97,abs(tag25.x)/width))*smoothstep(.0,.13,fall)*(1.-smoothstep(.925,1.,fall));
    vec3 foam=mix(vec3(.51,.609,.624),vec3(.827,.895,.895),s.r*.55+s.a*.45);
-   gl_FragColor=vec4(mist25(foam,point25),a*aperture25*(.67+.33*plume27));
+   foam*=.81+.33*pulse31+.22*ledge31;
+   gl_FragColor=vec4(mist25(foam,point25),a*aperture25*(.49+.28*plume27+.3*pulse31));
   }

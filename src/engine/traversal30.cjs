@@ -7,8 +7,9 @@ const files=['packmodel','anatomy17','pattern17','character17','hiker','optimize
 const obstacles=fs.readFileSync(__dirname+'/../world25.js','utf8').match(/^const logs30=.*$/m)[0]
 const source=files.map(n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')).join('\n')
  .replace('return function update(x,y,z,','rig.userData.pose=()=>({body,head,neck,limbs,bag,supplies7});return function update(x,y,z,')
-const [make,opt,rig,logs,branches]=Function('THREE','document',obstacles+'\n'+source+'\nreturn [makeHiker,optimize18,rig19,logs30,branches30]')(T,document)
+const build=Function('THREE','document','path',obstacles+'\n'+source+'\nreturn [makeHiker,optimize18,rig19,logs30,branches30]')
 const {ground,path}=Function('journey25',['bridges25','land25'].map(n=>fs.readFileSync(__dirname+'/../'+n+'.js','utf8')).join('\n')+'\nreturn {ground:walk,path}')(require('../route25.json'))
+const [make,opt,rig,logs,branches]=build(T,document,path)
 const roots=[new T.Group(),new T.Group()]
 const run=roots.map((r,i)=>make(r,i===1)),pose=roots.map(r=>r.children[0].userData.pose)
 opt(T,roots);rig(T,roots)
@@ -27,7 +28,8 @@ for(const fps of [30,60])for(const i of [0,1]){
   // Interpolate the cedar's 15 cm mesh sections. Bound each polygon
   // with the circumscribed cylinder, including the tapered low branch.
   const base=path(-at(d)),sign=i?-1:1,isBranch=branches.includes(d)
-  const axis=u=>isBranch?ground(base+sign*Math.max(-1.38,Math.min(1.38,u)),-at(d))+1.648+.033*Math.sin(3*u+d):ground(base+sign*u,-at(d))+.091
+  function sink(u){const t=Math.max(0,Math.min(1,(u-.8)/.44));return .245*t*t*(3-2*t)}
+  const axis=u=>isBranch?ground(base+sign*Math.max(-1.38,Math.min(1.38,u)),-at(d))+1.648+.033*Math.sin(3*u+d):ground(base+sign*u,-at(d))+.091-sink(u)
   const levels=Array.from({length:37},(_,j)=>axis(.15*(j-18)))
   const center=x=>{
    const q=sign*(x-base)/.15+18,k=Math.floor(q)

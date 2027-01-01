@@ -37,7 +37,8 @@ for(const [sites,name,h] of [[logs30,'Fallen cedar',.24],[branches30,'Overhangin
   for(let i=-12;i<=12;i++){
    const x=path(-d)+i*.1,y=ground(x,-d),a=h>1?1:-1
    const hits=new T.Raycaster(new T.Vector3(x,y+.82,-d),new T.Vector3(0,a,0)).intersectObjects(m)
-   assert(hits.length&&Math.abs(hits[0].point.y-y-h)<.073,'clearance at '+d+' lane '+i)
+   const tapered=h>1?0:.245*Math.max(0,Math.min(1,((d>6000?-i:i)*.1-.80)/.44))**2*(3-2*Math.max(0,Math.min(1,((d>6000?-i:i)*.1-.80)/.44)))
+   assert(hits.length&&Math.abs(hits[0].point.y-y-h+tapered)<.073,'clearance at '+d+' lane '+i)
   }
  }
 }

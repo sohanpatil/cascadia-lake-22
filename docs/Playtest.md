@@ -1,4 +1,52 @@
-# Trailward v30 · Catch Twenty-Two
+# Trailward v31 · Catch Twenty-Two
+
+Start at the outlet in Expedition. Point toward the snowmelt with **5** or **0**, step onto the rock shelf at 4,218 m and use **X** to frame the lake. **H** clears the hikers from the shot. Save with **B** and return with **X**.
+
+## Visual benchmark
+
+[Compare the six views](https://github.com/sohanpatil/trailward/blob/main/docs/art/benchmark31.jpg) from the same camera. Before development, we captured v30 with a fixed random seed and six scripted starts. The v31 run reused those poses, times and fields of view at 1280 × 720. Blind reviewers saw letters in place of version names. The final reviewer compared both columns with the original ascent and boardwalk artwork. These scores are subjective. The creek and talus have no direct equivalent in the art.
+
+| Station | Concept match, v30 → v31 | Realism, v30 → v31 |
+| --- | --- | --- |
+| Forest · 45 m | 7 → 7 | 6 → 6 |
+| Creek · 960 m | 4 → 7 | 3 → 6 |
+| Ravine · 1,112 m | 6 → 7 | 5 → 5 |
+| Talus · 2,650 m | 5 → 7 | 4 → 6 |
+| Outlet · 4,192 m | 7 → 8 | 6 → 7 |
+| Shore · 5,315 m | 6 → 8 | 5 → 6 |
+
+Earlier reviews flagged white water with floating stones and thin, repeating firs. Changes included boulder contact shadows, separate channels in the rapids and crossed crowns with irregular edges. The biggest remaining gaps are the wet stone climb in the reference, flat branches near the camera and streaks on the reflected cliffs. The hiker uses the existing mesh with changes to facial shading, seams, posture and hand contact. The six wide views do not establish close-up facial realism.
+
+## Measurements
+
+Native Metal on Intel Iris Plus Graphics 645, 1280 × 720 at 60 Hz, 4× MSAA. These scripted walks turn the camera with audio disabled. The timings exclude startup and use presentation timestamps. Each trailhead run submitted 1,800 frames. Shorter samples used 900 frames at the log and outlet and 720 frames at the branch.
+
+| Lake 22 start | Mode | FPS | 99th percentile | Intervals over 25 ms | Longest |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Trailhead · 0 m | Solo | 59.68 | 16.75 ms | 8 of 1,797 | 33.36 ms |
+| Trailhead · 0 m | Expedition | 58.14 | 33.37 ms | 51 of 1,797 | 83.45 ms |
+| Cedar log · 44 m | Expedition | 59.49 | 16.75 ms | 7 of 897 | 33.40 ms |
+| Low branch · 64 m | Solo | 59.78 | 16.74 ms | 2 of 717 | 33.36 ms |
+| Lake outlet · 4,190 m | Expedition | 59.88 | 16.74 ms | 1 of 897 | 33.36 ms |
+
+A longer Expedition test exposed a slowdown that the short samples missed. Across 3,600 submitted frames from the trailhead, Metal averaged **56.63 FPS**, with 193 of 3,597 presentation intervals over 25 ms. Of those, 163 occurred in the 1,800–3,000 frame range. The 99th percentile was 33.39 ms and the longest interval was 66.76 ms. An earlier run measured 57.11 FPS but failed to write the timing file because of a relative path. The repeat used an absolute results path.
+
+Headless Chrome at the trailhead averaged 58.14 FPS solo and 46.67 FPS in Expedition. These are wall times over 600 animation frames with a GPU readback. Metal uses display timestamps. The two measures are different. The short samples cannot establish uninterrupted 60 FPS over the whole trail. Taking a photo also requires a GPU readback and a local write outside the timing runs.
+
+## Regression checks
+
+- Completed simulated 10.2 km hikes in solo, local co-op, two race legs and a slow braced walk. These distance tests use stub graphics and audio.
+- Compared 96 Chrome views with and without terrain row culling. No pixels exceeded the test tolerance. Checked 300 obstacle rays, 20 rest sites, three walkable shoreline shelves and six low branches.
+- Exercised movement and partner contact at 30 and 60 Hz, wet cedar slips in both directions, the low bypass, bracing and interrupted rescues. Tested movement release after injury for both hikers.
+- Measured 10.5 mm of mud compression across a tile seam and checked that the original surface returned. Rendered wet foliage and scanned timber on Metal.
+- Captured and reloaded journal photos on Metal and Chrome, including a frozen shot with both hikers hidden. Tested race restrictions, interrupted shutters, storage errors and camera rotation through 180°.
+- Reproduced a crash while previewing Expedition before Blue spawned. Fixed the shadow camera and verified a co-op save resumed past 4,190 m with the selected shoes. Checked changing modes, replacing a save and opening the camera before the first walking frame.
+
+## Lake 22
+
+The route and elevation come from the [geography notes](https://github.com/sohanpatil/trailward/blob/main/src/geography25.txt). The [hiking photo guide](https://www.ordinary-adventures.com/2021/05/lake-22-hike-busy-and-worth-it/) provided visual context. Individual logs, rock shelves, waterfalls and tree placements are artistic interpretations.
+
+## Trailward v30 · Catch Twenty-Two
 
 ## A short walk
 

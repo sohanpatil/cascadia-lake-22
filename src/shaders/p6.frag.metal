@@ -441,6 +441,16 @@ fragment main0_out main0(main0_in in [[stage_in]], constant Block& _511 [[buffer
     RE_IndirectDiffuse_BlinnPhong(irradiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, param_9);
     reflectedLight = param_9;
     float3 outgoingLight = (((reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) + reflectedLight.directSpecular) + reflectedLight.indirectSpecular) + totalEmissiveRadiance;
+    if (_511.shininess > 40.0)
+    {
+        float3 view31 = fast::normalize(in.vViewPosition);
+        float facing31 = fast::max(0.0, dot(normal, view31));
+        float glaze31 = powr(1.0 - fast::min(1.0, facing31), 3.0);
+        float sky31 = smoothstep(0.039999999105930328369140625, 0.730000019073486328125, (reflect(-view31, normal) * float3x3(_511.viewMatrix[0].xyz, _511.viewMatrix[1].xyz, _511.viewMatrix[2].xyz)).y);
+        float grain31 = smoothstep(0.0089999996125698089599609375, 0.1500000059604644775390625, diffuseColor.y);
+        float wet31 = fast::clamp((_511.shininess - 40.0) / 26.0, 0.0, 1.0);
+        outgoingLight += ((((float3(0.2249999940395355224609375, 0.3039999902248382568359375, 0.3459999859333038330078125) * wet31) * (0.17000000178813934326171875 + (0.829999983310699462890625 * grain31))) * (0.100000001490116119384765625 + (1.12000000476837158203125 * sky31))) * (0.14000000059604644775390625 + (0.86000001430511474609375 * glaze31)));
+    }
     diffuseColor.w = 1.0;
     out.pc_fragColor = float4(outgoingLight, diffuseColor.w);
     float4 param_10 = out.pc_fragColor;
@@ -451,17 +461,17 @@ fragment main0_out main0(main0_in in [[stage_in]], constant Block& _511 [[buffer
     float pocket26 = (0.930000007152557373046875 + ((0.119999997317790985107421875 * sin((f26.x * 0.7400000095367431640625) + (f26.z * 0.7400000095367431640625))) * sin((f26.z * 1.12000000476837158203125) - (f26.y * 0.550000011920928955078125)))) + (0.070000000298023223876953125 * layer26);
     float3 shade26 = mix(float3(0.7799999713897705078125, 0.86000001430511474609375, 0.939999997615814208984375), float3(1.12000000476837158203125, 1.08500003814697265625, 1.019999980926513671875), float3(smoothstep(0.800000011920928955078125, 1.2000000476837158203125, pocket26)));
     float fall26 = smoothstep(0.01200000010430812835693359375, 0.03599999845027923583984375, _511.fogDensity);
-    float4 _875 = out.pc_fragColor;
-    float3 _877 = _875.xyz * mix(float3(1.0), shade26, float3(fall26));
-    out.pc_fragColor.x = _877.x;
-    out.pc_fragColor.y = _877.y;
-    out.pc_fragColor.z = _877.z;
+    float4 _952 = out.pc_fragColor;
+    float3 _954 = _952.xyz * mix(float3(1.0), shade26, float3(fall26));
+    out.pc_fragColor.x = _954.x;
+    out.pc_fragColor.y = _954.y;
+    out.pc_fragColor.z = _954.z;
     float3 air26 = float3(_511.fogColor) * float3(0.954999983310699462890625, 0.9969999790191650390625, 0.99199998378753662109375);
-    float4 _894 = out.pc_fragColor;
-    float3 _908 = mix(_894.xyz, air26, float3(1.0 - exp((-haze26) * (0.699999988079071044921875 + (0.4600000083446502685546875 * layer26)))));
-    out.pc_fragColor.x = _908.x;
-    out.pc_fragColor.y = _908.y;
-    out.pc_fragColor.z = _908.z;
+    float4 _971 = out.pc_fragColor;
+    float3 _985 = mix(_971.xyz, air26, float3(1.0 - exp((-haze26) * (0.699999988079071044921875 + (0.4600000083446502685546875 * layer26)))));
+    out.pc_fragColor.x = _985.x;
+    out.pc_fragColor.y = _985.y;
+    out.pc_fragColor.z = _985.z;
     return out;
 }
 

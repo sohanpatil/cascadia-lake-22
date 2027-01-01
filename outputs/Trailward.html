@@ -233,8 +233,9 @@ button{transition:background .14s,color .14s}
 #album30 canvas{display:block;position:static;width:100%;height:45px;margin:8px 0 14px}
 #snap30{position:absolute;top:11%;left:50%;transform:translateX(-50%);background:#0b211cdd;padding:9px 15px;border-radius:20px;font-size:14px}
 #recap30{margin:8px 0 12px;color:#ffce93;font-size:14px}
+#lens31{pointer-events:none;position:fixed;z-index:20;left:50%;bottom:5%;transform:translateX(-50%);padding:9px 17px;background:#071912ae;border-radius:20px;white-space:pre-wrap;color:#fff6e8;text-align:center;font:500 13px system-ui;width:max-content;max-width:88vw}
 </style>
-<dialog id="album30" aria-label="Hiking journal"></dialog><section id="ui" hidden><div role="status" id="snap30" hidden></div><div id="flash27"><div class="flash27"></div><div class="flash27"></div></div>
+<div id="lens31" hidden></div><dialog id="album30" aria-label="Hiking journal"></dialog><section id="ui" hidden><div role="status" id="snap30" hidden></div><div id="flash27"><div class="flash27"></div><div class="flash27"></div></div>
       <div id="hudRail27"><i id="hikeFill27"></i></div><header><div><b id="modeLabel"></b><h2>Lake 22</h2></div><div><div id="dist"></div><div id="weather"></div><div id="climate26"></div></div></header>
 <div id="pin"></div><div id="msg" role="status"></div><footer><div id="meters"></div><div id="help"></div><div id="other" hidden></div></footer></section>
 <section id="start"><aside class="aside27"><div class="eyebrow"><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 20 13 3l5 7 4-5 11 15H1ZM8 10l5 1 2-4M12 20l6-10 7 10"/></svg>Trailward</div>
@@ -285,7 +286,7 @@ button{transition:background .14s,color .14s}
 <section id="pause" hidden><aside class="aside27"><div class="eyebrow"><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 20 13 3l5 7 4-5 11 15H1ZM8 10l5 1 2-4M12 20l6-10 7 10"/></svg>Trailward</div>
 
         <div class="base27"><div class="range27">Lake 22　 /　 Washington</div><h1>Catch Twenty-Two</h1><div class="rail27"><i id="pauseFill27"></i></div><div id="pauseRoute"></div></div></aside><div class="panel">
-    <h2>Paused</h2><div class="sub" id="conditions28"></div><small>Camera　 B</small><div id="vitals27"></div><button class="main" id="resume">Resume　 Esc</button>
+    <h2>Paused</h2><div class="sub" id="conditions28"></div><small id="cameraHelp31"></small><div id="vitals27"></div><button class="main" id="resume">Resume　 Esc</button>
     <button id="save23">Save hike</button><div id="saved23" role="status"></div>
     <details class="fold27" id="controls27"><summary><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M2 5h20v14H2zM5 9h1M10 9h1M15 9h1M18 9h1M6 14h12"/></svg>Controls</summary><div class="stat">Move along trail <span>W A S D</span></div><div class="stat">Hurry / safe walk <span>Shift / Space</span></div><div class="stat">Balance left / right <span>Q / E</span></div><div class="stat">Eat / drink <span>1 / 2</span></div><div class="stat">Look around <span>Drag or arrows</span></div>
 <div class="stat">Field of view <span>Scroll or − / +</span></div><div class="stat">Reset view / toggle HUD <span>C / H</span></div>
@@ -421,7 +422,12 @@ function fitHead17(T,neck,person,lid,attention){
   const ao=shade*(1-.30*orbital-.46*nostril-.33*bell(y-6.604,.018)*bell(h,.195))*
     (1-.43*lash-.18*trough-.14*corner)
   const flush=cheek*.059+alar*.071+lip*.059+.13*corner+.026*malar30
-  rgb.push(ao*(1+flush),ao*(1-.47*flush),ao*(1-.21*flush))
+  // Warm the vermilion edge without painting the mouth onto the mesh.
+  // Occlusion in the philtrum and under the lower lip moves with the jaw.
+  const groove31=bell(y-6.728,.071)*bell(h,.04)
+  const roll31=bell(y-6.466,.036)*bell(h,.17)
+  const relief31=1-.14*groove31-.21*roll31+.075*rim
+  rgb.push(ao*relief31*(1+flush),ao*relief31*(1-.47*flush),ao*relief31*(1-.21*flush))
   // Compress both lid loops to a shared crease when blinking. The brow
   // remains anchored and the inner surface follows the edge of the lid.
   const close=sat((.16-Math.abs(ex))/.058)*sat((.135-Math.abs(ey))/.077)*sat((z-1.28)*16)
@@ -563,7 +569,16 @@ function dress17(limbs,neck,body,head,bag,person,rig){
     const clearance=arm?.029:.021
     const ease=Math.min(1,(t-.025)*5,(.975-t)*5)
     const d=Math.min(.006,Math.max(-.008,(skin+clearance-r)*.33))*ease
-    p.setXYZ(i,x*(1+d/r),y,z*(1+d/r))
+    // Fold cloth into a double-felled outseam. The seam deforms with
+    // the fitted joint compression targets baked after this operation.
+    const seam31=z+(arm?.016:.008)*Math.sin(5*t+.2*L.s);
+    const out31=ease*Math.max(0,x*L.s/r);
+    const welt31=out31*Math.exp(-((seam31/.007)**2));
+    const pin31=out31*Math.exp(-(((seam31-.011)/.006)**2));
+    const tuck31=.0026*welt31-.0022*pin31;
+    const c=g.attributes.color,shade=1-.22*pin31+.13*welt31;
+    c.setXYZ(i,c.getX(i)*shade,c.getY(i)*shade,c.getZ(i)*shade);
+    p.setXYZ(i,x*(1+(d+tuck31)/r),y,z*(1+(d+tuck31)/r))
    }
    g.computeVertexNormals()
   }
@@ -911,7 +926,11 @@ function makeHiker(scene,blue=false) {
       z+front*(bow-.007*pinch-.003*zip-.006*welt));
     const webbing=packC.getX(k)>1.38*packC.getY(k);
     const pull=Math.sin(105*y-33*x+2*Math.sin(22*x+9*y));
-    const tone=webbing?1.06:shade*(1+front*(.072*pull-.12*Math.max(0,.12-pull)*pinch));
+    // Settle wear along the lid piping and the base of the exterior pouch.
+    const rim=bell(y-.476-.053*x*x,.006)+bell(y-.128+.41*x*x,.007);
+    const valley=bell(y-.461-.053*x*x,.008)+bell(y-.116+.41*x*x,.009);
+    const abrasion=front*(.20*rim-.31*valley);
+    const tone=webbing?1.06:shade*(1+abrasion+front*(.092*pull-.15*Math.max(0,.12-pull)*pinch));
     packC.setXYZ(k,packC.getX(k)*tone,packC.getY(k)*tone,packC.getZ(k)*tone);
   }
   packGeo.computeVertexNormals();
@@ -1020,6 +1039,18 @@ function makeHiker(scene,blue=false) {
     cord(0x333331,.014,[-s*.009,.019,.042],[-s*.029,.035,.013],[-s*.03,.036,-.013],[-s*.014,.022,-.031]);
     cord(0x181817,.006,[0,.066,.02],[s*.022,.055,.064],[s*.021,.035,.09],[-s*.019,-.006,.066],[0,.052,.021]);
     const glove=finish();
+    // Retain the grip topology for the baked occlusion mask. Darken
+    // knuckle gaps and pick out the leather over each bent finger.
+    const fingers=glove.geometry.attributes;
+    for(let j=0;j<fingers.position.count;j++){
+      const d=fingers.position.getZ(j),h=fingers.position.getY(j);
+      const u=s*fingers.position.getX(j);
+      const crease=Math.cos(2*Math.PI*(h-.034)/.022);
+      const pad=bell(u-.033,.018)*bell(d+.012,.033)*bell(h,.054);
+      const dye=(1+pad*(.24+.31*crease))*(1-.36*bell(h+.046,.012));
+      const c=fingers.color;
+      c.setXYZ(j,c.getX(j)*dye*(1+.14*pad),c.getY(j)*dye*(1+.06*pad),c.getZ(j)*dye);
+    }
     tube(0x262526,0,.54,0,.009,.92);
     tube(0x555454,0,.261,0,.006,.522);
     tube(0x151515,0,.04,0,.032,.006);
@@ -1228,14 +1259,17 @@ function makeHiker(scene,blue=false) {
       const station=z< -6000?10200+z:-z;
       for(const d of logs30)if(Math.abs(d-station)<2.1){
         const floor30=ground,center=z< -6000?d-10200:-d;
-        log30=ease(clamp((1.19-Math.abs(z-center))/.73,0,1));
+        const across=z< -6000?-1:1;
+        const base31=typeof path==='function'?path(center):x;
+        const sink31=u=>ease(clamp(((u-base31)*across-.8)/.44,0,1));
+        log30=ease(clamp((1.19-Math.abs(z-center))/.73,0,1))*(1-sink31(x));
         ground=(u,v)=>{
           const h=floor30(u,v),a=(v-center)/.158;
           const r=Math.abs(a);
           if(r>=1.28)return h;
           // Feather the lip just outside the bark. This keeps a planted
           // heel from jumping when the toe rolls onto the leading edge.
-          const top=floor30(u,center)+.105+.146*Math.sqrt(Math.max(0,1-a*a));
+          const top=floor30(u,center)-.245*sink31(u)+.105+.146*Math.sqrt(Math.max(0,1-a*a));
           return h+Math.max(0,top-h)*ease(clamp((1.28-r)/.28,0,1));
         };
         break;
@@ -1279,7 +1313,7 @@ function makeHiker(scene,blue=false) {
     const reset=switched||!lastPos||rig.position.distanceToSquared(lastPos)>.55**2||phase<lastPhase;
     // Per-rig inertial channels in local space. The analytic critically
     // damped response remains bounded across frame times and sudden stops.
-    const gait=reset?(pelvis.userData.gait=new Float64Array(84)):pelvis.userData.gait;
+    const gait=reset?(pelvis.userData.gait=new Float64Array(96)):pelvis.userData.gait;
     const follow=(i,target,rate)=>{
       const error=gait[i]-target,velocity=gait[i+1];
       const delta=(velocity+rate*error)*dt,decay=Math.exp(-rate*dt);
@@ -1402,7 +1436,36 @@ function makeHiker(scene,blue=false) {
     // A load change takes tension off the belt over the transfer interval.
     if(reset)gait[70]=mass29;
     const load23=follow(70,mass29,9);
-    const handoff23=walkingPose&&player?.assist23;
+    const stand31=player?.assist23?.kind==='stand';
+    const handoff23=(walkingPose||stand31&&falling)&&player?.assist23;
+    const wind31=follow(84,clamp(player?.gust31||0,-1,1),10);
+    const gust31=wind31*(1-.52*clamp(player?.saturation18||0,0,1));
+    // The outside shoulder keeps a free lane for the other hiker's poles.
+    const peer31=player?.partner31;
+    const social31=walkingPose&&!action&&!sliding&&!handoff23&&!braced&&!player?.busy;
+    const local31=peer31?toLocal({x:peer31.x,y,z:peer31.z}):null;
+    const lane31=follow(86,local31&&social31&&speed>.15?
+      Math.sign(local31.x)*ease(clamp((1.34-Math.abs(local31.x))/.81,0,1))*
+      ease(clamp((1.15-Math.abs(local31.z))/.56,0,1)):0,10);
+    // Glance back when the shared lead limit is reached. Stagger the
+    // repeated glances, so neither head locks onto the companion.
+    const waiting31=peer31&&social31&&speed<.14&&(peer31.waiting||local31.z>1.29);
+    const glanceTime31=waiting31?(gait[88]+=dt):(gait[88]=0);
+    const turn31=waiting31?Math.sign(-local31.x|| (player.id?1:-1)):0;
+    const listen31=follow(89,turn31*ease(clamp((glanceTime31-.09)/.35,0,1))*
+      (.6+.4*Math.sin(2.1*glanceTime31)),9);
+    // Point with the tip of the pole. Choose a hand only at the start
+    // and retain it until the gesture has fully released.
+    const remaining31=social31&&!duck30&&!log30?player?.point31||0:0;
+    const point31=follow(91,Math.min(1,remaining31*3.6),16);
+    if(remaining31>0&&!gait[95]){
+      const rel=(player.bearing31??yaw)-yaw;
+      gait[93]=clamp(Math.atan2(Math.sin(rel),Math.cos(rel)),-1.35,1.35);
+      gait[94]=Math.abs(gait[93])>.14?-Math.sign(gait[93]):player.id?-1:1;
+    }
+    gait[95]=remaining31;
+    const angle31=gait[93],side31=gait[94];
+
     if(handoff23){
       const p=toLocal(handoff23);
       if(!helper23||helper23.role!==handoff23.role||Math.abs(p.x)>.18&&p.x*helper23.s<0){
@@ -1415,14 +1478,22 @@ function makeHiker(scene,blue=false) {
       const pull=catch29?Math.sin(pi*ease(clamp((phase29-.09)/.81,0,1))):ease(phase29);
       const share=.5+(handoff23.role==='anchor'?-1:1)*pull*(catch29?.065:.038);
       helper23.point=V(x+share*(handoff23.x-x),1.218+(handoff23.y+y)*.5+(catch29?-.114:.069)*pull,z+share*(handoff23.z-z));
+      if(stand31){
+        // First squat to meet the partner below chest height, then shift
+        // toward the supporting foot together as the knees straighten.
+        const up=ease(clamp((phase29-.09)/.69,0,1));
+        helper23.point.y=(handoff23.y+y)*.5+.875+.395*up;
+        helper23.low31=1-up;
+      }else helper23.low31=0;
       helper23.pull=pull;
     }
     const help23=follow(20,handoff23?1:0,handoff23?21:15);
     if(help23<.002&&!handoff23)helper23=null;
-    const linking23=walkingPose&&helper23?help23:0;
+    const linking23=(walkingPose||stand31)&&helper23?help23:0;
     const grip23=linking23?toLocal(helper23.point):null;
     const anchor23=helper23?.role==='anchor';
     const resist29=linking23*(helper23?.pull||0);
+    const squat31=anchor23?linking23*(helper23?.low31||0):0;
     biasLean+=(clamp(player?.bias||0,-1,1)-biasLean)*(reset?1:damp(7));
     const halt=walkingPose?clamp(player?.stopLoad||0,0,1):0;
     const stumble=follow(16,walkingPose&&!braced?clamp(player?.stumble20||0,0,1):0,34);
@@ -2062,6 +2133,8 @@ function makeHiker(scene,blue=false) {
     pelvis.position.x+=struck*(.018*rebound23-.042*driveUp23);
     pelvis.position.y+=.026*rebound23-.032*driveUp23;
     if(support23)pelvis.position.x+=.036*support23*purchase23.s;
+    pelvis.position.y-=.129*squat31+.022*Math.abs(listen31);
+    pelvis.position.x-=.026*lane31;
     pelvis.rotation.set(.025*drive,-twist*.67-.083*shoulderLead-.071*pivotLead,.051*transfer+.038*hurt*passing-.019*guarding);
     pelvis.rotation.y+=blend*(.53*sampleWalk(3)+.35*twist);
     pelvis.rotation.z+=blend*(.54*sampleWalk(2)-.021*transfer);
@@ -2103,7 +2176,9 @@ function makeHiker(scene,blue=false) {
     body.rotation.z+=.047*struck*driveUp23;
     body.rotation.x-=.409*duck30+.081*log30+.081*fit30-.063*watch30;
     body.rotation.y+=.143*restSide30-.077*tug30;
-    body.rotation.z+=.051*restSide30+.033*tug30;
+    body.rotation.z+=.051*restSide30+.033*tug30+.071*lane31+.024*wind31;
+    body.rotation.y+=.593*listen31+.36*angle31*point31;
+    body.rotation.x-=.359*squat31;
     pelvis.rotation.z-=.074*restSide30;
     if(support23){
       body.position.z-=.036*pull27*support23;
@@ -2149,7 +2224,8 @@ function makeHiker(scene,blue=false) {
     neck.rotation.z+=.06*reflex26-.038*after26;
     neck.rotation.x-=.085*tired+.087*descent+.042*stopBend;
     neck.rotation.x+=.22*duck30-.22*fit30+.112*watch30-.091*log30;
-    neck.rotation.y+=.4*restSide30-.104*fit30;
+    neck.rotation.y+=.4*restSide30-.104*fit30+.952*listen31+.51*angle31*point31;
+    neck.rotation.x+=.133*point31-.056*Math.abs(listen31);
     // Mount the pack to the shoulders, with compression on heel strike.
     neck.rotation.x-=.081*skid+.11*catchWeight+.053*stumble;
     neck.rotation.y-=.128*stagger;
@@ -2204,8 +2280,8 @@ function makeHiker(scene,blue=false) {
       // The sewn ends follow the pack immediately, the free ends retain
       // momentum during reversals. Dampen the wet webbing.
       const rate=15-3*clamp(player?.saturation18||0,0,1);
-      strap29[0]=follow(78,clamp(-.61*transfer+.89*turnLoad26+.31*sideVelocity+.68*stagger,-1,1),rate);
-      strap29[1]=follow(80,clamp(.15*arc*moving+8*impact25+1.3*arrest27-.68*drive+.34*rise29,-.56,1),rate+1);
+      strap29[0]=follow(78,clamp(-.61*transfer+.48*gust31+.89*turnLoad26+.31*sideVelocity+.68*stagger,-1,1),rate);
+      strap29[1]=follow(80,clamp(.15*arc*moving+.22*Math.abs(gust31)+8*impact25+1.3*arrest27-.68*drive+.34*rise29,-.56,1),rate+1);
     }
     const drag26=follow(54,clamp(-.59*turnLoad26+.72*reflex26-.28*transfer+.24*sideVelocity,-1,1),15);
     const fringe26=follow(56,drag26,9);
@@ -2217,8 +2293,8 @@ function makeHiker(scene,blue=false) {
       .43*check25+.25*sideVelocity+.31*(helper23?.s||0)*resist29,-1,1),17-6*soak27);
     const fold27=follow(68,clamp(.41*braking27+.29*arrest27+.19*pull27+.15*rise29+.12*winded29-.16*inhale29,0,1),22-6*soak27);
     const hem=body.morphTargetInfluences;
-    hem[0]+=(clamp(shell27+.61*snap26+.36*flutter25+.55*fabric23-.76*transfer+1.8*twist-.17*turn+.24*bodyLean,-1,1)-hem[0])*(reset?1:damp(18));
-    hem[1]+=(clamp(.18+.31*duck30+.24*tug30+fold27+cinch23+6.4*impact25-31*packLift-.57*liftVelocity+.28*down+.18*braceAmount,0,1)-hem[1])*(reset?1:damp(25));
+    hem[0]+=(clamp(shell27+.43*gust31+.61*snap26+.36*flutter25+.55*fabric23-.76*transfer+1.8*twist-.17*turn+.24*bodyLean,-1,1)-hem[0])*(reset?1:damp(18));
+    hem[1]+=(clamp(.18+.081*Math.abs(gust31)+.31*duck30+.24*tug30+fold27+cinch23+6.4*impact25-31*packLift-.57*liftVelocity+.28*down+.18*braceAmount,0,1)-hem[1])*(reset?1:damp(25));
     if(falling){
       neck.rotation.x+=(grounded?-.171:kneel?.203:.49)*down-.12*shock;
       // Tuck before impact and turn away from the striking shoulder.
@@ -2266,6 +2342,11 @@ function makeHiker(scene,blue=false) {
           body.rotation.z-=passSide7*lean29;
           body.rotation.x-=.047*meet29;
           neck.rotation.x-=.131*meet29;
+          // Receive on a yielding elbow. A slight hand dip lets the
+          // item carry its weight for the first beat of the transfer.
+          const receive=bell(a7-.667,.096);
+          body.rotation.x-=give7?.032*meet29:.064*receive;
+          neck.rotation.y+=look7*.061*meet29;
         }
         neck.rotation.y+=look7*.41*raise7;
       }
@@ -2278,7 +2359,7 @@ function makeHiker(scene,blue=false) {
     const cycleRain=idleRain%10.8;
     const wipe=resting?ease(clamp((cycleRain-1.35)/.45,0,1))*(1-ease(clamp((cycleRain-2.16)/.49,0,1))):0;
     wipeBlend+=clamp((wipe-wipeBlend)*damp(24),-dt*3.25,dt*3.25);
-    const wipeNow=falling?0:wipeBlend*(1-linking23)*(1-support23);
+    const wipeNow=falling?0:wipeBlend*(1-linking23)*(1-support23)*(1-point31);
     const sweep=ease(clamp((cycleRain-1.74)/.48,0,1));
     neck.rotation.x-=wipeNow*.134;neck.rotation.y-=wipeNow*.096;
     // Short fixations between steps, anticipating the direction of a turn.
@@ -2286,9 +2367,9 @@ function makeHiker(scene,blue=false) {
     const glance=.16*Math.tanh(5*Math.sin(clock*1.84+.73*Math.sin(clock*3.7)))*(1-.83*moving);
     const aim27=linking23?clamp(grip23.x*1.5,-1,1)*linking23:
       support23?purchase23.s*.76*support23:landingPoint?clamp(landingPoint.x*1.68,-.51,.51):0;
-    sight.x+=(clamp(aim27-turn*1.4+glance+.32*restSide30+.27*fit30+(dst7?passSide7*.86*raise7:0),-1,1)-sight.x)*acquire;
+    sight.x+=(clamp(aim27-.71*listen31-.39*point31*angle31-turn*1.4+glance+.32*restSide30+.27*fit30+(dst7?passSide7*.86*raise7:0),-1,1)-sight.x)*acquire;
     sight.y+=(clamp(.26+.47*moving+.21*Math.sin(phase*2)*moving+.4*braceAmount-.44*sip7+.45*fit30+.33*log30-.25*watch30,0,1)-sight.y)*acquire;
-    sight.z=snack7?sip7*(act7.kind===1?.31:.62+.34*Math.cos(a7*39)):.13*effort*(1+Math.sin(clock*4));
+    sight.z=snack7?sip7*(act7.kind===1?.31:.62+.34*Math.cos(a7*39)):.13*effort*(1+Math.sin(clock*4))+.31*winded29*inhale29+.31*shock;
     lid.value=Math.max(lid.value,.27*duck30,.17*sip7,.11*winded29,wipeNow*.92,.84*shock,.53*lurch,.12*arrest27);
     if(player)player.poleSupport=0;
     neck.updateMatrix();
@@ -2316,6 +2397,10 @@ function makeHiker(scene,blue=false) {
         // Project back to the pole sphere below so planted tips stay fixed.
         const handRow27=s<0?6:9, sway27=stride26*(1-.8*support23)*(1-linking23);
         wrist.x-=sway27*sampleWalk(handRow27)*.51;
+        if(lane31*s>0){
+          wrist.x-=.083*lane31;
+          wrist.z+=.071*lane31;
+        }
         wrist.y+=sway27*sampleWalk(handRow27+1)*.38;
         wrist.z-=sway27*sampleWalk(handRow27+2)*.19;
         wrist.z-=.049*braking27+.084*arrest27;
@@ -2487,6 +2572,7 @@ function makeHiker(scene,blue=false) {
             // Ease into the clasp from the outside of the torso. Avoid
             // crossing the other hiker's wrist on the return stroke.
             desired.z-=.124*(1-meet29);
+            desired.y-=.039*bell(a7-.662,.081);
           }else{
             const dest=dst7?dst7.clone():V(s,0,-.3);
             dest.y=clamp(dest.y*.45-.117,-.35,.24)+shoulder.y;
@@ -2528,6 +2614,15 @@ function makeHiker(scene,blue=false) {
           prop.scale.setScalar(appear*(snack7&&!sip?1-.55*gate7(.45,.69):1));
         }
       }
+      const gesture31=side31===s&&walkingPose?point31*(1-linking23)*(1-support23):0;
+      if(gesture31>.001){
+        const dir=V(-Math.sin(angle31),.137+.042*Math.sin(4*clock),-Math.cos(angle31)).normalize();
+        const target=shoulder.clone().addScaledVector(dir,.546);
+        target.x+=.024*s;
+        const shaft=tip.clone().sub(wrist).lerp(dir,gesture31).setLength(shaftLength);
+        wrist.lerp(target,gesture31);
+        tip.copy(wrist).add(shaft);
+      }
       // The free pole folds back along the forearm from the wrist loop.
       // The grip target remains fixed in world space until the palm unloads.
       const linkHand23=linking23&&helper23.s===s?linking23:0;
@@ -2559,6 +2654,7 @@ function makeHiker(scene,blue=false) {
       if(wipeNow>.001&&s===1)elbowGuide.lerp(V(.91,-1,-.46),ease(clamp(wipeNow*1.55,0,1)));
       if(act7&&s===passSide7)elbowGuide.lerp(V(.64*s,-1,snack7?-.24:.46),raise7);
       if(fit30)elbowGuide.lerp(V(s*.74,-1,.22),fit30);
+      if(gesture31)elbowGuide.lerp(V(.6*s,-1,.17),gesture31);
       if(contact23)elbowGuide.lerp(V(s*.59,-.78,.69),contact23);
       const elbow=bend(wrist,shoulder,.297,elbowGuide);
       connect(L.arm,elbow,shoulder,.295);connect(L.sleeve,wrist,elbow,.291);
@@ -2675,7 +2771,11 @@ function makeWeather(scene,cam,sun,drops) {
     const shadow=1-daylight;
     // Low cloud closes over the exposed traverse and the lake in bands.
     const cloudBank=edge(haze+.32*recent,.56,1.16)*(.66+.34*Math.sin(seconds*.046+altitude*.012));
-    fog.density=.033+.023*haze+.0018*gust+.003*shadow+cloudBank*(.011+.024*exposure);
+    // A damp bank slides down the forest in layers. Elevation changes
+    // the phase continuously, with no dependence on frame count.
+    const roll=.5+.5*Math.sin(.078*seconds+.094*altitude+1.38*Math.sin(seconds*.037-.042*altitude));
+    result.mist31=edge(roll,.16,.97)*edge(storm,.12,.88);
+    fog.density=.033+.023*haze+.0018*gust+.003*shadow+cloudBank*(.011+.024*exposure)+.008*result.mist31*(1-exposure);
     result.baseFog29=fog.density;
     fog.color.copy(mist).lerp(cloud,cloudCover).lerp(dawnFog26,gold*.32).lerp(duskFog26,shadow*.82);
     sun.color.copy(clearSun).lerp(stormSun,cloudCover).lerp(dawn26,gold*.71).lerp(dusk26,shadow*.84);
@@ -3481,7 +3581,8 @@ function makeTerrain20(T,scene,walk){
   if(!soil&&!gravel)return wet?.39:.16
   const speed=Math.min(1,(p.speed||0)/2.2)
   const force=Math.min(1,.17+.61*speed+.25*(p.stopLoad||0)+(p.slide?.32:0))
-  const mud=soil&&(wet||p.raining)
+  const mud=soil&&(wet||p.raining||(typeof weather!=='undefined'&&weather?.wet26>.45))
+  if(mud&&typeof pages!=='undefined')pages.press31?.(X,Z,angle,force)
   if(!gravel&&!mud&&force<.36)return .49
   const slot=serial++%slots,base=slot*stride
   let seed=(Math.round(X*1000)^Math.imul(Math.round(Z*1000),65537)^serial)>>>0
@@ -3494,7 +3595,7 @@ function makeTerrain20(T,scene,walk){
   tint.array.fill(0,base*4,(base+stride)*4)
   birth.array.fill(now,base,base+stride)
   if(soil){
-   const height=mud?.008+.012*force:.004+.004*force
+   const height=mud?.011+.018*force:.004+.004*force
    const strength=mud?.56:.23
    pos.setXYZ(base,X,groundY+.003,Z)
    tint.setXYZW(base,.015,.011,.008,strength*.58)
@@ -3638,6 +3739,21 @@ function bridges25(T,scene){
   }
   const cedar=new T.MeshPhongMaterial({map:tex('bark'),normalMap:tex('barkN'),normalScale:new T.Vector2(.32,.32),vertexColors:true,shininess:30,specular:0x282b27,side:T.DoubleSide})
   const stone=new T.MeshPhongMaterial({map:tex('rock'),normalMap:tex('rockN'),normalScale:new T.Vector2(.58,.58),vertexColors:true,shininess:37,specular:0x394549,side:T.DoubleSide})
+  // The two materials share the native double-sided Phong program.
+  cedar.onBeforeCompile=stone.onBeforeCompile=shader=>{
+   const light='vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;'
+   shader.fragmentShader=shader.fragmentShader.replace(light,light+`
+  if(shininess>40.){
+    // Tangent space timber grain breaks up the grazing sky reflection.
+    vec3 view31=normalize(vViewPosition);
+    float facing31=max(0.,dot(normal,view31));
+    float glaze31=pow(1.-min(1.,facing31),3.);
+    float sky31=smoothstep(.04,.73,(reflect(-view31,normal)*mat3(viewMatrix)).y);
+    float grain31=smoothstep(.009,.15,diffuseColor.g);
+    float wet31=clamp((shininess-40.)/26.,0.,1.);
+    outgoingLight+=vec3(.225,.304,.346)*wet31*(.17+.83*grain31)*(.10+1.12*sky31)*(.14+.86*glaze31);
+  }`)
+  }
   const patina=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   const scale=(c,k)=>[c[0]*k,c[1]*k,c[2]*k]
   function batch(){return {p:[],c:[],uv:[],ix:[]}}
@@ -3772,19 +3888,27 @@ function bridges25(T,scene){
         float shine=pow(max(0.,dot(N,normalize(V+normalize(vec3(-.43,.91,.24))))),82.);
         float bank=.65*smoothstep(.46,.96,current.y);
         float braid=texture2D(waves25,q*.112+vec2(-.127,.019)*clock25).r;
-        float surf=.47*fizz+.34*current.x+.37*abs(a.y)+bank*.18+.29*braid;
-        float foam=smoothstep(.68,.904,surf)*(.43+.57*smoothstep(.23,.79,braid));
-        vec3 bed=mix(vec3(.026,.058,.053),vec3(.071,.138,.117),fizz);
-        vec3 reflected=mix(vec3(.13,.218,.188),vec3(.35,.46,.52),smoothstep(.13,.65,reflect(-V,N).y));
-        vec3 c=mix(bed,reflected,.17+.64*fresnel)+.53*shine;
-        c=mix(c,vec3(.55,.7,.74),foam*(.41+.53*fizz));
-        c*=.52+.48*smoothstep(1.18,2.21,abs(st.x));
-        float depth=distance(cameraPosition,world)*density25;
+        // Braid the whitewater along the direction of the channel. Coarse
+        // eddies travel more slowly than narrow streaks over the ledge.
+        float race31=q.x-.79*clock25;
+        float eddy31=.5+.5*sin(q.y*6.2+.49*sin(q.y*13.+race31)+1.6*sin(1.8*race31+q.y)+2.6*b.x);
+        float braid31=.5+.5*sin(q.y*14.+1.4*sin(q.y*7.+race31*1.4)+1.8*sin(q.x*4.-clock25*4.37+q.y*3.8)+6.1*a.x);
+        float churn31=.30*eddy31+.23*braid31+.35*current.x+.76*(fizz-.5)+.27*abs(current.z)+bank*.11;
+        float foam=smoothstep(.585,.858,churn31)*(.55+.45*smoothstep(.32,.68,braid));
+        vec3 bed=mix(vec3(.005,.017,.016),vec3(.027,.083,.071),clamp(fizz+.42*(eddy31-.5),0.,1.));
+        vec3 reflected=mix(vec3(.025,.058,.046),vec3(.24,.31,.35),smoothstep(.13,.76,reflect(-V,N).y));
+        vec3 c=mix(bed,reflected,.09+.48*fresnel)+.42*shine;
+        c=mix(c,vec3(.54,.69,.73),foam*(.39+.61*fizz));
+        c*=.40+.60*smoothstep(1.23,2.62,abs(st.x));
+        // The contact field is negative under each exposed stone.
+        c*=1.+.72*min(0.,current.y);
+        float depth=distance(cameraPosition,world)*density25*.74;
         gl_FragColor=vec4(mix(c,mist25,1.-exp(-depth*depth)),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   })
+  const rounded31=new T.IcosahedronGeometry(1,1).attributes.position
   const facet=new T.IcosahedronGeometry(1,0).attributes.position
   for(const r of deck25.streams){
     const [mid,w,dir]=r,p=[],uv=[],ix=[],flow=[],stones=batch()
@@ -3821,17 +3945,41 @@ function bridges25(T,scene){
     const stoneAt=(u,s,radius,bank)=>{
       if(abs(u)<1.8)return
       const [x,y,z]=frame(u,s),rot=rnd()*6.28,c=cos(rot),b=sin(rot)
-      const y0=bank?max(y-.14,ground(x,z)-.14*radius):y-radius*.19
+      const y0=bank?max(y-.14,ground(x,z)-.14*radius):y-radius*.21
+      // Bake a contact shadow into the existing flow attribute. Restrict
+      // the search to the nearby grid rows, including the compressed lip.
+      if(abs(s)<1){
+       const center=(u/reach+1)*.5*(rows-1)
+       const spread=(radius*1.7/reach+.15)*.5*(rows-1)
+       const side=(s+1)*.5*(cols-1),extent=(radius*1.85/w+.22)*.5*(cols-1)
+       for(let i=max(0,Math.floor(center-spread));i<min(rows,center+spread);i++){
+        for(let j=max(0,Math.floor(side-extent));j<min(cols,side+extent);j++){
+         const k=3*(i*cols+j)
+         const gap=((p[k]-x)**2+(p[k+2]-z)**2)/(radius*radius)
+         if(gap<1.96)flow[k+1]=min(flow[k+1],deck25.step(.15,1.96,gap)-1)
+        }
+       }
+      }
       const height=.47+.43*rnd(),length=.56+.72*rnd(),tone=.62+rnd()*.47
-      for(let k=0;k<facet.count;k+=3){
+      const shape=w>5&&radius>.4?rounded31:facet
+      for(let k=0;k<shape.count;k+=3){
         const start=stones.p.length/3
         for(let j=0;j<3;j++){
-          const dx=facet.getX(k+j),dy=facet.getY(k+j),dz=facet.getZ(k+j)
+          const dx=shape.getX(k+j),dy=shape.getY(k+j),dz=shape.getZ(k+j)
           const scale=radius*(1+.108*sin(dx*7+dy*4+dz*24+rot))
           const X=x+dir*scale*(c*dx-b*dz*length),Y=y0+scale*(min(.86,dy)*height-.125*dx),Z=z+dir*scale*(b*dx+c*dz*length)
           const l=tone*(.49+.28*dy),m=bank?deck25.step(.08,.75,dy)*.76:0
           stones.p.push(X,Y,Z);stones.uv.push(.72*(X+Y*.47),.72*(Z+Y*.71))
           stones.c.push(l*(.57+.23*m),l*(.76+.49*m),l*(.90-.48*m))
+        }
+        // Per-face projection prevents long streaks on the wet sides.
+        const p=stones.p,k0=start*3
+        const ax=p[k0+3]-p[k0],ay=p[k0+4]-p[k0+1],az=p[k0+5]-p[k0+2]
+        const u=p[k0+6]-p[k0],v=p[k0+7]-p[k0+1],w0=p[k0+8]-p[k0+2]
+        const nx=abs(ay*w0-az*v),ny=abs(az*u-ax*w0),nz=abs(ax*v-ay*u)
+        for(let j=start;j<start+3;j++){
+         stones.uv[j*2]=.61*p[j*3+(nx>max(ny,nz)?2:0)]
+         stones.uv[j*2+1]=.61*p[j*3+(ny>max(nx,nz)?2:1)]
         }
         stones.ix.push(start,start+1,start+2)
       }
@@ -3841,9 +3989,14 @@ function bridges25(T,scene){
         stoneAt(u,side*(.86+.29*rnd()/w),.18+.76*rnd()**2,true)
         stoneAt(u+.13,side*(.64+.22*rnd()),.08+.20*rnd(),false)
       }
-      if(rnd()<.89)stoneAt(u,(rnd()-.5)*1.36,.13+.39*rnd(),false)
+      if(rnd()<.89)stoneAt(u,(rnd()-.5)*1.36,.18+(w>5?.60:.39)*rnd(),false)
     }
     if(w>5){
+      // Forked clusters break the lip of the cascade and keep a visible
+      // contact edge when runoff raises the channel by a quarter metre.
+      for(const [u,s,radius] of [[-2.65,-.46,.79],[-3.42,-.13,1.06],[-3.32,-.33,.65],[-4.1,.49,.83],[-5.82,.21,.94],[-6.13,.32,.71],[2.6,.4,.78],[3.1,.51,1.13],[4.63,-.52,.93],[6.4,.13,1.14]]){
+       stoneAt(u,s,radius,false)
+      }
       // Boulder aprons and woody debris break up the two banks.
       const drift=batch()
       for(const side of [-1,1]){
@@ -3863,6 +4016,7 @@ function bridges25(T,scene){
       }
       emit(drift,cedar,'Creek • driftwood',mid-w-3,mid+w+3)
     }
+    geo.attributes.flow.array.set(flow)
     emit(stones,stone,'Channel stones',mid-w-3,mid+w+3)
   }
  // Two interpretive overlooks. The downhill channel has a bed shared by
@@ -3997,7 +4151,7 @@ function bridges25(T,scene){
   // undisturbed tread that drives the rig. Mirror them on the descent.
   function obstruction(d,high,dir){
    const b=batch(),base=path(-d),z=-d,steps=36,N=12
-   const h=u=>high?ground(base+dir*min(1.38,max(-1.38,u)),z)+1.648+.033*sin(3*u+(dir>0?d:10200-d))+.38*max(0,u-1.44):ground(base+dir*u,z)+.091
+   const h=u=>high?ground(base+dir*min(1.38,max(-1.38,u)),z)+1.648+.033*sin(3*u+(dir>0?d:10200-d))+.38*max(0,u-1.44):ground(base+dir*u,z)+.091-.245*deck25.step(.80,1.24,u)
    function point(i,j){
     const u=5.4*(i/steps-.5),a=j*2*PI/N
     const r=high?(.093-.022*u)*(1-.82*deck25.step(1.48,2.7,u)):.149
@@ -4038,7 +4192,7 @@ function bridges25(T,scene){
    for(let i=0;i<3;i++){
     // Radius tapers toward the submerged end. Extend under the beach
     // rather than starting at the trail surface, several metres above.
-    const a=-d+i*1.25,s=path(a)-1.94,len=8+rnd()*4+max(0,grade(a)-level-.75)
+    const a=-d+i*1.25,s=path(a)-1.94-2.55*shore31(-a),len=8+rnd()*4+max(0,grade(a)-level-.75)
     const end=a-2.7+5.4*rnd(),width=.086+.134*rnd(),h=level+.09*rnd()
     function point(j,k){
      const f=j/12,t=2*PI*k/9,r=width*(1-.44*f)*(.95+.07*sin(k*23+i))
@@ -4064,7 +4218,7 @@ function bridges25(T,scene){
     for(const [mesh,lo,hi] of rivers){
       mesh.position.y=runoff*(hi-lo>12?.255:hi-lo>7?.12:.076)
     }
-    cedar.shininess=30+23*runoff
+    cedar.shininess=41+25*max(runoff,deck25.step(.035,.067,density.value))
     clock.value=elapsed;density.value=scene.fog?.density||.04
     if(scene.fog?.color)mist.value.copy(scene.fog.color)
     for(const [mesh,lo,hi] of items){
@@ -4147,12 +4301,19 @@ function alpine25(T,scene){
    vec2 bearing=normalize(ray.xz+vec2(0.,.0001));
    vec2 uv=bearing*.331+cameraPosition.xz*.00022;
    vec4 mass=texture2D(noise25,uv);
-   float edge=.134+.265*mass.a-.083*mass.b+.035*mass.r;
+   // Ridge layers emerge through moving cloud, strongest toward the
+   // basin at the outlet. Use the same bearing for the reflected sky.
+   float saddle31=smoothstep(.47,.95,abs(bearing.y));
+   float edge=.131+.235*mass.a-.076*mass.b+.028*mass.r+.097*saddle31;
    float tree=.007*texture2D(noise25,uv*5.12).r;
    float low=.049+.151*mass.b+.019*mass.g+tree;
    float crease=texture2D(noise25,uv*2.+vec2(0.,ray.y*.2)).g;
    vec3 base=mix(vec3(.226,.314,.33),air25,.54+.23*weather25+.12*crease);
-   skyColor=mix(skyColor,base,.74*(1.-smoothstep(edge-.002,edge+.003,ray.y)));
+   float face31=texture2D(noise25,uv*12.5+vec2(2.36,5.11)*ray.y).b;
+   float snow31=smoothstep(.23,.29,ray.y+(face31-.6)*.103+.034*(crease-.5));
+   base*=.91+.12*crease+.06*face31;
+   base=mix(base,vec3(.84,.865,.882)-.21*weather25,.21*snow31);
+   skyColor=mix(skyColor,base,.78*(1.-smoothstep(edge-.002,edge+.003,ray.y)));
    skyColor=mix(skyColor,base*vec3(.7,.78,.78),.83*(1.-smoothstep(low-.002,low+.002,ray.y)));
    skyColor=mix(skyColor,air25,.28*(1.-smoothstep(-.035,.076,ray.y)));
   }
@@ -4176,7 +4337,18 @@ function alpine25(T,scene){
  function material(code,extra={}){
   return new T.ShaderMaterial({fog:false,toneMapped:false,side:T.DoubleSide,depthWrite:true,
    uniforms,vertexShader:`attribute vec3 aux25;varying vec3 point25,tag25;
+   #ifdef MIRROR25
+    uniform float sec25,weather25,level25;
+   #endif
    void main(){point25=(modelMatrix*vec4(position,1.)).xyz;tag25=aux25;
+   #ifdef MIRROR25
+    // Anchor the reflection at the waterline. A shared capillary wave
+    // shifts only the projected image, leaving world-space shading intact.
+    float amp31=smoothstep(0.,36.,level25-point25.y)*(.64+weather25);
+    float ripple31=sin(dot(point25.xz,vec2(.62,.31))+sec25*1.44)+
+                 .46*sin(dot(point25.xz,vec2(1.38,-.54))-sec25*2.16);
+    point25.y+=amp31*ripple31;
+   #endif
    gl_Position=projectionMatrix*viewMatrix*vec4(point25,1.);}`,fragmentShader:common+code,...extra})
  }
  const sky=new T.Mesh(new T.SphereGeometry(1,24,12),material(`
@@ -4239,14 +4411,34 @@ function alpine25(T,scene){
     c=mix(c,vec3(.82,.91,1.05)*sqrt(basalt)*(.62+.53*lum),.72*nearRock);
    }
    float snow=smoothstep(.78,.92,tag25.x+.61*absN.y+.26*(strata.b-.5)+.32*(detail.a-.5));
-   c=mix(c,vec3(.802,.858,.885)*(.49+.52*lum),snow);
+   // Dark vertical seams hold meltwater. Lichen follows the benches
+   // and shaded snow fans descend below the exposed summit.
+   float elevation31=p.y-level25;
+   float headwall31=smoothstep(20.,83.,elevation31)*smoothstep(75.,148.,distance(cameraPosition,p));
+   vec2 seam31=vec2(p.z-.16*p.y+.33*p.x+3.1*slab.b,p.y+.14*p.z);
+   vec4 rift31=texture2D(noise25,seam31*vec2(.067,.008));
+   float fluting31=dot(rift31.rgb,vec3(.28,.46,.26));
+   float bench31=smoothstep(.59,.84,.6*shelf+.4*rift31.b+.28*absN.y);
+   vec3 schist31=mix(vec3(.092,.133,.166),vec3(.663,.667,.652),smoothstep(.18,.84,fluting31));
+   schist31=mix(schist31,vec3(.207,.285,.117),bench31*.89);
+   c=mix(c,schist31*lum*(.74+.38*grit),headwall31*.68);
+   float fan31=smoothstep(.49,.61,.33*strata.a+.25*slab.g+.19*rift31.a+.42*absN.y-.13*rift31.b);
+   snow=max(snow,fan31*headwall31*smoothstep(22.,71.,elevation31)*smoothstep(.17,.48,tag25.x+.44-.66*tag25.y));
+   c=mix(c,vec3(.914,.942,.963)*(.69+.38*lum),snow);
    // Both the rock and the inverted reflection use the same sun gap.
    float gap30=smoothstep(.34,.71,billow25((p.xz-p.y*vec2(1.,-.6625))*.00146+vec2(-.0015,.00079)*sec25));
    c*=mix(vec3(.78,.84,.91),vec3(1.21,1.115,1.014),gap30*(1.-.72*weather25));
    #ifdef MIRROR25
     c=mix(c,vec3(.086,.201,.19),.22);
    #endif
-   gl_FragColor=vec4(mist25(c,p),1.);
+   vec2 drift31=vec2(.0028*sec25,-.00064*sec25);
+   float cloud31=billow25(p.zy*vec2(.00165,.0031)+p.xx*.00088+drift31);
+   float cap31=smoothstep(126.,224.,elevation31+92.*(cloud31-.46));
+   float vapour31=cap31*smoothstep(.31,.77,cloud31+.1*weather25);
+   c=mix(c,air25*1.11,.86*vapour31);
+   // Dissolve far waterline ledges at the same depth as the near forest.
+   float lip31=(1.-smoothstep(13.,30.,abs(p.x)))*smoothstep(38.,108.,distance(cameraPosition,p));
+   gl_FragColor=vec4(mix(mist25(c,p),air25,.66*lip31),1.);
   }`
  const rock=material(rockCode),reverseRock=material(rockCode,{defines:{MIRROR25:1}})
  const treeCode=`
@@ -4258,9 +4450,10 @@ function alpine25(T,scene){
    float h=tag25.y, j=tag25.z;
    float side=tag25.x;
    float phase=(11.+21.*j)*h+j*13.+abs(side)*1.08+side*.23;
-   float twigs=texture2D(noise25,vec2(side*.08+17.*j,h*.24+j)).r;
+   float twigs=texture2D(noise25,vec2(side*.36+17.*j,h*1.37+j)).r;
+   phase+=1.38*(twigs-.5);
    float rank=fract(phase);
-   float bough=.26+.38*rank+.11*sin(phase*37.)+.40*twigs;
+   float bough=.09+.33*rank+.11*sin(phase*37.)+.68*twigs;
    float x=abs(side+.06*sin(phase*6.)+.24*(j-.5)*h+.023*sin(sec25*1.63+j*27.)*h*h);
    if(x>max(.017,(1.-h)*bough*(.85+.15*sin(h*13.+j*19.))))discard;
    vec3 green=mix(vec3(.049,.105,.10),vec3(.133,.193,.15),j);
@@ -4269,12 +4462,22 @@ function alpine25(T,scene){
   }`
  const conifer=material(treeCode),reverseConifer=material(treeCode,{defines:{MIRROR25:1}})
  function fir(out,x,y,z,height,side){
-  const w=height*(.138+.115*random()),t=random()
-  const dx=w*(.67+.44*random()),dz=w*side
-  const first=out.v(x-dx,y,z-dz,-1,0,t)
-  out.v(x+dx,y,z+dz,1,0,t)
-  out.v(x+(random()-.5)*.38*w,y+height,z+.29*w*(random()-.5),0,1,t)
-  out.tri(first,first+1,first+2)
+  // Cross the closer crowns so they retain their width while looking
+  // along the slope. One face suffices at the opposite shore.
+  const width=random(),t=random(),a=(random()-.5)*1.48
+  const aspect=.72+.39*width+.28*noise(x/32,z/41)
+  const w=height*(.176+.112*width),h=height*aspect
+  const lean=w*(random()-.5)*.59,sweep=w*(random()-.5)*.52
+  const top=out.v(x+lean,y+h,z+sweep,0,1,t)
+  const crossed=abs(x)<80
+  function spray(turn,scale){
+   const dx=w*cos(turn)*scale,dz=w*sin(turn)*scale
+   const k=out.v(x-dx,y,z-dz,-1,0,t)
+   out.v(x+dx,y,z+dz,1,0,t)
+   out.tri(k,k+1,top)
+  }
+  spray(a-side*.55,1)
+  if(crossed)spray(a-side*.55+1.57,.78+.13*sin(z*.38))
  }
  // Estimate the opposing shore using the mapped loop. The trail is
  // unrolled, so equal-distance pairs meet at the south end. Blend toward
@@ -4297,9 +4500,9 @@ function alpine25(T,scene){
  function wall(s,t){
   const opposite=max(4200,min(6000,10200-s))
   const bank=profile26(opposite,2)
-  const high=138+225*bowl(s,5030,415)+56*bowl(s,5680,155)+48*bank
+  const high=151+267*bowl(s,5020,378)+94*bowl(s,5420,169)+102*bowl(s,4550,158)+58*bank
   const height=high*(.869+.22*crags(s/157,9)+.125*crags(s/44,5))
-  const shelf=.72*crags(s/85,t*4)+.28*crags(s/24,t*11)
+  const shelf=.63*crags(s/85,t*4)+.37*crags(s/24,t*11)+.085*noise(s/16,t*24)
   const setback=15+height*((.48-.12*bank)*t+.21*curve(.69,1,t)+.12*curve(.02,.15,t))
   const fold=height*(.116*shelf+.051*sin(.048*s+2*t))*curve(.0,.19,t)
   return [-coast(s)-setback-fold,lakeY-4+t*height,-s]
@@ -4317,12 +4520,12 @@ function alpine25(T,scene){
    }
   }
   if(isLake){
-   strip(354,43,wall,(s,t)=>[.54*curve(.52,.96,t)*bowl(s,5060,610),.91-.86*curve(.038,.29,t)+.38*crags(s/113,t*4),.81+.22*crags(s/123,t*2)])
+   strip(354,43,wall,(s,t)=>[.78*curve(.37,.98,t)*bowl(s,5060,845)+.18*crags(s/66,t*2),.91-.86*curve(.038,.42,t)+.38*crags(s/113,t*4),.81+.28*crags(s/123,t*2)+.16*noise(s/27,t*14)])
    for(let i=0;i<4400;i++){
-    const s=3850+random()*2560,t=.024+.162*random()**2
+    const s=3850+random()*2560,t=.023+(.172+.082*sin(s*.048)+.082*cos(s*.021))*random()**1.76
     const [x,y,z]=wall(s,t)
     if(noise(s*.028,t*12)<-.21&&t>.065)continue
-    fir(trees,x+2,y-4,z,9+random()*18,1)
+    fir(trees,x+1.7,y-4,z,7+random()*17+5*noise(s/49,8),1)
    }
   }else{
    strip(208,25,(s,t)=>{
@@ -4361,9 +4564,10 @@ function alpine25(T,scene){
   ranges.push({mesh,first,spacing,count,reach})
  }
  const margin=batch(),surface=batch(),scree=batch(),shelf=batch(),stones=batch(),autumn=batch()
- const atWater=s=>3.4+max(0,grade(-s)-lakeY-.75)*.91+.36*sin(s*.44)+.83*curve(0,1,noise(s/29,8)+.5)
+ const apron31=s=>2.29+2.12*shore31(s)
+ const atWater=s=>3.4+1.92*shore31(s)+max(0,grade(-s)-lakeY-.75)*.91+.36*sin(s*.44)+.83*curve(0,1,noise(s/29,8)+.5)
  const shore=(s,t)=>{
-  const edge=path(-s)-2.29,reach=atWater(s)-2.29
+  const edge=path(-s)-apron31(s),reach=atWater(s)-apron31(s)
   const y=ground(edge,-s),p=clamp(t)
   const height=y+(lakeY-y)*p+.12*sin(PI*p)*crags(s*.62,3*t)
   return [edge-reach*t,height-.047-1.51*max(0,t-1),-s]
@@ -4383,10 +4587,15 @@ function alpine25(T,scene){
  const edgeFirst=4100,edgeLast=6100
  for(let i=0;i<=(edgeLast-edgeFirst)*2;i++){
   const s=edgeFirst+i*.5
-  for(let j=0;j<6;j++){
-   const t=j/4
-   const k=margin.v(...shore(s,t),0,.3-.22*t,.95-.39*t)
-   if(i&&j)margin.quad(k-7,k-1,k-6,k)
+  // Carry the ledge into the wooded hillside beyond the last close
+  // terrain page. Terminating at the water-facing lip left a suspended
+  // strip against the sky when looking along the length of the lake.
+  for(let j=0;j<9;j++){
+   const t=(j-3)/4
+   const u=j===0?11:j===1?6:.7
+   const point=j<3?[path(-s)+u,ground(path(-s)+u,-s)-.38,-s]:shore(s,t)
+   const k=margin.v(...point,0,j<3?.82:.3-.22*t,.95-.39*t)
+   if(i&&j)margin.quad(k-10,k-1,k-9,k)
   }
   if(i%2===0){
    const reach=atWater(s)
@@ -4397,10 +4606,10 @@ function alpine25(T,scene){
   }
   if(i%3===0){
    const t=.14+random()*.98
-   broken(stones,...shore(s,t),.13+.49*random()**2,.24+random()*.37)
+   broken(stones,...shore(s,t),(.13+.49*random()**2)*(1-.55*shore31(s)),.24+random()*.37)
   }
  }
- window25(margin.draw(lake,'Shoreline ledges',rock),edgeFirst,.5,30,123)
+ window25(margin.draw(lake,'Shoreline ledges',rock),edgeFirst,.5,48,123)
  window25(stones.draw(lake,'Wet granite at the waterline',rock),edgeFirst,1.5,36,103)
  // Shelf and scree on both sides of the exposed traverse.
  for(let i=0;i<=3200;i++){
@@ -4410,17 +4619,18 @@ function alpine25(T,scene){
    for(let j=0;j<6;j++){
     const span=[0,1.23,2.59,5.23,14,34][j],x=edge+sign*span
     const height=y+sign*(.41+.32*curve(4,26,span))*span+clamp(span)*crags(s*.53,j*1.3)*(.57+span*.12)
-    const k=shelf.v(x,height-.068,-s,0,.16+.24*sin(s*.033),.8+.19*random())
+    const rib=crags((s+span*.52)/11,span*.31)
+    const k=shelf.v(x,height-.068+.37*clamp(span*.35)*rib,-s,0,.22+.17*sin(s*.033)+.31*rib,.81+.19*random()+.24*rib)
     if(i&&j)shelf.quad(k-13,k-1,k-12,k)
    }
    const edgeRock=2.13+random()*2.41
    broken(scree,edge+sign*edgeRock,min(ground(edge+sign*edgeRock,-s),y+sign*edgeRock*.48)-.14,-s,.24+random()**2*(sign>0?1.29:.63),random()*.45)
-   if(sign<0&&i%17===0)fir(autumn,edge-6,y-5.9,-s,3+random()*6.1,1)
+   if(sign<0&&i%17===0)fir(autumn,edge-6+1.1*cos(s*.33),y-5.9,-s+2.6*sin(s*2),3+random()*5.7,1)
   }
  }
  window25(shelf.draw(talus,'Boulder apron',rock),2080,.5,60,153)
  window25(scree.draw(talus,'Detached slabs',rock),2080,.5,72,88)
- window25(autumn.draw(talus,'Valley edge firs',conifer),2080,8.5,3,123)
+ window25(autumn.draw(talus,'Valley edge firs',conifer),2080,8.5,6,123)
  const water=material(`
   void main(){
    vec3 p=point25;
@@ -4438,11 +4648,14 @@ function alpine25(T,scene){
    float glance=clamp(dot(viewDir,n),0.,1.);
    float fresnel=.05+.95*pow(1.-glance,4.);
    float riffle=smoothstep(.63,.92,s.g*.42+r.b*.47+q.a*.19)*.24;
-   vec3 deep=vec3(.046,.213,.23);
+   vec3 deep=vec3(.044,.152,.132);
    vec3 edge=mix(vec3(.204,.275,.204),vec3(.217,.394,.328),r.a);
    vec3 c=mix(deep,edge,nearEdge);
    vec3 reflection=day25(dir);
-   c=mix(c,reflection,fresnel*.21+riffle);
+   // Short capillary lines break up the long mountain reflection.
+   float crest31=smoothstep(.64,.96,s.g*.43+r.g*.31+q.g*.26);
+   c=mix(c,reflection,fresnel*.15+riffle*.62+.16*crest31);
+   c*=.90+.15*q.b+.06*s.b;
    float glint30=max(0.,dot(dir,normalize(vec3(-.58,.46,-.55))));
    c+=(pow(glint30,260.)+.26*pow(glint30,36.))*vec3(.48,.42,.31)*(1.-.89*weather25);
    // Rain rings advance at independent phases and broaden near shore.
@@ -4453,21 +4666,21 @@ function alpine25(T,scene){
    c+=vec3(.12,.137,.123)*calm*(.3+.7*weather25)*(1.-phase)*(1.-smoothstep(.0,.013+fw,ring))*(1.-smoothstep(.044,.23,fw));
    c+=vec3(.054,.067,.071)*smoothstep(.69,.94,s.a)*nearEdge;
    c=mix(c,reflection*.94,smoothstep(102.,341.,distance25));
-   float transmit=clamp(.85-.52*fresnel+.087*(s.a-r.a)+.31*nearEdge,.31,.95);
+   float transmit=clamp(.71-.53*fresnel+.19*(s.a-r.a)+.34*nearEdge+.16*crest31,.19,.95);
    gl_FragColor=vec4(c,aperture25*mix(transmit,1.,smoothstep(205.,380.,distance25)));
   }`,{transparent:true})
  surface.draw(lake,'Lake Twenty-Two • wind ripples',water,7)
  // Thread cascades along existing folds. A bright spray apron breaks up
  // the base before the meltwater passes behind the shoreline canopy.
  const falls=batch()
- for(const [at,width,top] of [[4396,2.1,.49],[4756,1.6,.46],[4953,2.65,.88],[4959,1.25,.81],[5281,3.04,.67],[5456,1.73,.64],[5690,2.1,.51]]){
+ for(const [at,width,top] of [[4326,2.66,.68],[4396,2.44,.59],[4756,1.6,.46],[4953,2.65,.88],[4959,1.25,.81],[5278,1.31,.55],[5281,3.54,.73],[5456,1.73,.64],[5690,2.1,.51]]){
   for(let i=0;i<=82;i++){
    const f=i/82,t=.027+(top-.027)*f
    const d=at+2.55*sin(t*7.8)+1.08*sin(t*18.)+.44*cos(t*61)
    const w=width*(.59+.95*(1.-f)**4+.13*sin(t*29.))
    for(const side of [-1,1]){
     const [x,y,z]=wall(d+w*side,t)
-    const k=falls.v(x+1.2+abs(sin(t*9.))*.76,y,z,side,f,at*.051)
+    const k=falls.v(x+4.6+abs(sin(t*9.))*.76,y,z,side,f,at*.051)
     if(i&&side===1)falls.quad(k-3,k-1,k-2,k)
    }
   }
@@ -4478,10 +4691,16 @@ function alpine25(T,scene){
    vec2 p=vec2(tag25.x*.041+tag25.z,fall*.66+sec25*.029);
    vec4 s=texture2D(noise25,p);
    float plume27=texture2D(noise25,p*vec2(2.3,1.7)+vec2(.003*sin(fall*12.),sec25*.043)).g;
-   float width=.19+.29*plume27+.35*s.g+.28*s.a+.16*(1.-fall);
+   // Snowmelt widens over successive shelves. The streaks accelerate
+   // downward independently of the turbulent edge and spray.
+   float drop31=sqrt(max(.001,1.-fall));
+   float pulse31=.5+.5*cos(31.*drop31+tag25.z-3.7*sec25);
+   float ledge31=smoothstep(.84,1.,cos(fall*25.+tag25.z));
+   float width=.19+.24*plume27+.27*s.g+.21*s.a+.16*(1.-fall)+.33*ledge31+.21*pulse31;
    float a=(1.-smoothstep(.16,.97,abs(tag25.x)/width))*smoothstep(.0,.13,fall)*(1.-smoothstep(.925,1.,fall));
    vec3 foam=mix(vec3(.51,.609,.624),vec3(.827,.895,.895),s.r*.55+s.a*.45);
-   gl_FragColor=vec4(mist25(foam,point25),a*aperture25*(.67+.33*plume27));
+   foam*=.81+.33*pulse31+.22*ledge31;
+   gl_FragColor=vec4(mist25(foam,point25),a*aperture25*(.49+.28*plume27+.3*pulse31));
   }`,{transparent:true,depthWrite:false})
  falls.draw(lake,'Snowmelt threads',streams,8)
  // Each mountain keeps one indexed draw. Bucket complete triangles only once.
@@ -4561,6 +4780,12 @@ const span25=(s,a,b,r)=>smooth21(a-r,a,s)*(1-smooth21(b,b+r,s))
 const station25=s=>s>6000?10200-s:s
 const talus25=s=>span25(station25(s),2420,3340,55)
 const water25=s=>span25(s,4200,6000,22)
+// Small granite shelves where the elevation profile approaches the water.
+// The shoulder blends back to the ordinary trail over seven metres.
+function shore31(s){
+ if(s<4210||s>5940)return 0
+ return s<4400?span25(s,4218,4222,7):s<5600?span25(s,5260,5278,8):span25(s,5912,5925,8)
+}
 const restSites25=[278,832,1300,1900,2330,2770,3290,3770,4230,4630,5190,5740,6430,6900,7410,7940,8400,8950,9480,9960]
 function station21(z){
  for(const [at,angle] of turns26){
@@ -4652,6 +4877,19 @@ function ground(x,z){
  let value=h+texture+stones+bank+.026*side*sin(t*.655)
  if(planks)value=min(value,h-.065+.38*edge)
  if(lake>0&&u< -1.5)value=value*(1-lake)+lake*(h+texture*.15-(a-1.5)*.53-max(0,a-2.3)*3.8)
+ if(lake>0&&u< -1.13){
+  const shore=shore31(s)
+  if(shore){
+   // Match the lateral limit with a dry, walkable slab. The same
+   // triangulation supports both the boot probes and the inset coast.
+   const apron=smooth21(1.13,1.48,a)*smooth21(0,.037,shore)
+   const edge31=1.38+2.62*shore
+   const outlet=grade(-4200)-.8
+   const shelf=h-(h-outlet-.18)*smooth21(1.4,4.35,a)+.026*soil25(side,t)
+   const weight=apron*(1-smooth21(edge31+.55,edge31+1.24,a))
+   value+=(shelf-value)*weight
+  }
+ }
  if(side>1.4&&(abs(t-1120)<24||abs(t-2025)<24)){
   const [at,drop]=falls25[t<1500?0:1],delta=t-at
   const gap=abs(side-rill25(delta))/(2.17+.33*cos(delta*.82))
@@ -4666,21 +4904,22 @@ function walk(x,z){
  return deck25(-z)&&abs(u)<1.55?grade(z)+.06:ground(x,z)
 }
 function wetAt(x,z){
- if(deck25(-z))return true
+ if(deck25(-z)||shore31(-z)&&x-path(z)<-2.98)return true
  const s=station25(-z),u=(x-path(z))*(z< -6000?-1:1)
  return sin(s*.66+.3*u)+.58*cos(u*2.57+s*.34)>(s>3350?1.01:1.22)
 }
 function support18(x,z){
  const u=x-path(z)
  const s=-z
- const mat=deck25(s)?'cedar':stone25(u,s)>.02||talus25(s)>.6?'stone':cos(station25(s)*1.84+u*(s>6000?-.74:.74)+sin(station25(s)*.3)*1.42)>.973?'root':''
+ const mat=deck25(s)?'cedar':stone25(u,s)>.02||talus25(s)>.6||shore31(s)&&u< -1.5?'stone':cos(station25(s)*1.84+u*(s>6000?-.74:.74)+sin(station25(s)*.3)*1.42)>.973?'root':''
  return mat?{surface:mat,ax:0,bx:0,az:0,bz:0,ay:0,by:0}:null
 }
 const routes={
- bounds(z){return deck25(-z)?[-1.3,1.3]:[-1.38,1.38]},
+ bounds(z){return deck25(-z)?[-1.3,1.3]:[-1.38-2.62*shore31(-z),1.38]},
  at(x,z){
   if(deck25(-z))return {label:'Wet timber',risk:.54,effort:1.04}
   const a=talus25(-z),u=(x-path(z))*(z< -6000?-1:1),t=station25(-z)
+  if(shore31(-z)&&u< -1.5)return {label:'Lakeside ledge',risk:u< -2.98?1.21:.95,effort:1.09}
   if(a>.39)return abs(u+.63*sin(t*.26))<.5?{label:'Firm rock',risk:.74,effort:1.18}:{label:'Loose talus',risk:1.46,effort:1.03}
   if(wetAt(x,z))return {label:'Rain channel',risk:1.17,effort:1.02}
   return {label:'',risk:1,effort:1}
@@ -5040,8 +5279,42 @@ function plantLibrary25(scene,ground,path,finish=300) {
    trees.length=0
    tree(0,0,[.71,.41,.24,.31][v])
    if(v<3)for(let n=0;n<13;n++)bough(0,3.6+n*.39,0,n*2.4,range(.74,2.7),range(.27,.99),-.36,-.56,.68,2)
+   // Hemlock and cedar forms share an atlas, but break their outlines
+   // with low, pendant epiphytes and a few kinked secondary leaders.
+   // Keep the original tree and fern seed streams independent.
+   const previous31=seed
+   const trunk31=trees[0]
+   for(let i=0;i<(v===3?5:9);i++){
+    const a=i*2.39+v*1.31,y=3.45+range(.25,5.4),arm=range(.67,2.25)
+    const x=trunk31.dx*y,z=trunk31.dz*y
+    bough(x,y,z,a,arm,.18*arm,.25,-.49,.74,1)
+    if(v===3)continue
+    for(let j=0;j<3;j++){
+     const d=arm*(.18+.26*j),offset=needles.c.length
+     frond(needles,x+cos(a)*d,y+.25*d/arm,z+sin(a)*d,a+1.51,.11,range(.12,.23),-range(.49,1.73),-.21,range(1.01,1.72),2)
+     for(let k=offset;k<needles.c.length;k+=3){
+      needles.c[k]*=1.34;needles.c[k+1]*=1.22;needles.c[k+2]*=.63
+     }
+    }
+   }
+   seed=previous31
    variants.push([geom(wood),geom(needles)])
   }
+  // A long, rough branch with overlapping skirts of hanging moss.
+  // The twig base coincides with the beam running from the cedar bole.
+  const seed31=seed
+  for(let j=0;j<24;j++){
+   const x=.18+j*.034,a=1.46+range(-.49,.49),h=-.3*x
+   const offset=needles.c.length
+   const curtain=(.62+.36*sin(j*.46)+.23*sin(j*.89))*range(.78,1.14)
+   frond(needles,x,h,0,a,range(.015,.098),range(.047,.124),-curtain,-.081,range(1.16,1.97),2)
+   for(let k=offset;k<needles.c.length;k+=3){
+    needles.c[k]*=1.41;needles.c[k+1]*=1.32;needles.c[k+2]*=.49
+   }
+   if(j%4===1)bough(x,h,0,j%8===1?1.29:-1.29,.36,.17,-.17,-.22,.73,1)
+  }
+  variants.moss31=geom(needles)
+  seed=seed31
   for(let n=0;n<14;n++)frond(bush,0,-.08,0,n*2.4,range(.3,.88),range(.09,.2),range(.21,.94),.62,range(.74,1.33),3)
   const salal=geom(bush)
   const ferns=[]
@@ -5137,6 +5410,19 @@ function world25(){
     float light30=clear30*shafts30*(.29+.71*cloud30);
     outgoingLight*=vec3(.795,.834,.86)+vec3(.93,.68,.43)*light30+.085*smoothstep(.21,.58,sparkle);
     outgoingLight+=pool*light30*vec3(.24,.21,.165)*v;
+    // Disjoint cells carry expanding rings with a delayed secondary crest.
+    // Only near, exposed water needs the additional arithmetic.
+    if(pool>.04&&riverClock.y>.14&&vFogDepth<9.){
+      vec2 cell31=pt25.xz*2.75;
+      vec2 index31=floor(cell31);
+      float seed31=fract(52.982*fract(dot(index31,vec2(.06711,.00584))));
+      float age31=fract(riverClock.x*(1.24+.5*seed31)+seed31*5.);
+      vec2 origin31=vec2(.5)+.106*(fract(seed31*vec2(13.,51.))-.5);
+      float delta31=length(fract(cell31)-origin31)-age31*.417;
+      float ring31=1.-smoothstep(.0,.053,min(abs(delta31),abs(delta31+.076)));
+      float flash31=ring31*(1.-age31)*smoothstep(.17,.85,riverClock.y);
+      outgoingLight+=vec3(.34,.47,.56)*flash31*(1.-smoothstep(5.,9.,vFogDepth));
+    }
     outgoingLight=mix(outgoingLight,vec3(.34,.42,.45)*(.18+sparkle),clamp(pool*(.34+.64*v),0.,.82))*shade;
     #include <opaque_fragment>
   `)
@@ -5168,7 +5454,7 @@ function world25(){
   return o
  },{})
  const stems=new T.CylinderGeometry(.7,1,1,8,1),sticks=new T.CylinderGeometry(.17,1,1,5)
- const scans=scanGeo.slice(0,2).map(([first],i)=>{
+ const scans=scanGeo.map(([first],i)=>{
   const [data,index]=first,p=[],uv=[],g=new T.BufferGeometry()
   for(let j=0;j<data.length;j+=5){p.push(data[j],data[j+1],data[j+2]);uv.push(data[j+3],data[j+4])}
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals()
@@ -5188,6 +5474,8 @@ function world25(){
  }
  const trunks=lib.variants.map((v,i)=>v.map(([g,m])=>pool(g,m,360,i===3?54:40)))
  for(const variant of trunks)for(const p of variant){p.obj.geometry.computeBoundingBox();p.bounds=p.obj.geometry.boundingBox}
+ const curtain31=pool(...lib.variants.moss31,72,22)
+ curtain31.close=true
  const shrub=pool(...lib.salal,640,26),fronds=lib.ferns.map((v,i)=>pool(...v,320,i<2?14:25))
  // Rooted fronds and needle sprays follow passing gusts, with no instance uploads.
  const wind27={value:0}
@@ -5201,12 +5489,14 @@ function world25(){
     vec3 root27=instanceMatrix[3].xyz;
     float phase27=dot(root27.xz,vec2(.39,.23))+wind27*1.6;
     float flex27=min(.24,max(0.,position.y)*.019+min(.028,length(position.xz)*.048));
-    transformed.xz+=vec2(.88,.42)*flex27*(sin(phase27)+.36*sin(2.76*phase27+position.y));
+    float gust31=.68+.58*sin(.27*phase27+.15*root27.z);
+    vec2 flow31=vec2(.88,.42)+vec2(-.13,.27)*sin(.43*phase27);
+    transformed.xz+=flow31*gust31*flex27*(sin(phase27)+.36*sin(2.76*phase27+position.y));
    `)
   }
  }
  const moss=pool(rock,granite,420,32),chips=pool(gravel,peb,2600,15),rocks=pool(slab,peb,1400,42)
- const scans25=scans.map(v=>pool(...v,160,28)),wood=pool(stems,bark,180,32),roots=pool(sticks,bark,1000,21)
+ const scans25=scans.map((v,i)=>pool(...v,i<2?160:12,i<2?28:18)),wood=pool(stems,bark,180,32),roots=pool(sticks,bark,1000,21)
  for(const p of [shrub,wood,moss,rocks,chips,roots,...scans25,...fronds])p.close=true
  const mvp=new T.Matrix4(),cone=new T.Frustum(),sphere=new T.Sphere()
  for(const p of all)p.obj.geometry.computeBoundingSphere()
@@ -5216,13 +5506,14 @@ function world25(){
    for(const obj of tile.models){if(obj.limb30)obj.limb30=10200-obj.limb30;obj.matrix.premultiply(rotation);obj.sphere.applyMatrix4(rotation);if(obj.box)obj.box.applyMatrix4(rotation)}
    for(const q of tile.trees){q.x=-q.x;q.z=-10200-q.z}
    for(const q of tile.sprigs)q.side29=-q.side29
+   for(const q of tile.drips31){q.x=-q.x;q.z=-10200-q.z}
    tile.lo=n*12;tile.upper=tile.lo+12
    return tile
   }
   const lo=n*12,upper=lo+12
   let key=(n+240)*397+231
   const random=()=>((key=Math.imul(key,1664525)+1013904223>>>0)/4294967296)
-  const models=[],trees=[]
+  const models=[],trees=[],drips31=[]
   function put(p,x,y,z,a,h,b,angle,light,tilt=0,roll=0,color=0xffffff){
    master.position.set(x,y,z);master.scale.set(a,h,b);master.rotation.set(tilt,angle,roll,'YXZ');master.updateMatrix()
    const matrix=master.matrix.clone()
@@ -5245,18 +5536,49 @@ function world25(){
    const x=path(z)+u,y=ground(x,z),type=abs(u)>11?3:i<7?i%2:2
    const r=(type===0?.71:type===1?.41:.26)*(.68+.74*random()),scale=r/[.71,.41,.24,.31][type],h=.7+random()*.55,angle=random()*6.28
    if(trees.some(q=>(q.x-x)**2+(q.z-z)**2<(q.r+r+1.07)**2))continue
-   trees.push({x,z,r});const shade=(.51+random()*.73)*(.96+.11*cos(x*.68+s*.85))
+   trees.push({x,z,r});const shade=(.75+random()*.82)*(.96+.11*cos(x*.68+s*.85))
    // Distant stands share a growing condition over several trees. Break
    // up the regular skyline without increasing the forest instance count.
    const stand=type===3?sin(.089*s+.23*x)*cos(.057*s-.16*x):0
    const reach=h*(1+.31*stand),spread=scale*(1-.16*stand)
-   const tint=stand>.44?0xb7d9d2:stand<-.55?0xe0e2af:sin(s*.47+x)>.35?0xffefd6:0xeef9ff
+   const tint=stand>.44?0xb7d9d2:stand<-.55?0xe0e2af:sin(s*.47+x)>.35?0xffefd6:0xfff6ea
    for(const p of trunks[type])put(p,x,y-.14,z,spread,reach,scale,angle,shade,.029*sin(x+s),.039*cos(x*.36-s),tint)
+   if(type===3&&u>10&&(abs(s-1120)<31||abs(s-2025)<31)){
+    // The view from the falls looks down into mid-canopy. Lower sprays
+    // carry needles across the bare gap between the trunk and high crown.
+    const whorl=trunks[type][1],skirt=1.48+.47*cos(x*2+s)
+    put(whorl,x,y-.12,z,spread*skirt,reach*(.43+.22*cos(x*.46)),scale*(1.78+.32*sin(s)),angle+1.97,shade*.92,.04,.02,tint)
+   }
+   if(abs(u)<7.2&&type!==3&&op<.1&&sin(8.81*s+.38*x)>-.26){
+    // The shortest end stays off the tread, even where the camera
+    // approaches the limb from below on the reverse leg.
+    const length=min(3.36,abs(u)-1.63)*(.81+.19*sin(7.42*x)),rise=.86+.31*cos(1.3*s)
+    const Y=y+3.16+.79*cos(x+z),a=(sign===1?Math.PI:0)+.72*sin(x*.47-z)
+    const roll=.17+.39*sin(x*4.11-s*.28)
+    const X=x+cos(a)*length*cos(roll),Z=z-sin(a)*length*cos(roll)
+    if(length>1.03&&abs(X-path(Z))>1.52){
+     const end=Y-.30*rise*cos(roll)+length*sin(roll)
+     const fork=[x+(X-x)*.47,Y+(end-Y)*.47+.065,z+(Z-z)*.47]
+     beam(roots,[x,Y,z],fork,.084,.87)
+     beam(roots,fork,[X,end,Z],.043,.85)
+     beam(roots,fork,[X+.31*sin(a),end+.26,Z+.31*cos(a)],.024,.73)
+     put(curtain31,x,Y,z,length,rise,1,a,.59+.13*sin(s),0,roll,0xcac0b4)
+    }
+   }
    if(i<7){
     for(let k=0;k<7;k++){
      let a=k*.898+angle,l=r*(1.32+random()*1.54),X=x+cos(a)*l,Z=z+sin(a)*l
      X=path(Z)+sign*max(1.58,(X-path(Z))*sign)
-     beam(roots,[x,y+r*.86,z],[X,ground(X,Z)+.035,Z],r*.38,shade)
+     const top=ground(X,Z)
+     const outer=k%2===0&&r>.39
+     // Buttress folds broaden at the bole and break into smaller
+     // roots following the bank, with cushions on the upper shoulder.
+     beam(roots,[x,y+r*(outer?1.23:.86),z],[X,top+.035,Z],r*(outer?.59:.38),shade)
+     if(outer&&abs(X-path(Z))>1.74){
+      put(moss,X,top+.05,Z,r*.45,r*.31,r*.55,a,.88,.07,-.14,0xb7cb77)
+      const end=X+sign*.54
+      beam(roots,[X,top+.04,Z],[end,ground(end,Z+.43)-.04,Z+.43],r*.19,shade)
+     }
     }
    }
   }
@@ -5270,14 +5592,24 @@ function world25(){
     const r=i<(t>.5?78:22)?.32+random()**2*1.14:.045+random()**2*.45
     if(abs(u)<r+1.52)continue
     const p=t>.4?(i%4===0?scans25[(i>>2)%2]:rocks):i%5===0?scans25[i%2]:moss
-    put(p,x,y-(t>.4?.29:.13)*r,z,r,r*(.36+random()*.65),r*.9,a,.67+random()*.64,.16*sin(a),.27*cos(a))
+    put(p,x,y-(t>.4?.29:.13)*r,z,r,r*(.36+random()*.65),r*.9,a,.89+random()*.71,.16*sin(a),.27*cos(a))
    }else if(i<292){
     if(random()<t*.84)continue
     if(i<195){
      const k=abs(u)<3.3?i%4:2+i%2
      const f=w*(abs(u)<3.8?1.93:1.68)
-     put(fronds[k],x,y-.05,z,f,f,f,a,.77+random()*.66,.13*sin(a),.12*cos(a),0xb6ee89)
-    }else put(shrub,x,y-.07,z,w*.91,w,w*.91,a,.6+random()*.63)
+     put(fronds[k],x,y-.05,z,f,f,f,a,.98+random()*.66,.13*sin(a),.12*cos(a),0xd0e7ac)
+     // Wet drops form at terminal leaflets of nearby fern clumps.
+     if(abs(u)<3.3){
+      const plant=models[models.length-1],point=new T.Vector3()
+      const verts=plant.p.obj.geometry.attributes.position
+      for(let j=0;j<3;j++){
+       point.fromBufferAttribute(verts,(i*73+j*41)%verts.count).applyMatrix4(plant.matrix)
+       const floor=ground(point.x,point.z)
+       if(point.y>floor+.14)drips31.push({x:point.x,y:point.y,z:point.z,floor,seed:a+j*.313})
+      }
+     }
+    }else put(shrub,x,y-.07,z,w*.91,w,w*.91,a,.79+random()*.67)
    }else{
     if(t>.15)continue
     const l=min(1.9,.56+w*w*1.6),X=x+sign*l*.46,Z=z-l*.86
@@ -5310,11 +5642,11 @@ function world25(){
    const d=lo+random()*12,z=-d,s=j%2?1:-1,op=talus25(d)
    if(deck25(d)||op>.35||water25(d)>.05&&s<0||deck25.streams.some(q=>abs(d-q[0])<q[1]+2.3))continue
    const u=1.56+random()**1.55*2.54,x=path(z)+s*u,y=ground(x,z),r=min(u-1.35,.25+random()**2*.78),a=random()*6.283
-   const shade=.5+.44*random()
+   const shade=.68+.52*random()
    put(j%4?moss:rocks,x,y-.07,z,r,r*.72,r*1.08,a,shade,.15*sin(a),.22*cos(a),0xc3d9a2)
    if(j%2||r<.33){
     const f=.75+random()*.95
-    put(fronds[j%4],x,y+r*.4,z,f,f*.85,f,a+.6,1.16+random()*.39,.12,.13*s,0xc3f79a)
+    put(fronds[j%4],x,y+r*.4,z,f,f*.85,f,a+.6,1.16+random()*.39,.12,.13*s,0xc6e9ad)
    }
   }
   for(let j=0;j<15;j++){
@@ -5353,12 +5685,80 @@ function world25(){
     models[models.length-1].limb30=d
    }
   }
-  return {trees,models,lo,upper,sprigs}
+  // The open banks at the falls support a dense fringe of sword
+  // ferns. Keep their leaves below the water sight line.
+  for(let j=0;j<10;j++){
+   const d=lo+j*1.2+.43,z=-d
+   if(deck25(d)||talus25(d)>.1||water25(d)>.02)continue
+   const cascade=abs(d-1120)<21||abs(d-2025)<21
+   const side=cascade?1:(j%2?1:-1)
+   if(!cascade&&j%3===0)continue
+   const x=path(z)+side*(1.85+.28*sin(d*1.21))
+   const y=ground(x,z),w=1.96+.54*sin(d*1.73)
+   if(deck25.streams.some(q=>abs(d-q[0])<q[1]+1.82))continue
+   if(cascade){
+    const X=x+.44,Y=ground(X,z),r=.46+.23*sin(d*.76)
+    put(moss,X,Y-.09,z,r,r*.91,r*1.13,d,.96,.12,.1,0xcfe481)
+    if(j%3===0){
+     const A=x-.22,B=ground(A,z-.22)
+     put(rocks,A,B-.024,z-.22,.37,.22,.4,d,.98,.08,.16,0xb8c996)
+    }
+   }
+   put(fronds[2+j%2],x,y-.06,z,w,w*.94,w,d,1.32+.36*sin(d*.78),-.13,.14*side,0xcbe5a1)
+   put(shrub,x+.18*side,y-.11,z+.13,.64,.78,.68,d*2,.85,.09,-.27*side,0xecd493)
+  }
+  // Rooted at the lip of the gully, away from the waterfall itself.
+  for(const falls of [1120,2025])for(const offset of [-10.7,-5.3,6.2,12.6]){
+   const at=falls+offset
+   if(at<lo||at>=upper)continue
+   const z=-at,x=path(z)+3.49+.37*sin(at),y=ground(x,z),r=.36+.11*cos(at)
+   trees.push({x,z,r})
+   for(const p of trunks[1])put(p,x,y-.33,z,r/.41,.84+.13*sin(at),r/.39,at,.91,.019,-.017,0xf9f5d7)
+   for(let j=0;j<4;j++){
+    const X=x-.87-.23*sin(at+j),Z=z+.65*(j-1.5)
+    beam(roots,[x,y+.65,z],[X,ground(X,Z),Z],.21,.96)
+    put(fronds[2+j%2],X,ground(X,Z)-.04,Z,2.3,2.4,2.1,j*2.11,1.29,.09,.08,0xbddeac)
+   }
+  }
+  // Fallen timber and nurse stumps use the bundled Poly Haven scans.
+  // Place them after the regular plot to keep the route RNG unchanged.
+  const side=n%2?1:-1
+  for(let trial=0;trial<4;trial++){
+   const d=lo+1.9+random()*8,z=-d,x=path(z)+side*(2.52+random()*1.06)
+   if(deck25(d)||talus25(d)>.08||water25(d)>.04||deck25.streams.some(q=>abs(d-q[0])<q[1]+3))continue
+   const stump=((n*7)%5+5)%5<3,r=.82+.21*random(),L=stump?r:1.64*r
+   if(trees.some(t=>abs(x-t.x)<.79+t.r&&abs(z-t.z)<L+t.r))continue
+   const y=ground(x,z),slope=(ground(x,z+L)-ground(x,z-L))/(2*L)
+   if(abs(slope)>.54||abs(y-(ground(x,z+L)+ground(x,z-L))*.5)>.27)continue
+   if(stump){
+    put(scans25[2],x,y+.065,z,r,.51*r,.91*r,d*.63,.89,-.17*slope,.035*side,0xe0efd0)
+    put(fronds[n&1],x+.13,y+.35*r,z,.82,.74,.78,d,1.1,-.17*slope,0,0xcbe48a)
+   }else{
+    const tilt=-Math.atan(slope)
+    put(scans25[3],x,y+.085,z,L,.21*r,.25*r,1.57+.12*sin(d),1.14,tilt,0,0xebecd4)
+   }
+   break
+  }
+  if(lo>=4176&&lo<6000&&typeof shore31==='function'){
+   for(let j=models.length-1;j>=0;j--){
+    const b=models[j].sphere
+    if(b.radius<2.5&&b.center.x<path(b.center.z)-1.38&&shore31(-b.center.z)>.01)models.splice(j,1)
+   }
+  }
+  return {trees,models,lo,upper,sprigs,drips31}
  }
  const offsets=[-34,-24,-17,-13,-10,-8,-6,-5,-4,-3.5,-3,-2.6,-2.3,-2]
  for(let i=-19;i<=20;i++)offsets.push(i*.1)
  offsets.push(2.3,2.6,3,3.5,4,5,6,8,10,13,17,24,34)
  const rows=96,N=offsets.length
+ // Preserve the eight-row draw ranges while sharing nearby vertices in the GPU cache.
+ const terrainIndex31=new Uint16Array(rows*(N-1)*6)
+ let cursor31=0
+ for(let band=0;band<rows;band+=8)for(let block=0;block<N-1;block+=8)
+  for(let j=band;j<band+8;j++)for(let i=block;i<min(N-1,block+8);i++){
+   const a=j*N+i
+   terrainIndex31.set([a,a+1,a+N,a+1,a+N+1,a+N],cursor31);cursor31+=6
+  }
  // Cache each low spot as an attribute index and a local catchment weight.
  // The existing wet-surface shader then carries the runoff along the rock.
  function pools29(tile){
@@ -5373,7 +5773,7 @@ function world25(){
  function* terrain(tile){
   const spots=tile.spots29=[]
   tile.poolLevel=0
-  const g=new T.BufferGeometry(),pos=[],uv=[],col=[],zones=[],indices=[]
+  const g=new T.BufferGeometry(),pos=[],uv=[],col=[],zones=[]
   for(let j=0;j<=rows;j++){
    if(j%3===0)yield
    const d=tile.lo+12*j/rows,z=-d,c=path(z),rock=talus25(d),lake=water25(d)
@@ -5386,19 +5786,17 @@ function world25(){
     }
     const wear=smooth21(.47,.99,abs((d>6000?-u:u)-.16*sin(t*.47))+.13*noise)
     const stone=max(rock*.81,stone25(u,d)*3)
-    const k=shadow*(.71+.11*noise+.16*sin(.78*(d>6000?-x:x)+.41*t)*cos(.8*t))*(1-.09*wear)
+    const k=shadow*(.94+.13*noise+.19*sin(.78*(d>6000?-x:x)+.41*t)*cos(.8*t))*(1-.03*wear)
     pos.push(x,h,z);uv.push(.45*(d>6000?-x:x),-.45*t)
-    col.push(k,k*(.89+.09*wear),k*(.79+.13*wear));zones.push(wear,min(1,stone),wetAt(x,z)&&!deck25(d)?1:0)
+    col.push(k*1.12,k*(.94+.11*wear),k*(.88+.13*wear));zones.push(wear,min(1,stone),wetAt(x,z)&&!deck25(d)?1:0)
     if(abs(u)<1.46&&!deck25(d)&&zones[zones.length-1]===0){
      const catchment=basin29(noise,stone)
      if(catchment>0)spots.push(zones.length-1,catchment)
     }
-    const a=j*N+i
-    if(j<rows&&i<N-1)indices.push(a,a+1,a+N,a+1,a+N+1,a+N)
    }
   }
   for(const [name,a,n] of [['position',pos,3],['color',col,3],['uv',uv,2],['zones',zones,3]])g.setAttribute(name,new T.Float32BufferAttribute(a,n))
-  g.setIndex(indices);yield;g.computeVertexNormals();g.computeBoundingSphere()
+  g.setIndex(new T.BufferAttribute(terrainIndex31,1));yield;g.computeVertexNormals();g.computeBoundingSphere()
   // Each band includes the shared edge row. Cull only groups completely
   // outside the camera, retaining the same ground samples and tile seams.
   tile.bands=[]
@@ -5457,6 +5855,62 @@ function world25(){
    treeList.push(...active.get(i).trees)
   }
   precook=prepare(k)
+ }
+ // Localised soil deflections are capped per vertex. The two tiles at
+ // a seam receive the same footprint, and unloaded tiles release all marks.
+ function press31(X,Z,angle,force){
+  const s=sin(angle),c=cos(angle)
+  for(let k=Math.floor((-Z-.30)/12);k<=Math.floor((-Z+.30)/12);k++){
+   const tile=active.get(k)
+   if(!tile?.mesh)continue
+   const a=tile.mesh.geometry.attributes.position
+   const first=max(0,Math.floor((-Z-tile.lo-.30)*8)),last=min(rows,Math.ceil((-Z-tile.lo+.30)*8))
+   let changed=false
+   for(let j=first;j<=last;j++){
+    const z0=-tile.lo-j/8
+    if(deck25(-z0))continue
+    const center=path(z0),idx=j*N+33+Math.round((X-center)*10)
+    for(let i=max(j*N,idx-4);i<=min(j*N+N-1,idx+4);i++){
+     const dx=a.getX(i)-X,dz=a.getZ(i)-Z
+     const r2=((c*dx-s*dz)/.112)**2+((s*dx+c*dz+.045)/.211)**2
+     if(r2>=1)continue
+     const original=tile.original31??=new Map()
+     if(!original.has(i))original.set(i,a.getY(i))
+     const depth=(.006+.005*clamp(force,0,1))*(1-r2)
+     a.setY(i,min(a.getY(i),original.get(i)-depth));changed=true
+    }
+   }
+   if(changed){a.addUpdateRange(first*N*3,(last-first+1)*N*3);a.needsUpdate=true}
+  }
+ }
+ function restore31(){
+  for(const tile of active.values())if(tile.original31){
+   const a=tile.mesh.geometry.attributes.position
+   for(const [i,h] of tile.original31)a.setY(i,h)
+   a.clearUpdateRanges();a.needsUpdate=true;tile.original31=null
+  }
+ }
+ const dripGeo=new T.BufferGeometry(),dripPos=new T.BufferAttribute(new Float32Array(288),3).setUsage(T.DynamicDrawUsage)
+ dripGeo.setAttribute('position',dripPos)
+ const dripMat=new T.PointsMaterial({size:.014,color:0xe6fcff,transparent:true,opacity:.64,depthWrite:false})
+ const drip=new T.Points(dripGeo,dripMat)
+ drip.name='Fern runoff';drip.frustumCulled=false;scene.add(drip)
+ function runoff31(){
+  const wet=weather.pools29||0
+  let n=0
+  if(state==='play'&&wet>.14)for(let k=center-1;k<=center+1;k++){
+   for(const p of active.get(k).drips31){
+    if(abs(p.z-z)>8||n===dripPos.count)continue
+    const rate=.78+.15*cos(p.seed)
+    const clock=elapsed*rate+p.seed
+    const dt=(clock-Math.floor(clock))/rate
+    const y=p.y-4.905*dt*dt
+    if(y<p.floor)continue
+    dripPos.setXYZ(n++,p.x+.15*dt*dt*weather.wind26,y,p.z)
+   }
+  }
+  drip.visible=n>0;dripGeo.setDrawRange(0,n)
+  if(n){dripPos.needsUpdate=true;dripMat.opacity=.64*smooth21(.14,.58,wet)}
  }
  function select(){
   refresh(-z);cam.updateMatrixWorld()
@@ -5521,10 +5975,12 @@ function world25(){
     a.clearUpdateRanges();a.addUpdateRange(dirty*a.itemSize,(o.count-dirty)*a.itemSize);a.needsUpdate=true
    }
   }
+  runoff31()
   wind27.value=gustClock29(elapsed);waterClock.value.set(elapsed,weather.wet26||0)
   bootShadow.value.set(people[0].x,people[0].z,people[1]?.x??100,people[1]?.z??100)
+  if(typeof lens31!=='undefined'&&lens31.clean)bootShadow.value.set(999,999,999,999)
  }
- return {trees:()=>treeList,select,active}
+ return {trees:()=>treeList,select,active,press31,restore31}
 }
 
 ;
@@ -5894,6 +6350,7 @@ const journal30=(()=>{
   }catch{return false}
  }
  function note(s){
+  if(lens31.active)return lens31.note(s)
   feedback=s;until=elapsed+2
   if(browser){
    const toast=el('snap30')
@@ -5942,6 +6399,69 @@ const journal30=(()=>{
   checkpoint:()=>({key,rain}),get pending(){return pending},
   get feedback(){return feedback},get recap(){return recap},
   get opening(){return arrival*(1-smooth21(0,2.8,elapsed))}}
+})()
+
+// Compose against the exact simulation instant. No clock, energy or contact
+// updates until the photographer returns to the walk.
+const lens31=(()=>{
+ let previous=null,angle=0,tilt=0,height=0,radius=0,clean=false,shot='',until=0
+ const browser=typeof document.getElementById('album30')?.showModal==='function'
+ function hints(){
+  return (performance.now()<until?shot:'')||'Drag to orbit    ·    ± lens    ·    W / S height    ·    H hikers    ·    B photo    ·    X return'
+ }
+ function close(){
+  if(!previous)return
+  cam.position.copy(previous.position);cam.quaternion.copy(previous.rotation)
+  cam.fov=previous.fov;cam.updateProjectionMatrix()
+  for(let i=0;i<rigNodes.length;i++)rigNodes[i].visible=previous.rigs[i]
+  previous=null;keys.clear();drag=false;journal30.cancel()
+  high25(-z,x,y,elapsed);lightRig29();crossings(-z,elapsed,weather.runoff29);needRedraw=true
+  if(browser)el('lens31').hidden=true
+  el('ui').hidden=hide;tracking=false;last=performance.now()
+  trailAudio.change('play')
+ }
+ function open(){
+  if(!tracking||state!=='play'||game===2||people.some(q=>q.slide||q.fall||q.busy||q.regroup||q.recover||q.assist23))return
+  previous={position:cam.position.clone(),rotation:cam.quaternion.clone(),fov:cam.fov,rigs:rigNodes.map(o=>o.visible)}
+  angle=Math.atan2(cam.position.x-x,cam.position.z-z)
+  radius=clamp(Math.hypot(cam.position.x-x,cam.position.z-z),1.55,5)
+  tilt=cam.rotation.x;height=cam.position.y-y;clean=false;until=0
+  el('ui').hidden=true;keys.clear();drag=false;trailAudio.change('pause')
+  if(browser)el('lens31').hidden=false
+ }
+ function dragBy(dx,dy){angle-=dx*.005;tilt=clamp(tilt-dy*.005,-1.25,1.23)}
+ function zoomBy(d){cam.fov=clamp(cam.fov+d,23,89);cam.updateProjectionMatrix()}
+ function input(k){
+  if(k==='Escape'||k==='KeyX')close()
+  else if(k==='KeyB')journal30.snap()
+  else if(k==='KeyH'){
+   clean=!clean
+   rigNodes.forEach((o,i)=>o.visible=!clean&&previous.rigs[i])
+  }else if(k==='Minus'||k==='Equal')zoomBy(k==='Minus'?3:-3)
+  else if(k==='KeyC'){angle=0;tilt=-.21;height=1.86;cam.fov=62;cam.updateProjectionMatrix()}
+  else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS'].includes(k))keys.add(k)
+ }
+ function frame(dt){
+  const held=k=>+keys.has(k)
+  angle+=dt*1.32*(held('ArrowLeft')-held('ArrowRight'))
+  tilt=clamp(tilt+dt*(held('ArrowUp')-held('ArrowDown')),-1.25,1.23)
+  height=clamp(height+1.35*dt*(held('KeyW')-held('KeyS')),.48,4.5)
+  const dx=sin(angle),dz=cos(angle)
+  let r=radius
+  for(const tree of pages.trees()){
+   const u=tree.x-x,v=tree.z-z,d=u*dx+v*dz
+   const side=u*dz-v*dx,w=tree.r*1.42+.18
+   if(d>0&&abs(side)<w)r=clamp(d-Math.sqrt(w*w-side*side),.42,r)
+  }
+  const X=x+dx*r,Z=z+dz*r
+  cam.position.set(X,max(y+height,walk(X,Z)+.27),Z)
+  cam.rotation.set(tilt,angle,0,'YXZ')
+  high25(-z,x,y,elapsed);selectRange();lightRig29();crossings(-z,elapsed,weather.runoff29)
+  renderer.render(scene,cam);journal30.render()
+  if(browser)el('lens31').textContent=hints()
+ }
+ return {close,open,input,frame,dragBy,zoomBy,hints,get clean(){return !!previous&&clean},get active(){return !!previous},
+  note(s){shot=s;until=performance.now()+1700}}
 })()
 
 ;
@@ -6004,8 +6524,8 @@ function skylightMap(){
  return map
 }
 scene.background=new T.Color(0xb6c5c6);scene.fog=new T.FogExp2(0xb5c5c7,.043);
-scene.add(new T.HemisphereLight(0xe7f3ff,0xb7a895,2.24));
-let sun=new T.DirectionalLight(0xfff8ef,2.39);sun.position.set(3,8,-8);scene.add(sun);
+scene.add(new T.HemisphereLight(0xe7f3ff,0xb7a895,2.69));
+let sun=new T.DirectionalLight(0xfff8ef,2.63);sun.position.set(3,8,-8);scene.add(sun);
 const textures={},loader=new T.TextureLoader();
 function tex(n){if(textures[n])return textures[n];let t=textures[n]=loader.load(maps[n]);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=n==='trail'?4:n.endsWith("N")?1:2;if(!n.endsWith('N'))t.colorSpace=T.SRGBColorSpace;return t}
 const chunk16=T.ShaderChunk.shadowmap_pars_fragment
@@ -6245,6 +6765,7 @@ Array.from(el('playtype').children).forEach((b,i)=>b.onclick=()=>{
 })
 Array.from(el('modes').children).forEach((b,i)=>b.onclick=()=>{mode=i;updatePack()})
 function show(next){
+ if(lens31.active)lens31.close()
  if(next!=='play')journal30.cancel()
  if(next==='pause')showChart21('pauseRoute',-Math.max(...people.map(q=>q.z)))
  state=next;trailAudio.change(next);keys.clear();drag=false;for(const q of people)releaseBrace(q)
@@ -6339,7 +6860,7 @@ function exchange(p,q,kind){
  perform(p,kind,'give',q);perform(q,kind,'take',p)
 }
 function consume(i,p=player){
- if(state!=='play'||p.busy>0||p.fall>0||p.slide||p.arrived)return
+ if(state!=='play'||p.assist23?.kind==='stand'||p.busy>0||p.fall>0||p.slide||p.arrived)return
  if(p.speed>1.55)return notify('Slow down to use supplies',1,p)
  if(!p.items[i])return notify('No '+goods[i].name.toLowerCase()+' left',1.5,p)
  if(p.energy>p.cap-5&&(!i||p.balance>.9&&p.hydration26>92))return notify('Save it for later',1.5,p)
@@ -6350,7 +6871,7 @@ function consume(i,p=player){
 function teamAction(code){
  if(game!==1||state!=='play')return
  const [a,b]=people
- if(people.some(p=>p.fall||p.slide||p.busy))return
+ if(people.some(p=>p.fall||p.slide||p.busy||p.assist23?.kind==="stand"))return
  if(people.some(p=>p.speed>1.55))return notify("Slow down to use gear")
  if(Math.hypot(a.x-b.x,a.z-b.z)>2&&!(code==='KeyT'&&people.some(q=>!q.energy)))return notify('Move together first')
  if(code==='KeyT'){
@@ -6367,7 +6888,7 @@ function teamAction(code){
 function pass(from,item){
  if(game!==1||state!=='play')return
  let p=people[from],q=people[1-from]
- if(p.fall||q.fall||p.slide||q.slide||p.busy||q.busy)return
+ if(p.fall||q.fall||p.slide||q.slide||p.busy||q.busy||p.assist23?.kind==="stand")return
  if(max(q.speed,p.speed)>1.55)return notify('Slow down to share',1,p)
  if(q.energy>0&&Math.hypot(p.x-q.x,p.z-q.z)>2)return notify('Move closer to share',2,p)
  if(!p.items[item]||q.items[item]>=4)return notify('Check pack supply and space',2,p)
@@ -6384,16 +6905,26 @@ onkeydown=e=>{
  if(e.repeat)return
  const k=e.code
  if(k==='Enter'&&state==='pack')return begin()
+ if(lens31.active)return lens31.input(k)
+ if(k==='KeyX')return lens31.open()
+ if(k==='Digit5'||k==='Digit0'){
+  if(state!=='play'||game!==1)return
+  const q=people[k==='Digit5'?0:1]
+  if(!q.fall&&!q.slide&&!q.busy&&!q.assist23&&!q.point31){
+   q.point31=1.7;q.bearing31=q.yaw+clamp(look,-1.2,1.2)
+  }
+  return
+ }
  if(k==='KeyB')return journal30.snap()
  if(k==='KeyV')return cycleDisplay18()
  if(k==='KeyM')return trailAudio.toggle()
  if(k==='KeyR'&&(state==='pause'||state==='done'))return reset()
  if(k==='Escape')return togglePause()
  if(state!=='play')return
- if(['KeyW','KeyA','KeyS','KeyD'].includes(k))player.regroup=false
+ if(resumeStep31(player,['KeyW','KeyA','KeyS','KeyD'],k))player.regroup=false
  if(game===1){
   if(['KeyF','KeyG','KeyT'].includes(k))teamAction(k)
-  if(['KeyI','KeyJ','KeyK','KeyL'].includes(k))people[1].regroup=false
+  if(resumeStep31(people[1],['KeyI','KeyJ','KeyK','KeyL'],k))people[1].regroup=false
   if(k==='Digit8'||k==='Digit9')consume(k==='Digit8'?0:1,people[1])
   if(k==='Digit3'||k==='Digit4')pass(0,k==='Digit3'?0:1)
   if(k==='Digit6'||k==='Digit7')pass(1,k==='Digit6'?0:1)
@@ -6410,7 +6941,10 @@ onkeydown=e=>{
  if(k==='KeyH'&&!people.some(p=>p.slide)){hide=!hide;el('ui').hidden=hide}
  if(k==='Digit1'||k==='Digit2')consume(k==='Digit1'?0:1)
  if(k==='KeyC')recenter()
- if(k==='Minus'||k==='Equal')zoom(k==='Minus'?-3:3)
+ if(k==='Minus'||k==='Equal')zoom(k==='Minus'?3:-3)
+}
+function resumeStep31(q,dirs,key){
+ return q?.regroup&&!q.fall&&dirs.includes(key)&&!dirs.some(d=>keys.has(d))
 }
 function releaseBrace(p){
  if(!p)return
@@ -6420,12 +6954,12 @@ function releaseBrace(p){
  p.braking=0
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')show('pause')})
-onkeyup=e=>{keys.delete(e.code);if(e.code==='Space')releaseBrace(player);if(game===1&&e.code==='KeyU')releaseBrace(people[1]);if(player&&['KeyW','KeyA','KeyS','KeyD'].includes(e.code))player.regroup=false;if(game===1&&people[1]&&['KeyI','KeyJ','KeyK','KeyL'].includes(e.code))people[1].regroup=false};onblur=()=>{keys.clear();drag=false;if(state==='play')show('pause')}
+onkeyup=e=>{keys.delete(e.code);if(e.code==='Space')releaseBrace(player);if(game===1&&e.code==='KeyU')releaseBrace(people[1]);if(player&&resumeStep31(player,['KeyW','KeyA','KeyS','KeyD'],e.code))player.regroup=false;if(game===1&&people[1]&&resumeStep31(people[1],['KeyI','KeyJ','KeyK','KeyL'],e.code))people[1].regroup=false};onblur=()=>{keys.clear();drag=false;if(state==='play')show('pause')}
 const canvas=renderer.domElement
 canvas.onpointerdown=e=>{if(state==='play'){drag=true;canvas.setPointerCapture(e.pointerId)}}
 canvas.onlostpointercapture=canvas.onpointerup=()=>drag=false
-canvas.onpointermove=e=>{if(drag){look=clamp(look-e.movementX*.005,-1.55,1.55);pitch=clamp(pitch-e.movementY*.005,-.88,1.69)}}
-canvas.onwheel=e=>{if(state==='play')zoom(clamp(e.deltaY*.032,-4,4))}
+canvas.onpointermove=e=>{if(drag){if(lens31.active)return lens31.dragBy(e.movementX,e.movementY);look=clamp(look-e.movementX*.005,-1.55,1.55);pitch=clamp(pitch-e.movementY*.005,-.88,1.69)}}
+canvas.onwheel=e=>{if(lens31.active)return lens31.zoomBy(clamp(e.deltaY*.032,-4,4));if(state==='play')zoom(clamp(e.deltaY*.032,-4,4))}
 let rain=[],rg=new T.BufferGeometry()
 for(let i=0;i<680;i++){let a=rand()*16-8,b=rand()*11,c=rand()*16-11;rain.push(a,b,c,a+.012,b,c)}
 rg.setAttribute('position',new T.Float32BufferAttribute(rain,3))
@@ -6437,7 +6971,7 @@ for(let i=0;i<12;i++){
  bc.fillRect(10,i*11,44,4)
  for(let j=0;j<4;j++)bc.fillRect(6+j*14,i*11+4,10,5)
 }
-const stampN=18,stampGeo=new T.BufferGeometry(),stampPos=new T.BufferAttribute(new Float32Array(stampN*45),3),stampUV=[],stampIndex=[],stampColor=new T.BufferAttribute(new Float32Array(stampN*60),4)
+const stampN=128,stampGeo=new T.BufferGeometry(),stampPos=new T.BufferAttribute(new Float32Array(stampN*45),3),stampUV=[],stampIndex=[],stampColor=new T.BufferAttribute(new Float32Array(stampN*60),4)
 for(let i=0;i<stampN;i++)for(let j=0;j<15;j++){
  const k=i*15+j;stampUV.push((j%3)/2,Math.floor(j/3)/4)
  if(j<12&&j%3<2)stampIndex.push(k,k+1,k+3,k+1,k+4,k+3)
@@ -6446,16 +6980,20 @@ stampGeo.setIndex(stampIndex);stampGeo.setAttribute('position',stampPos);stampGe
 const prints=new T.Mesh(stampGeo,new T.MeshBasicMaterial({map:new T.CanvasTexture(bootCanvas),transparent:true,vertexColors:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}))
 prints.frustumCulled=false;scene.add(prints)
 let footIndex=0
-const printMask20=new Float32Array(stampN*15),strength20=new Float32Array(stampN),ages=Array(stampN).fill(100),sprayGeo=new T.BufferGeometry(),sprayPos=new T.BufferAttribute(new Float32Array(72*3),3),splashes=[]
+const printMask20=new Float32Array(stampN*15),strength20=new Float32Array(stampN),ages=Array(stampN).fill(Infinity),life31=new Float32Array(stampN),sprayGeo=new T.BufferGeometry(),sprayPos=new T.BufferAttribute(new Float32Array(72*3),3),splashes=[]
 sprayGeo.setAttribute('position',sprayPos)
 const spray=new T.Points(sprayGeo,new T.PointsMaterial({size:.023,color:0xe4f6ff,opacity:.79,transparent:true,depthWrite:false}));spray.frustumCulled=false;scene.add(spray)
-function clearTracks(){terrain20.clear();prints.visible=false;ages.fill(100);stampColor.array.fill(0);stampColor.needsUpdate=true;splashes.length=0;spray.visible=false}
+function clearTracks(){if(typeof pages!=='undefined')pages.restore31?.();terrain20.clear();prints.visible=false;ages.fill(Infinity);stampPos.clearUpdateRanges();stampColor.array.fill(0);stampColor.needsUpdate=true;splashes.length=0;spray.visible=false}
 function plant(p,X,Y,Z,angle,side){
  if(state!=='play'||fall>0)return
  const i=footIndex++%stampN,cs=cos(angle),sn=sin(angle),wet=deck25(-Z)?weather.pools29>.42:wetAt(X,Z)||poolUnder29(X,Z)>.58
  const contactY20=walk(X,Z),material20=support18(X,Z,contactY20)?.surface||"soil"
  trailAudio.step(p,X,Z,side,wet,material20)
  strength20[i]=terrain20.plant(X,Y,Z,angle,side,wet,p,contactY20,material20)
+ // Soft impressions survive longer than water tracked across planks.
+ const mud31=material20==='soil'&&(wet||weather.wet26>.45)
+ life31[i]=mud31?110:material20==='soil'?48:13
+ if(mud31)strength20[i]=max(.66,strength20[i])
  ages[i]=0;prints.visible=true
  for(let j=0;j<15;j++){
   let u=(j%3-1)*.08,v=Math.floor(j/3)*.08-.105
@@ -6464,7 +7002,8 @@ function plant(p,X,Y,Z,angle,side){
   stampColor.setXYZW(i*15+j,.021,.013,.008,0)
   printMask20[i*15+j]=clamp((.094-abs(yy-contactY20))/.047,0,1)
  }
- stampPos.needsUpdate=true
+ stampPos.addUpdateRange(i*45,45);stampPos.needsUpdate=true
+ stampGeo.setDrawRange(0,Math.min(footIndex,stampN)*48)
  if(wet)for(let k=0;k<20;k++){
   let a=k*2.4,r=.34+Math.random()*.78
   splashes.push([X+.06*cos(a),Y+.03,Z+.09*sin(a),cos(a)*r,.6+Math.random()*1.33,r*sin(a),0])
@@ -6473,12 +7012,12 @@ function plant(p,X,Y,Z,angle,side){
 function tracks(dt){
  terrain20.update(dt)
  let dirty=false,active=false
- for(let i=0;i<stampN;i++)if(ages[i]<13){
+ for(let i=0;i<min(stampN,footIndex);i++)if(ages[i]<life31[i]){
   ages[i]+=dt
-  if(ages[i]<13)active=true
-  if(ages[i]<6.5&&stampColor.getW(i*15+7)>0)continue
+  if(ages[i]<life31[i])active=true
+  if(ages[i]<life31[i]*.82&&stampColor.getW(i*15+7)>0)continue
   dirty=true
-  let alpha=strength20[i]*min(1,max(0,1-ages[i]/13)*2)
+  let alpha=strength20[i]*min(1,max(0,1-ages[i]/life31[i])*5.56)
   for(let j=0;j<15;j++)stampColor.setW(i*15+j,alpha*printMask20[i*15+j])
  }
  prints.visible=active
@@ -6534,7 +7073,7 @@ const up29=new T.Vector3().crossVectors(lightAxis29,right29)
 const focus29=new T.Vector3(),faceDir29=new T.Vector3(),head29=new T.Vector3(),rot29=new T.Quaternion()
 function lightRig29(){
  const shadow=sun.shadow.camera
- const span=game!==1?1.85:2.65
+ const span=game!==1||!people[1]?1.85:abs(people[0].x-people[1].x)>3.6?3.65:2.65
  if(shadow.right!==span){
   Object.assign(shadow,{left:-span,right:span,bottom:-span,top:span})
   shadow.updateProjectionMatrix()
@@ -6616,6 +7155,23 @@ function ledge22(x,z){
 function assistPair23(dt){
  const [a,b]=people
  const old=a.assist23
+ // Let a steady partner pull the injured hiker through the last part of
+ // the rise. Damage and the need to release movement survive the lift.
+ if(a.fall||b.fall){
+  const q=a.fall?a:b,h=q===a?b:a
+  const underway=old?.kind==='stand'
+  if(q.impact&&q.health>0&&q.fall<=1.04&&!h.fall&&!h.slide&&!h.busy&&!h.regroup&&h.health>0&&
+    (underway||(q.fall>.62&&h.energy>3&&h.balance>.54&&h.speed<.65&&!h.recover&&!h.arrived&&
+     keys.has(h.id?'KeyN':'KeyZ')&&Math.hypot(q.x-h.x,q.y-h.y,q.z-h.z)<=1.05))){
+   if(!underway){
+    h.energy-=1.4+loadFrac(q.items);h.assists++;trailAudio.cue(h,'assist')
+   }
+   const start=underway?old.start:q.fall,progress29=clamp(1-(q.fall-dt*1.25)/start,0,1)
+   h.assist23={start,progress29,kind:'stand',role:'anchor',x:q.x,y:q.y,z:q.z}
+   q.assist23={start,progress29,kind:'stand',role:'reach',x:h.x,y:h.y,z:h.z}
+   return
+  }
+ }
  if(old?.kind==='catch'&&a.busy>dt&&b.busy>dt){
   a.assist23.progress29=b.assist23.progress29=1-(min(a.busy,b.busy)-dt)/.65
   return
@@ -6684,7 +7240,7 @@ function move(p,dt){
  if(p.braking>=.38){catchStep(p,true);balance=p.balance;speed=p.speed}
  const teammate=game===1?people[1-p.id]:null
  const locked=p.assist23?.role==='anchor'||fall>0||p.regroup||p.busy>0||p.energy<=0||p.arrived
- if(locked){speed=0;f=s=0;fall=max(0,fall-dt)}
+ if(locked){speed=0;f=s=0;fall=max(0,fall-dt*(p.assist23?.kind==='stand'?1.25:1))}
  const a=Math.atan2(path(z-2)-path(z+2),4),m=Math.hypot(f,s),load=loadFrac(p.items),fatigue=clamp((36-p.energy)/36+.29*max(0,p.exertion-.28),0,1)
  p.packLoad29=load
  const injury=1-p.health/100,route=routes.at(x,z)
@@ -6697,7 +7253,18 @@ function move(p,dt){
   rainContact29(p,x,z)
   p.footAge=.09
  }
- const foot=p.footing,grip=foot.grip
+ const foot=p.footing
+ // The low tip of the cedar has a walk-around lane. On descent the same
+ // tip is on the opposite side. Probe before the sole contacts the crown.
+ const d31=station25(-z),u31=(x-path(z))*(z< -6000?-1:1)
+ let log31=0
+ for(const d of logs30)if(abs(d-d31)<.52){
+  log31=(1-smooth21(.8,1.24,u31))*(1-smooth21(.19,.52,abs(d-d31)))
+  break
+ }
+ const slick31=log31*(.22+.78*weather.wet26)
+ const grip=max(.18,foot.grip-.38*slick31)
+ p.grip31=grip;p.cedar31=log31>.1
  const stress26=.034*p.saturation18*(p.layer26===2?1:.45)+.14*clamp((25-p.hydration26)/25,0,1)+.16*clamp((p.chill26-.35)/.65,0,1)
  const descent=clamp(-foot.descent*cos(yaw)-foot.cross*sin(yaw),-.8,.8)
  const support=clamp(p.poleSupport||0,0,1)
@@ -6813,7 +7380,7 @@ function move(p,dt){
    let edge=tread||rock&&radius<1.55?0:max(0,abs(nx-path(nz))-.73)
    const loose=1-grip,down=max(0,descent)
    const cut=abs(p.yawRate)*hurry*.024
-   const risk=.007+.135*hurry+.115*edge+(wet?.085:0)+.048*fatigue+cut
+   const risk=1.48*slick31*hurry+.007+.135*hurry+.115*edge+(wet?.085:0)+.048*fatigue+cut
    // The heavy pouch rotates with the torso. Project downhill onto its
    // local right axis, including the fore-aft grade on a side step.
    const bodyBank=foot.cross*cos(yaw)-foot.descent*sin(yaw)
@@ -6850,7 +7417,7 @@ function move(p,dt){
  x=nx;z=nz;phase+=dist*Math.PI/.67*(climbing?1.22:1+.09*roughness);y+=(height-y)*(1-exp(-dt*15))
  if(balance===0&&z> -LENGTH21&&fall===0){
   fall=fallTime;balance=.01;speed=0;p.slips++;p.regroup=true
-  p.damage=Math.round([16,26,34][mode]+6*load+4*hurry+(wet?3:0))
+  p.damage=Math.round([16,26,34][mode]+min(8,injury*10+5*slick31)+6*load+4*hurry+(wet?3:0))
   p.impact=false
  }
  if(fall>0&&!p.impact&&fall<=fallTime*.66){
@@ -6873,9 +7440,12 @@ function move(p,dt){
  const lean=fall>0?0:roll?roll*cos(yaw+a):.18*p.sway28*cos(yaw+a)+(1-balance)*sin(phase*.5)*.24+.34*p.stumbleSide20*p.stumble20
  Object.assign(p,{x,y,z,yaw,phase,speed,balance,fall,arrived:z<=-LENGTH21})
  const rest=restSites25.find(r=>r>p.rest21&&abs(-z-r)<=5)
- if(rest&&p.health>0&&!p.busy&&!fall&&!p.slide&&(p.energy<=0||(!p.regroup&&!f&&!s&&Math.abs(speed)<.05))&&x-path(z)<-.76&&(p.energy<p.cap||p.chill26>.35)){
+ if(rest&&!p.assist23&&p.health>0&&!p.busy&&!fall&&!p.slide&&(p.energy<=0||(!p.regroup&&!f&&!s&&Math.abs(speed)<.05))&&x-path(z)<-.76&&(p.energy<p.cap||p.chill26>.35)){
   p.rest21=rest;p.shelter=true;p.busy=4;notify('Resting · recovering energy',4,p)
  }
+ p.point31=fall||p.slide||p.busy||p.assist23||brace?0:max(0,(p.point31||0)-dt)
+ p.partner31=teammate?{x:teammate.x,z:teammate.z,waiting}:null
+ p.gust31=sin(elapsed*.91+z*.028)*(.22+.78*weather.wet26)
  rigs[p.id](x,y,z,yaw,phase,dist/dt,lean,walk,dt,brace,.54*load+.46*fatigue,p.onPlant??=plant.bind(null,p),fall?1-fall/fallTime:-1,1-p.health/100,p.action,p.items[1]>0,p)
  const aheadX=x-sin(yaw)*1.06,aheadZ=z-cos(yaw)*1.06
  const upcoming=wetAt(aheadX,aheadZ)||poolUnder29(aheadX,aheadZ)>.58
@@ -6902,7 +7472,7 @@ function hike(dt){
   const foot=q.footing
   if(foot){
    const breath=q.resting>.72&&q.exertion>.025?'Resting':q.exertion>.83?'Winded · stop to rest':q.exertion>.59?'Breathing hard':''
-   setText('footing'+i,foot.label+'  ·  '+(foot.grip<.56?'Low grip':foot.grip<.77?'Fair grip':'Firm grip')+(breath?'  ·  '+breath:''))
+   setText('footing'+i,(q.cedar31?'Cedar':foot.label)+'  ·  '+((q.grip31??foot.grip)<.56?'Low grip':(q.grip31??foot.grip)<.77?'Fair grip':'Firm grip')+(breath?'  ·  '+breath:''))
   }
   setText('who'+i,(isDuo?names[q.id]+'　':'')+(padActive25(q)?'Pad '+(i+1)+'　':'')+(q.health<100?(q.hurtSide>0?'Right':'Left')+' leg · pace −'+Math.round(.52*(100-q.health))+'%':''))
   ;[q.health,q.energy,q.balance*100].forEach((v,j)=>{
@@ -6934,7 +7504,7 @@ function view(dt){
  heading+=(-a*.45-heading)*(tracking?1-exp(-dt*5.6):1)
  // Ease the eye up before the fork so the shoulder clears the stepping stones.
  const fordView=(game===1?.65:1)*smooth21(950,958,station25(-z))*(1-smooth21(970,978,station25(-z)))*clamp(1-abs(pitch)*1.4-abs(look),0,1)
- const vista25=(.53*water25(-z)+(.31*talus25(-z)-.51*(span25(station25(-z),1111,1122,8)+span25(station25(-z),2016,2027,8)))*(z< -6000?-1:1))*clamp(1-abs(pitch)*1.3-abs(look),0,1)
+ const vista25=(.53*water25(-z)+(!reduceMotion28&&state==="play"?.29*span25(-z,4198,4204,14):0)+(.31*talus25(-z)-.51*(span25(station25(-z),1111,1122,8)+span25(station25(-z),2016,2027,8)))*(z< -6000?-1:1))*clamp(1-abs(pitch)*1.3-abs(look),0,1)
  
  const angle=heading+look+.08+vista25*.71-.43*fordView,up=max(0,pitch),down=max(0,-pitch)
  const sx=sin(angle),cz=cos(angle)
@@ -6945,8 +7515,12 @@ function view(dt){
  const follow=ramp*ramp*(3-2*ramp)*clamp(1-abs(pitch)*1.6,0,1)
  let distance=(state==='pack'?3.25:game===1?3.52:2.24+.32*follow)*(1-.28*down)
  // Drift in from the trailhead. Moving or looking hands control back immediately.
+ // Ease the horizon up between the outlet trees. Yield immediately to
+ // manual framing and disable the reveal under reduced motion.
+ const reveal31=state==='play'&&!reduceMotion28?span25(-z,4198,4204,14)*clamp(1-abs(look)*2-abs(pitch)*3,0,1):0
  const opening30=state==='play'&&!reduceMotion28?journal30.opening:0
- distance+=opening30*1.12
+ distance+=opening30*1.12+.57*reveal31
+ if(game===1&&state==='play')distance+=max(0,abs(people[0].x-people[1].x)-1.8)*.58
  for(const tree of pages.trees(z)){
   const X=tree.x-x,Z=tree.z-z,along=X*sx+Z*cz
   if(along<.1||along>distance+2.2)continue
@@ -6956,7 +7530,7 @@ function view(dt){
  camRadius=tracking?min(distance,camRadius+dt*3.4):distance
  let cx=x+sx*camRadius,zz=z+cz*camRadius
  let cy=max(walk(cx,zz)+.46,grade(z)+1.81+fordView*1.08+down*(game===1?1.67:1.24)-min(1,up)*1.37)
- cam.position.lerp(eye20.set(cx,cy+.39*opening30,zz),tracking?1-exp(-dt*21):1)
+ cam.position.lerp(eye20.set(cx,cy+.39*opening30+.36*reveal31,zz),tracking?1-exp(-dt*21):1)
  tracking=true
  cam.rotation.order='YXZ'
  cam.rotation.set(-.275+.22*abs(vista25)-.21*follow-.197*fordView+pitch*.95+(game===1?.077*min(1,down*3):0)-(1-min(1,camRadius/2.84))*.28,angle+vista25*.46-(state==='pack'?.32:game===1?.035:.374-.151*follow-.38*fordView),0)
@@ -7042,7 +7616,7 @@ let timeBank=0;function tick(now){pollPad25()
  if(state==='pack'&&frames>4&&!needRedraw&&now-last<49){requestAnimationFrame(tick);return}
  let dt=clamp((now-last)*.001,.001,.085)
 
- last=now;frames++
+ last=now;frames++;if(lens31.active){lens31.frame(dt);requestAnimationFrame(tick);return}
  if(state==='pause'||state==='done'){if(needRedraw){selectRange();renderer.render(scene,cam);journal30.render();needRedraw=false}requestAnimationFrame(tick);return}
  t+=dt
  if(state==='play'){
@@ -7184,6 +7758,7 @@ if(document.documentElement&&document.querySelector('#packFill27')){
    const distance=-Math.max(...people.map(p=>p.z))
    el('pauseFill27').style.width=100*distance/LENGTH21+'%'
    setText('conditions28',weather.clock26+'  ·  '+Math.round(weather.temp26)+' °C  ·  '+weather.forecast28)
+   put('cameraHelp31',(game===2?'':'Photo mode　 X　 ·　 ')+'Quick shot　 B'+(game===1?'　 ·　 Point　 5 / 0':''))
    put('vitals27',people.map(p=>`<div><b style="color:${p.id?'#92d5f3':'#ffc780'}">${game?names[p.id]:modes[mode].name}</b><br>${p.health}% health · ${Math.ceil(p.energy)}/${p.cap} energy<br>${Math.ceil(p.hydration26)}% water · ${condition26(p)}${p.health<100?'<br>'+(p.hurtSide>0?'Right':'Left')+' leg · −'+Math.round(.52*(100-p.health))+'% pace':''}</div>`).join(''))
    put('team27',game!==1?'':'<hr>'+[['Blue moves','I J K L'],['Hurry / safe walk','O / U'],['Balance left / right','Y / P'],['Eat / drink','8 / 9'],['Pass food / water','3 / 4　·　6 / 7'],['Assist','Z / N'],['Swap kit / shelter','F / G'],['Use shelter','T']].map(v=>row(...v)).join(''))
    setText('auto27',game===2?'Races start fresh.':'Pause or close to save your last steady step. Trail checkpoints every 250 m require enough supplies.')

@@ -73,14 +73,21 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
         float shine=pow(max(0.,dot(N,normalize(V+normalize(vec3(-.43,.91,.24))))),82.);
         float bank=.65*smoothstep(.46,.96,current.y);
         float braid=texture2D(waves25,q*.112+vec2(-.127,.019)*clock25).r;
-        float surf=.47*fizz+.34*current.x+.37*abs(a.y)+bank*.18+.29*braid;
-        float foam=smoothstep(.68,.904,surf)*(.43+.57*smoothstep(.23,.79,braid));
-        vec3 bed=mix(vec3(.026,.058,.053),vec3(.071,.138,.117),fizz);
-        vec3 reflected=mix(vec3(.13,.218,.188),vec3(.35,.46,.52),smoothstep(.13,.65,reflect(-V,N).y));
-        vec3 c=mix(bed,reflected,.17+.64*fresnel)+.53*shine;
-        c=mix(c,vec3(.55,.7,.74),foam*(.41+.53*fizz));
-        c*=.52+.48*smoothstep(1.18,2.21,abs(st.x));
-        float depth=distance(cameraPosition,world)*density25;
+        // Braid the whitewater along the direction of the channel. Coarse
+        // eddies travel more slowly than narrow streaks over the ledge.
+        float race31=q.x-.79*clock25;
+        float eddy31=.5+.5*sin(q.y*6.2+.49*sin(q.y*13.+race31)+1.6*sin(1.8*race31+q.y)+2.6*b.x);
+        float braid31=.5+.5*sin(q.y*14.+1.4*sin(q.y*7.+race31*1.4)+1.8*sin(q.x*4.-clock25*4.37+q.y*3.8)+6.1*a.x);
+        float churn31=.30*eddy31+.23*braid31+.35*current.x+.76*(fizz-.5)+.27*abs(current.z)+bank*.11;
+        float foam=smoothstep(.585,.858,churn31)*(.55+.45*smoothstep(.32,.68,braid));
+        vec3 bed=mix(vec3(.005,.017,.016),vec3(.027,.083,.071),clamp(fizz+.42*(eddy31-.5),0.,1.));
+        vec3 reflected=mix(vec3(.025,.058,.046),vec3(.24,.31,.35),smoothstep(.13,.76,reflect(-V,N).y));
+        vec3 c=mix(bed,reflected,.09+.48*fresnel)+.42*shine;
+        c=mix(c,vec3(.54,.69,.73),foam*(.39+.61*fizz));
+        c*=.40+.60*smoothstep(1.23,2.62,abs(st.x));
+        // The contact field is negative under each exposed stone.
+        c*=1.+.72*min(0.,current.y);
+        float depth=distance(cameraPosition,world)*density25*.74;
         gl_FragColor=vec4(mix(c,mist25,1.-exp(-depth*depth)),1.);
 #if defined( TONE_MAPPING )
 	gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );

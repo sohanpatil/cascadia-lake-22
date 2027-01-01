@@ -59,10 +59,12 @@ vertex main0_out main0(main0_in in [[stage_in]], constant Block& _17 [[buffer(0)
     float3 root27 = instanceMatrix[3].xyz;
     float phase27 = dot(root27.xz, float2(0.38999998569488525390625, 0.23000000417232513427734375)) + (_17.wind27 * 1.60000002384185791015625);
     float flex27 = fast::min(0.23999999463558197021484375, (fast::max(0.0, in.position.y) * 0.01899999938905239105224609375) + fast::min(0.0280000008642673492431640625, length(in.position.xz) * 0.048000000417232513427734375));
-    float3 _108 = transformed;
-    float2 _110 = _108.xz + ((float2(0.87999999523162841796875, 0.4199999868869781494140625) * flex27) * (sin(phase27) + (0.36000001430511474609375 * sin((2.7599999904632568359375 * phase27) + in.position.y))));
-    transformed.x = _110.x;
-    transformed.z = _110.y;
+    float gust31 = 0.680000007152557373046875 + (0.579999983310699462890625 * sin((0.2700000107288360595703125 * phase27) + (0.1500000059604644775390625 * root27.z)));
+    float2 flow31 = float2(0.87999999523162841796875, 0.4199999868869781494140625) + (float2(-0.12999999523162841796875, 0.2700000107288360595703125) * sin(0.430000007152557373046875 * phase27));
+    float3 _136 = transformed;
+    float2 _138 = _136.xz + (((flow31 * gust31) * flex27) * (sin(phase27) + (0.36000001430511474609375 * sin((2.7599999904632568359375 * phase27) + in.position.y))));
+    transformed.x = _138.x;
+    transformed.z = _138.y;
     float4 mvPosition = float4(transformed, 1.0);
     mvPosition = instanceMatrix * mvPosition;
     mvPosition = _17.modelViewMatrix * mvPosition;

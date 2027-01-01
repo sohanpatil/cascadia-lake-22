@@ -55,7 +55,7 @@ function bind(host,opt){
   tracking=false
  }`)
  const hud=host.eval(`()=>({
-  state,game,leg,hide,d:-Math.max(...people.map(p=>p.z)),limit:LENGTH21,time:clockString(elapsed),weather:[el('weather').textContent,weather.forecast28].filter(Boolean).join(' · '),
+  state,game,leg,hide:hide||lens31.active,d:-Math.max(...people.map(p=>p.z)),limit:LENGTH21,time:clockString(elapsed),weather:[el('weather').textContent,weather.forecast28].filter(Boolean).join(' · '),
   conditions28:weather.clock26+'   '+Math.round(weather.temp26)+' °C',canSave27:!el('save23').disabled,muted27:!!trailAudio.muted,sheltered,shared:game===1?shared:[],msg:state==='pause'?el('saved23').textContent||'':'',
   firstScore:Number.isFinite(raceResult)?raceResult/60:null,
   raceScore:game===2&&finished?(Math.round(elapsed*60)+player.slips*300)/60:null,
@@ -63,7 +63,7 @@ function bind(host,opt){
   players:people.map(p=>({id:p.id,
    weight28:p.balance28||0,braced28:!!p.brace28,
    cue28:({shelter:'tent.fill',pair:'person.2.fill',food:'fork.knife',water:'drop.fill',bench:'chair.fill',blocked:'nosign',grip:'figure.walk'})[fieldCue28(p)]||'',
-   water27:p.hydration26,chill27:p.chill26,impact27:!!(p.fall&&p.impact),reserve:'Hydration '+Math.ceil(p.hydration26)+'%  ·  '+condition26(p)+'  ·  '+layerNames26[p.layer26],slips:p.slips,catches:p.catches,assists:p.assists,health:p.health,energy:p.energy,cap:p.cap,balance:p.balance,items:p.items,info:p.info,footing:[p.footing?.label,p.exertion>.83?'Winded':p.exertion>.59?'Strained':p.footing?.grip<.56?'Slick':'',p.health<100?'−'+Math.round(.52*(100-p.health))+'%':''].filter(Boolean).join(' · '),shoe25:p.shoe25}))
+   water27:p.hydration26,chill27:p.chill26,impact27:!!(p.fall&&p.impact),reserve:'Hydration '+Math.ceil(p.hydration26)+'%  ·  '+condition26(p)+'  ·  '+layerNames26[p.layer26],slips:p.slips,catches:p.catches,assists:p.assists,health:p.health,energy:p.energy,cap:p.cap,balance:p.balance,items:p.items,info:p.info,footing:[p.cedar31?'Cedar':p.footing?.label,p.exertion>.83?'Winded':p.exertion>.59?'Strained':(p.grip31??p.footing?.grip)<.56?'Slick':'',p.health<100?'−'+Math.round(.52*(100-p.health))+'%':''].filter(Boolean).join(' · '),shoe25:p.shoe25}))
  })`)
  const action=host.eval(`(code,frameState=state)=>{
   if(code==='PadSave25'&&state!=='pause')return true

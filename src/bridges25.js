@@ -58,6 +58,21 @@ function bridges25(T,scene){
   }
   const cedar=new T.MeshPhongMaterial({map:tex('bark'),normalMap:tex('barkN'),normalScale:new T.Vector2(.32,.32),vertexColors:true,shininess:30,specular:0x282b27,side:T.DoubleSide})
   const stone=new T.MeshPhongMaterial({map:tex('rock'),normalMap:tex('rockN'),normalScale:new T.Vector2(.58,.58),vertexColors:true,shininess:37,specular:0x394549,side:T.DoubleSide})
+  // The two materials share the native double-sided Phong program.
+  cedar.onBeforeCompile=stone.onBeforeCompile=shader=>{
+   const light='vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;'
+   shader.fragmentShader=shader.fragmentShader.replace(light,light+`
+  if(shininess>40.){
+    // Tangent space timber grain breaks up the grazing sky reflection.
+    vec3 view31=normalize(vViewPosition);
+    float facing31=max(0.,dot(normal,view31));
+    float glaze31=pow(1.-min(1.,facing31),3.);
+    float sky31=smoothstep(.04,.73,(reflect(-view31,normal)*mat3(viewMatrix)).y);
+    float grain31=smoothstep(.009,.15,diffuseColor.g);
+    float wet31=clamp((shininess-40.)/26.,0.,1.);
+    outgoingLight+=vec3(.225,.304,.346)*wet31*(.17+.83*grain31)*(.10+1.12*sky31)*(.14+.86*glaze31);
+  }`)
+  }
   const patina=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   const scale=(c,k)=>[c[0]*k,c[1]*k,c[2]*k]
   function batch(){return {p:[],c:[],uv:[],ix:[]}}
@@ -192,19 +207,27 @@ function bridges25(T,scene){
         float shine=pow(max(0.,dot(N,normalize(V+normalize(vec3(-.43,.91,.24))))),82.);
         float bank=.65*smoothstep(.46,.96,current.y);
         float braid=texture2D(waves25,q*.112+vec2(-.127,.019)*clock25).r;
-        float surf=.47*fizz+.34*current.x+.37*abs(a.y)+bank*.18+.29*braid;
-        float foam=smoothstep(.68,.904,surf)*(.43+.57*smoothstep(.23,.79,braid));
-        vec3 bed=mix(vec3(.026,.058,.053),vec3(.071,.138,.117),fizz);
-        vec3 reflected=mix(vec3(.13,.218,.188),vec3(.35,.46,.52),smoothstep(.13,.65,reflect(-V,N).y));
-        vec3 c=mix(bed,reflected,.17+.64*fresnel)+.53*shine;
-        c=mix(c,vec3(.55,.7,.74),foam*(.41+.53*fizz));
-        c*=.52+.48*smoothstep(1.18,2.21,abs(st.x));
-        float depth=distance(cameraPosition,world)*density25;
+        // Braid the whitewater along the direction of the channel. Coarse
+        // eddies travel more slowly than narrow streaks over the ledge.
+        float race31=q.x-.79*clock25;
+        float eddy31=.5+.5*sin(q.y*6.2+.49*sin(q.y*13.+race31)+1.6*sin(1.8*race31+q.y)+2.6*b.x);
+        float braid31=.5+.5*sin(q.y*14.+1.4*sin(q.y*7.+race31*1.4)+1.8*sin(q.x*4.-clock25*4.37+q.y*3.8)+6.1*a.x);
+        float churn31=.30*eddy31+.23*braid31+.35*current.x+.76*(fizz-.5)+.27*abs(current.z)+bank*.11;
+        float foam=smoothstep(.585,.858,churn31)*(.55+.45*smoothstep(.32,.68,braid));
+        vec3 bed=mix(vec3(.005,.017,.016),vec3(.027,.083,.071),clamp(fizz+.42*(eddy31-.5),0.,1.));
+        vec3 reflected=mix(vec3(.025,.058,.046),vec3(.24,.31,.35),smoothstep(.13,.76,reflect(-V,N).y));
+        vec3 c=mix(bed,reflected,.09+.48*fresnel)+.42*shine;
+        c=mix(c,vec3(.54,.69,.73),foam*(.39+.61*fizz));
+        c*=.40+.60*smoothstep(1.23,2.62,abs(st.x));
+        // The contact field is negative under each exposed stone.
+        c*=1.+.72*min(0.,current.y);
+        float depth=distance(cameraPosition,world)*density25*.74;
         gl_FragColor=vec4(mix(c,mist25,1.-exp(-depth*depth)),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   })
+  const rounded31=new T.IcosahedronGeometry(1,1).attributes.position
   const facet=new T.IcosahedronGeometry(1,0).attributes.position
   for(const r of deck25.streams){
     const [mid,w,dir]=r,p=[],uv=[],ix=[],flow=[],stones=batch()
@@ -241,17 +264,41 @@ function bridges25(T,scene){
     const stoneAt=(u,s,radius,bank)=>{
       if(abs(u)<1.8)return
       const [x,y,z]=frame(u,s),rot=rnd()*6.28,c=cos(rot),b=sin(rot)
-      const y0=bank?max(y-.14,ground(x,z)-.14*radius):y-radius*.19
+      const y0=bank?max(y-.14,ground(x,z)-.14*radius):y-radius*.21
+      // Bake a contact shadow into the existing flow attribute. Restrict
+      // the search to the nearby grid rows, including the compressed lip.
+      if(abs(s)<1){
+       const center=(u/reach+1)*.5*(rows-1)
+       const spread=(radius*1.7/reach+.15)*.5*(rows-1)
+       const side=(s+1)*.5*(cols-1),extent=(radius*1.85/w+.22)*.5*(cols-1)
+       for(let i=max(0,Math.floor(center-spread));i<min(rows,center+spread);i++){
+        for(let j=max(0,Math.floor(side-extent));j<min(cols,side+extent);j++){
+         const k=3*(i*cols+j)
+         const gap=((p[k]-x)**2+(p[k+2]-z)**2)/(radius*radius)
+         if(gap<1.96)flow[k+1]=min(flow[k+1],deck25.step(.15,1.96,gap)-1)
+        }
+       }
+      }
       const height=.47+.43*rnd(),length=.56+.72*rnd(),tone=.62+rnd()*.47
-      for(let k=0;k<facet.count;k+=3){
+      const shape=w>5&&radius>.4?rounded31:facet
+      for(let k=0;k<shape.count;k+=3){
         const start=stones.p.length/3
         for(let j=0;j<3;j++){
-          const dx=facet.getX(k+j),dy=facet.getY(k+j),dz=facet.getZ(k+j)
+          const dx=shape.getX(k+j),dy=shape.getY(k+j),dz=shape.getZ(k+j)
           const scale=radius*(1+.108*sin(dx*7+dy*4+dz*24+rot))
           const X=x+dir*scale*(c*dx-b*dz*length),Y=y0+scale*(min(.86,dy)*height-.125*dx),Z=z+dir*scale*(b*dx+c*dz*length)
           const l=tone*(.49+.28*dy),m=bank?deck25.step(.08,.75,dy)*.76:0
           stones.p.push(X,Y,Z);stones.uv.push(.72*(X+Y*.47),.72*(Z+Y*.71))
           stones.c.push(l*(.57+.23*m),l*(.76+.49*m),l*(.90-.48*m))
+        }
+        // Per-face projection prevents long streaks on the wet sides.
+        const p=stones.p,k0=start*3
+        const ax=p[k0+3]-p[k0],ay=p[k0+4]-p[k0+1],az=p[k0+5]-p[k0+2]
+        const u=p[k0+6]-p[k0],v=p[k0+7]-p[k0+1],w0=p[k0+8]-p[k0+2]
+        const nx=abs(ay*w0-az*v),ny=abs(az*u-ax*w0),nz=abs(ax*v-ay*u)
+        for(let j=start;j<start+3;j++){
+         stones.uv[j*2]=.61*p[j*3+(nx>max(ny,nz)?2:0)]
+         stones.uv[j*2+1]=.61*p[j*3+(ny>max(nx,nz)?2:1)]
         }
         stones.ix.push(start,start+1,start+2)
       }
@@ -261,9 +308,14 @@ function bridges25(T,scene){
         stoneAt(u,side*(.86+.29*rnd()/w),.18+.76*rnd()**2,true)
         stoneAt(u+.13,side*(.64+.22*rnd()),.08+.20*rnd(),false)
       }
-      if(rnd()<.89)stoneAt(u,(rnd()-.5)*1.36,.13+.39*rnd(),false)
+      if(rnd()<.89)stoneAt(u,(rnd()-.5)*1.36,.18+(w>5?.60:.39)*rnd(),false)
     }
     if(w>5){
+      // Forked clusters break the lip of the cascade and keep a visible
+      // contact edge when runoff raises the channel by a quarter metre.
+      for(const [u,s,radius] of [[-2.65,-.46,.79],[-3.42,-.13,1.06],[-3.32,-.33,.65],[-4.1,.49,.83],[-5.82,.21,.94],[-6.13,.32,.71],[2.6,.4,.78],[3.1,.51,1.13],[4.63,-.52,.93],[6.4,.13,1.14]]){
+       stoneAt(u,s,radius,false)
+      }
       // Boulder aprons and woody debris break up the two banks.
       const drift=batch()
       for(const side of [-1,1]){
@@ -283,6 +335,7 @@ function bridges25(T,scene){
       }
       emit(drift,cedar,'Creek • driftwood',mid-w-3,mid+w+3)
     }
+    geo.attributes.flow.array.set(flow)
     emit(stones,stone,'Channel stones',mid-w-3,mid+w+3)
   }
  // Two interpretive overlooks. The downhill channel has a bed shared by
@@ -417,7 +470,7 @@ function bridges25(T,scene){
   // undisturbed tread that drives the rig. Mirror them on the descent.
   function obstruction(d,high,dir){
    const b=batch(),base=path(-d),z=-d,steps=36,N=12
-   const h=u=>high?ground(base+dir*min(1.38,max(-1.38,u)),z)+1.648+.033*sin(3*u+(dir>0?d:10200-d))+.38*max(0,u-1.44):ground(base+dir*u,z)+.091
+   const h=u=>high?ground(base+dir*min(1.38,max(-1.38,u)),z)+1.648+.033*sin(3*u+(dir>0?d:10200-d))+.38*max(0,u-1.44):ground(base+dir*u,z)+.091-.245*deck25.step(.80,1.24,u)
    function point(i,j){
     const u=5.4*(i/steps-.5),a=j*2*PI/N
     const r=high?(.093-.022*u)*(1-.82*deck25.step(1.48,2.7,u)):.149
@@ -458,7 +511,7 @@ function bridges25(T,scene){
    for(let i=0;i<3;i++){
     // Radius tapers toward the submerged end. Extend under the beach
     // rather than starting at the trail surface, several metres above.
-    const a=-d+i*1.25,s=path(a)-1.94,len=8+rnd()*4+max(0,grade(a)-level-.75)
+    const a=-d+i*1.25,s=path(a)-1.94-2.55*shore31(-a),len=8+rnd()*4+max(0,grade(a)-level-.75)
     const end=a-2.7+5.4*rnd(),width=.086+.134*rnd(),h=level+.09*rnd()
     function point(j,k){
      const f=j/12,t=2*PI*k/9,r=width*(1-.44*f)*(.95+.07*sin(k*23+i))
@@ -484,7 +537,7 @@ function bridges25(T,scene){
     for(const [mesh,lo,hi] of rivers){
       mesh.position.y=runoff*(hi-lo>12?.255:hi-lo>7?.12:.076)
     }
-    cedar.shininess=30+23*runoff
+    cedar.shininess=41+25*max(runoff,deck25.step(.035,.067,density.value))
     clock.value=elapsed;density.value=scene.fog?.density||.04
     if(scene.fog?.color)mist.value.copy(scene.fog.color)
     for(const [mesh,lo,hi] of items){

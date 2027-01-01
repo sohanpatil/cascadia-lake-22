@@ -14,12 +14,14 @@ live.start()
 for(let i=0;i<8;i++)step()
 const press=host.eval('code=>{onkeydown({code,target:document});onkeyup({code})}')
 for(let i=0;i<3;i++){
+ if(i===1){press('KeyX');press('KeyH');step();assert(host.eval('lens31.clean'))}
  press('KeyB');assert(host.eval('journal30.pending'))
  const buf=step(2)
  assert(buf.length>5000&&buf.readUInt16BE(0)===0xffd8)
  if(!i)fs.writeFileSync(output,buf)
  host.eval("s=>journal30.take(s)")('data:image/jpeg;base64,'+buf.toString('base64'))
- assert.equal(live.hud().photo30,'Photo  '+(i+1)+' / 3')
+ assert.equal(i===1?host.eval("lens31.hints()"):live.hud().photo30,'Photo  '+(i+1)+' / 3')
+ if(i===1)press('KeyX')
 }
 press('KeyB');assert(!host.eval('journal30.pending'))
 const key=host.eval('journal30.checkpoint().key')

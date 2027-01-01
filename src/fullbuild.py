@@ -21,7 +21,7 @@ const gl=renderer.getContext(),ridge=ridge15(T,scene,cam),pages=world25(),select
 reset();const checkSave23=checkpoints23();showChart21("packRoute",0);requestAnimationFrame(tick)
 """
 main=main.replace('const fordView=(game===1?.65:1)*smooth21(139,144,-z)*(1-smooth21(147,151,-z))*clamp(1-abs(pitch)*1.4-abs(look),0,1)',"""const fordView=(game===1?.65:1)*smooth21(950,958,station25(-z))*(1-smooth21(970,978,station25(-z)))*clamp(1-abs(pitch)*1.4-abs(look),0,1)
- const vista25=(.53*water25(-z)+(.31*talus25(-z)-.51*(span25(station25(-z),1111,1122,8)+span25(station25(-z),2016,2027,8)))*(z< -6000?-1:1))*clamp(1-abs(pitch)*1.3-abs(look),0,1)
+ const vista25=(.53*water25(-z)+(!reduceMotion28&&state==="play"?.29*span25(-z,4198,4204,14):0)+(.31*talus25(-z)-.51*(span25(station25(-z),1111,1122,8)+span25(station25(-z),2016,2027,8)))*(z< -6000?-1:1))*clamp(1-abs(pitch)*1.3-abs(look),0,1)
  """).replace('heading+look+.08','heading+look+.08+vista25*.71').replace('-.295-.21*follow','-.275+.22*abs(vista25)-.21*follow').replace('angle-(state===','angle+vista25*.46-(state===')
 save=src('save23')
 if Path('fullplay.py').exists():
@@ -48,12 +48,13 @@ main=main.replace('else {updateWeather(0);','else {weather=updateWeather(0);')
 import library
 main,save,head=library.modify(main,save,head)
 main=main.replace('null,bag[1]>0)','null,bag[1]>0,{packing30:true,items:bag,shoe25:shoes25[preview27],layer26:layers26[preview27]})')
-save+='\n'+get('journal30.js')
+save+='\n'+get('journal30.js')+'\n'+get('camera31.js')
 main=main.replace('renderer.render(scene,cam);needRedraw=false','renderer.render(scene,cam);journal30.render();needRedraw=false')
 main+='\n;'+get('album30.js')
 head=head.replace('</style>',get('album30.css')+'</style>').replace('<button id="openHikes28"', '<button id="openJournal30" aria-haspopup="dialog">Journal</button><button id="openHikes28"')
-head=head.replace('<section id="ui" hidden>', '<dialog id="album30" aria-label="Hiking journal"></dialog><section id="ui" hidden><div role="status" id="snap30" hidden></div>')
-head=head.replace('<div id="stats">','<img id="cover30" alt="Last trail photograph" hidden><div id="recap30"></div><div id="stats">').replace('<div id="vitals27">','<small>Camera　 B</small><div id="vitals27">')
+head=head.replace('<section id="ui" hidden>', '<div id="lens31" hidden></div><dialog id="album30" aria-label="Hiking journal"></dialog><section id="ui" hidden><div role="status" id="snap30" hidden></div>')
+head=head.replace('<div id="stats">','<img id="cover30" alt="Last trail photograph" hidden><div id="recap30"></div><div id="stats">').replace('<div id="vitals27">','<small id="cameraHelp31"></small><div id="vitals27">')
+main=main.replace('last=now;frames++','last=now;frames++;if(lens31.active){lens31.frame(dt);requestAnimationFrame(tick);return}')
 chart=get('chart25.js') if Path('chart25.js').exists() else 'function showChart21(){}'
 files=['/*'+get('engine/license')+'*/']+[src(n) for n in 'three maps scanmaps scangeo ferns packmodel skin11 anatomy17 pattern17 character17 hiker weather fx15 sound15 distance15 optimize18 rig19 terrain20 feet25'.split()]+['const journey25='+get('route25.json'),get('bridges25.js'),get('alpine25.js'),get('land25.js'),src('traction13')[src('traction13').index('function footing13'):],lib,get('world25.js'),chart,save,main]
 for i,f in enumerate(files):

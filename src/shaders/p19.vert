@@ -69,5 +69,16 @@ attribute vec2 uv;
 #endif
 
 attribute vec3 aux25;varying vec3 point25,tag25;
+   #ifdef MIRROR25
+    uniform float sec25,weather25,level25;
+   #endif
    void main(){point25=(modelMatrix*vec4(position,1.)).xyz;tag25=aux25;
+   #ifdef MIRROR25
+    // Anchor the reflection at the waterline. A shared capillary wave
+    // shifts only the projected image, leaving world-space shading intact.
+    float amp31=smoothstep(0.,36.,level25-point25.y)*(.64+weather25);
+    float ripple31=sin(dot(point25.xz,vec2(.62,.31))+sec25*1.44)+
+                 .46*sin(dot(point25.xz,vec2(1.38,-.54))-sec25*2.16);
+    point25.y+=amp31*ripple31;
+   #endif
    gl_Position=projectionMatrix*viewMatrix*vec4(point25,1.);}
