@@ -72,3 +72,11 @@ CASCADIA_FRAMES=1800 ./Trailward.app/Contents/MacOS/Trailward --check --game=0 -
 CASCADIA_FRAMES=1800 ./Trailward.app/Contents/MacOS/Trailward --check --game=1 --at=0
 FRAMES=600 node webBench25.cjs 0
 ```
+
+## Lake shimmer regression
+
+Run `node tests/shimmer32.cjs results/lake` from `src` after rebuilding. The test freezes the weather, removes the hikers from view, then moves the camera 2 cm and turns it 0.00038 radians per frame. Each of four views includes 30 frame pairs. The last camera looks back across the lake to put the shore on the right.
+
+The test records total absolute green-channel change and the counts of changes above 12 and 40 in three horizontal bands. It checks that the distant crops stay opaque and that the combined middle band stays below 35,000 changes above 12. The v31 reference measured 112,303 and the patch measured 9,978 on Intel Iris Plus 645 in Chrome. Motion of real edges also contributes to these counts. Use the script alongside a walk with live weather and reflections.
+
+For a comparison only, pass an earlier HTML build as the second argument. This records measurements without applying the candidate thresholds.

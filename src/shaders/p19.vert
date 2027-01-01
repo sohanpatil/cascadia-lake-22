@@ -73,12 +73,15 @@ attribute vec3 aux25;varying vec3 point25,tag25;
     uniform float sec25,weather25,level25;
    #endif
    void main(){point25=(modelMatrix*vec4(position,1.)).xyz;tag25=aux25;
+   // Subtract the trail origin before projection. The lake is 5 km from
+   // the origin and a walking step is only a few centimetres.
+   vec3 relative32=point25-cameraPosition;
    #ifdef MIRROR25
     // Anchor the reflection at the waterline. A shared capillary wave
     // shifts only the projected image, leaving world-space shading intact.
     float amp31=smoothstep(0.,36.,level25-point25.y)*(.64+weather25);
     float ripple31=sin(dot(point25.xz,vec2(.62,.31))+sec25*1.44)+
                  .46*sin(dot(point25.xz,vec2(1.38,-.54))-sec25*2.16);
-    point25.y+=amp31*ripple31;
+    relative32.y+=amp31*ripple31;
    #endif
-   gl_Position=projectionMatrix*viewMatrix*vec4(point25,1.);}
+   gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*relative32,1.);}

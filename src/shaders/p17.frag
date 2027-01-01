@@ -24,7 +24,6 @@ precision highp int;
 uniform mat4 viewMatrix;
 uniform vec3 cameraPosition;
 uniform bool isOrthographic;
-#define OPAQUE
 
 const mat3 LINEAR_SRGB_TO_LINEAR_DISPLAY_P3 = mat3(
 	vec3( 0.8224621, 0.177538, 0.0 ),
@@ -122,11 +121,20 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
    float phase=(11.+21.*j)*h+j*13.+abs(side)*1.08+side*.23;
    float twigs=texture2D(noise25,vec2(side*.36+17.*j,h*1.37+j)).r;
    phase+=1.38*(twigs-.5);
-   float rank=fract(phase);
-   float bough=.09+.33*rank+.11*sin(phase*37.)+.68*twigs;
-   float x=abs(side+.06*sin(phase*6.)+.24*(j-.5)*h+.023*sin(sec25*1.63+j*27.)*h*h);
-   if(x>max(.017,(1.-h)*bough*(.85+.15*sin(h*13.+j*19.))))discard;
+   // Integrate the branch sawtooth over its projected pixel footprint.
+   // Attenuate the finer needle pattern before it crosses Nyquist.
+   float span32=max(.001,fwidth(phase));
+   float lo32=fract(phase-.5*span32),hi32=fract(phase+.5*span32);
+   float rank=.5+.5*(hi32*(hi32-1.)-lo32*(lo32-1.))/span32;
+   float fine32=1.-smoothstep(.024,.095,span32);
+   float limb32=1.-smoothstep(.13,.64,span32);
+   float bough=.09+.33*rank+.11*fine32*sin(phase*37.)+.68*twigs;
+   float x=abs(side+.06*limb32*sin(phase*6.)+.24*(j-.5)*h+.023*sin(sec25*1.63+j*27.)*h*h);
+   float silhouette32=max(.017,(1.-h)*bough*(.85+.15*sin(h*13.+j*19.)));
+   float edge32=max(.002,.58*(fwidth(side)+fwidth(h)));
+   float coverage32=smoothstep(-edge32,edge32,silhouette32-x);
+   if(coverage32<=.001)discard;
    vec3 green=mix(vec3(.049,.105,.10),vec3(.133,.193,.15),j);
    float detail=mix(.61,1.18,rank)*(.63+.57*h+.25*side)*(.72+.6*twigs);
-   gl_FragColor=vec4(mist25(green*detail,p),1.);
+   gl_FragColor=vec4(mist25(green*detail,p),coverage32);
   }

@@ -16,6 +16,7 @@ for i,g in enumerate(gl):
   ptr=d/f'p{i}.{st}.metal'
   assert ptr.read_text().count('[[texture(')==len(m[st]['textures'])
  gu=names(g['uniforms'])
+ if i in (16,18):assert 'level25' in gu & mu, 'Lake elevation must reach both rock shaders'
  if gu-mu:print(i,'Missing uniforms GL',gu-mu)
  if names(m['vert']['textures']+m['frag']['textures'])-gu:print(i,'unused samplers MSL',names(m['vert']['textures']+m['frag']['textures'])-gu)
 print(len(gl),'checked')

@@ -149,7 +149,9 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
     basalt*=.78+.46*slab.b;
     c=mix(c,vec3(.82,.91,1.05)*sqrt(basalt)*(.62+.53*lum),.72*nearRock);
    }
-   float snow=smoothstep(.78,.92,tag25.x+.61*absN.y+.26*(strata.b-.5)+.32*(detail.a-.5));
+   float field32=tag25.x+.26*(strata.b-.5)+.32*(detail.a-.5);
+   float ice32=clamp(.55*fwidth(field32),.07,.22);
+   float snow=smoothstep(.85-ice32,.85+ice32,field32+.61*absN.y);
    // Dark vertical seams hold meltwater. Lichen follows the benches
    // and shaded snow fans descend below the exposed summit.
    float elevation31=p.y-level25;
@@ -161,8 +163,11 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
    vec3 schist31=mix(vec3(.092,.133,.166),vec3(.663,.667,.652),smoothstep(.18,.84,fluting31));
    schist31=mix(schist31,vec3(.207,.285,.117),bench31*.89);
    c=mix(c,schist31*lum*(.74+.38*grit),headwall31*.68);
-   float fan31=smoothstep(.49,.61,.33*strata.a+.25*slab.g+.19*rift31.a+.42*absN.y-.13*rift31.b);
+   float bank32=.33*strata.a+.25*slab.g+.19*rift31.a-.13*rift31.b;
+   float fringe32=clamp(.55*fwidth(bank32),.06,.19);
+   float fan31=smoothstep(.55-fringe32,.55+fringe32,bank32+.42*absN.y);
    snow=max(snow,fan31*headwall31*smoothstep(22.,71.,elevation31)*smoothstep(.17,.48,tag25.x+.44-.66*tag25.y));
+   snow*=smoothstep(2.,19.,elevation31);
    c=mix(c,vec3(.914,.942,.963)*(.69+.38*lum),snow);
    // Both the rock and the inverted reflection use the same sun gap.
    float gap30=smoothstep(.34,.71,billow25((p.xz-p.y*vec2(1.,-.6625))*.00146+vec2(-.0015,.00079)*sec25));

@@ -110,12 +110,20 @@ fragment main0_out main0(main0_in in [[stage_in]], constant Block& _69 [[buffer(
     float j = in.tag25.z;
     float side = in.tag25.x;
     float phase = ((((11.0 + (21.0 * j)) * h) + (j * 13.0)) + (abs(side) * 1.08000004291534423828125)) + (side * 0.23000000417232513427734375);
-    float twigs = noise25.sample(noise25Smplr, float2((side * 0.36) + (17.0 * j), (h * 1.37) + j)).x;
-    phase += 1.38 * (twigs - 0.5);
-    float rank = fract(phase);
-    float bough = 0.09 + 0.33*rank + 0.11*sin(phase*37.0) + 0.68*twigs;
-    float x = abs(((side + (0.0599999986588954925537109375 * sin(phase * 6.0))) + ((0.23999999463558197021484375 * (j - 0.5)) * h)) + (((0.02300000004470348358154296875 * sin((_69.sec25 * 1.62999999523162841796875) + (j * 27.0))) * h) * h));
-    if (x > fast::max(0.0170000009238719940185546875, ((1.0 - h) * bough) * (0.85000002384185791015625 + (0.1500000059604644775390625 * sin((h * 13.0) + (j * 19.0))))))
+    float twigs = noise25.sample(noise25Smplr, float2((side * 0.36000001430511474609375) + (17.0 * j), (h * 1.37000000476837158203125) + j)).x;
+    phase += (1.37999999523162841796875 * (twigs - 0.5));
+    float span32 = fast::max(0.001000000047497451305389404296875, fwidth(phase));
+    float lo32 = fract(phase - (0.5 * span32));
+    float hi32 = fract(phase + (0.5 * span32));
+    float rank = 0.5 + ((0.5 * ((hi32 * (hi32 - 1.0)) - (lo32 * (lo32 - 1.0)))) / span32);
+    float fine32 = 1.0 - smoothstep(0.0240000002086162567138671875, 0.0949999988079071044921875, span32);
+    float limb32 = 1.0 - smoothstep(0.12999999523162841796875, 0.63999998569488525390625, span32);
+    float bough = ((0.0900000035762786865234375 + (0.3300000131130218505859375 * rank)) + ((0.10999999940395355224609375 * fine32) * sin(phase * 37.0))) + (0.680000007152557373046875 * twigs);
+    float x = abs(((side + ((0.0599999986588954925537109375 * limb32) * sin(phase * 6.0))) + ((0.23999999463558197021484375 * (j - 0.5)) * h)) + (((0.02300000004470348358154296875 * sin((_69.sec25 * 1.62999999523162841796875) + (j * 27.0))) * h) * h));
+    float silhouette32 = fast::max(0.0170000009238719940185546875, ((1.0 - h) * bough) * (0.85000002384185791015625 + (0.1500000059604644775390625 * sin((h * 13.0) + (j * 19.0)))));
+    float edge32 = fast::max(0.00200000009499490261077880859375, 0.579999983310699462890625 * (fwidth(side) + fwidth(h)));
+    float coverage32 = smoothstep(-edge32, edge32, silhouette32 - x);
+    if (coverage32 <= 0.001000000047497451305389404296875)
     {
         discard_fragment();
     }
@@ -123,7 +131,7 @@ fragment main0_out main0(main0_in in [[stage_in]], constant Block& _69 [[buffer(
     float detail = (mix(0.61000001430511474609375, 1.17999994754791259765625, rank) * ((0.62999999523162841796875 + (0.569999992847442626953125 * h)) + (0.25 * side))) * (0.7200000286102294921875 + (0.60000002384185791015625 * twigs));
     float3 param = green * detail;
     float3 param_1 = p;
-    out.pc_fragColor = float4(mist25(param, param_1, noise25, noise25Smplr, _69), 1.0);
+    out.pc_fragColor = float4(mist25(param, param_1, noise25, noise25Smplr, _69), coverage32);
     return out;
 }
 
