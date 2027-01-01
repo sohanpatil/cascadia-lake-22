@@ -23,5 +23,6 @@ console.log(d,info)
 fs.writeFileSync('scene'+d+'.jpg',Buffer.from(jpg,'base64'))
 }
 if(process.env.DISTANCE)await p.evaluate(fs.readFileSync('integrated25.js','utf8'));else await p.evaluate(fs.readFileSync('simulate25.js','utf8'))
+if(errors)throw Error(errors+" browser exceptions")
 }finally{await b.close()}
 })().catch(e=>{console.error(e.stack.slice(0,650));process.exitCode=1})

@@ -38,4 +38,4 @@ node verifyFull.cjs 0 950 1110 2600 4190 5320 9220
 sh runs26.sh
 ```
 
-If a shader changes, run `node capture26.cjs`, `node extra26.cjs`, `python3 translate24.py` and `python3 bindcheck24.py` before packaging. Translation requires glslang and SPIRV-Cross. See [source notes](../src/geography25.txt), [environment credits](Credits.txt), [character credits](credits17.txt) and the [Three.js license](../src/engine/license).
+If a shader changes, run `node capture26.cjs`, `node extra26.cjs`, `python3 translate24.py` and `python3 bindcheck24.py` before packaging. Translation requires glslang and SPIRV-Cross. See [playtest results](Playtest.md), [source notes](../src/geography25.txt), [environment credits](Credits.txt), [character credits](credits17.txt) and the [Three.js license](../src/engine/license).

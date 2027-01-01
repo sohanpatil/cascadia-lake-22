@@ -192,7 +192,7 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
   label25(a[@"msg"],22,323,w-44,12,0xffce9d,NSFontWeightSemibold,1);
   fill25(24,h-54,w-48,1,0,0x3e5351);
   BOOL next=game==2&&number25(a[@"leg"])==0;
-  label25(paused?help27?@"?    Back to trail break":a[@"vitals"]:next?@"Pass the controls to Blue      •      Return or pad A to start":@"R or pad X restart      •      ⌘ W close",14,h-35,w-28,13,0xdbebe1,NSFontWeightSemibold,1);
+  label25(paused?(help27?@"?    Back to trail break":a[@"vitals"]):next?@"Pass the controls to Blue      •      Return or pad A to start":@"R or pad X restart      •      ⌘ W close",14,h-35,w-28,13,0xdbebe1,NSFontWeightSemibold,1);
  }
 }
 @end
@@ -239,7 +239,7 @@ static void updateHUD25(NSDictionary *a){
   else if([info hasPrefix:@"Braced"]||[info hasPrefix:@"Injured"]||[info hasPrefix:@"Lost footing"]||[info hasPrefix:@"Braking"]||[info hasPrefix:@"Slippery"]||[info hasPrefix:@"First aid"])info=@"";
   if(info.length)[alerts addObject:mode25==1?[NSString stringWithFormat:@"%@  %@",name,info]:info];
   NSString *gear=items.count==2?[NSString stringWithFormat:@"Food  %@    Water  %@",items[0],items[1]]:@"";
-  if(!active)[vitals addObject:[NSString stringWithFormat:@"%@   ♥ %.0f    ⚡ %.0f / %.0f    %@",name,ceil(number25(p[@"health"])),ceil(number25(p[@"energy"])),number25(p[@"cap"]),p[@"reserve"]?:@""]];
+  if(!active)[vitals addObject:[NSString stringWithFormat:@"%@   ♥ %.0f    ⚡ %.0f / %.0f    %.0f%% water   %@",name,ceil(number25(p[@"health"])),ceil(number25(p[@"energy"])),number25(p[@"cap"]),ceil(number25(p[@"water27"])),[str25(p[@"reserve"]) componentsSeparatedByString:@"  ·  "].lastObject]];
   if(!active&&p[@"slips"])[stats addObject:[NSString stringWithFormat:@"%@   •   %.0f%% health\n%.0f / %.0f energy   •   %.0f falls\n%.0f recoveries   •   %.0f partner saves",name,ceil(number25(p[@"health"])),ceil(number25(p[@"energy"])),number25(p[@"cap"]),number25(p[@"slips"]),number25(p[@"catches"]),number25(p[@"assists"])]];
   if(active&&[p[@"impact27"] boolValue]&&![panels25[i+1].data[@"hit"] boolValue]){
    CAGradientLayer *flash=[CAGradientLayer layer];flash.frame=hikeWindow24.contentView.bounds;
@@ -419,6 +419,7 @@ METHOD(open24)
  [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.18]];
  [CATransaction flush];
  NSLog(@"Trail display visible %d uncovered %d key %d active %d layer %d size %@ display rate %ld",hikeWindow24.visible,!!(hikeWindow24.occlusionState&NSWindowOcclusionStateVisible),hikeWindow24.keyWindow,NSApp.active,host.layer==hikeLayer24,NSStringFromSize(hikeLayer24.drawableSize),(long)screen.maximumFramesPerSecond);
+ napi_value hz;napi_create_int32(env,(int)screen.maximumFramesPerSecond,&hz);return hz;
 END
 
 METHOD(events24)
@@ -451,7 +452,7 @@ METHOD(events24)
   if([phase25 isEqual:@"pause"]){
    FieldPanel25 *panel=panels25[4];
    if(e.type==NSEventTypeKeyDown&&e.keyCode==44&&!e.isARepeat){help27=!help27;[panel setNeedsDisplay:YES];continue;}
-   if(e.type==NSEventTypeLeftMouseDown){
+   if(e.type==NSEventTypeLeftMouseDown&&NSPointInRect([panel convertPoint:e.locationInWindow fromView:nil],panel.bounds)){
     NSPoint pt=[panel convertPoint:e.locationInWindow fromView:nil];
     if(help27){help27=false;[panel setNeedsDisplay:YES];continue;}
     int row=floor((pt.y-74)/49.);

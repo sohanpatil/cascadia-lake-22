@@ -1,5 +1,6 @@
 const T=require('./engine/three.js'), fs=require('fs')
-const b=fs.readFileSync(__dirname+'/../walk17.glb')
+if(!process.argv[2])throw Error('Pass the CMU walk 07_01 GLB file as an argument. See docs/credits17.txt.')
+const b=fs.readFileSync(process.argv[2])
 const n=b.readUInt32LE(12),o=JSON.parse(b.subarray(20,20+n)),a=o.animations[0]
 const data=id=>{const r=o.accessors[id],v=o.bufferViews[r.bufferView],count={VEC3:3,VEC4:4,SCALAR:1}[r.type];return new Float32Array(b.buffer,b.byteOffset+n+28+(r.byteOffset||0)+(v.byteOffset||0),count*r.count)}
 const tree=o.nodes.map(q=>{const m=new T.Object3D();if(q.scale)m.scale.fromArray(q.scale);if(q.rotation)m.quaternion.fromArray(q.rotation);if(q.translation)m.position.fromArray(q.translation);return m})

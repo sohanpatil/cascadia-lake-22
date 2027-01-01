@@ -14,14 +14,15 @@ for(let j=0;j<4;j++)step(1/60,0)
 global.gc?.()
 const auto=process.argv.includes('--tour'),smoke=process.argv.includes('--check'),headless=process.argv.includes('--no-window')
 let pair=opts.type
-if(!headless){m.open(+(auto||smoke));console.log('TRAIL_READY',performance.now())}
+let refreshRate=0
+if(!headless){refreshRate=m.open(+(auto||smoke));console.log('TRAIL_READY',performance.now())}
 const guard=new Int32Array(new SharedArrayBuffer(4))
 const sleep=ms=>Atomics.wait(guard,0,0,ms)
 const events=game.eval(`(down,up)=>{
  for(let code of up)onkeyup({code})
  for(let code of down)onkeydown({code,target:document,preventDefault(){}})
 }`)
-const status=game.eval(`()=>({state,leg,elapsed,d:-Math.max(...people.map(p=>p.z)),finished,
+const status=game.eval(`()=>({state,leg,elapsed,alertMask:people.reduce((mask,p)=>mask|(((p.slide?1+(p.slide>0):0)|(p.braking>0?4:0)|(p.fall&&p.impact?8:0))<<(4*p.id)),0),d:-Math.max(...people.map(p=>p.z)),finished,
  text:people.filter(p=>p.slide).map(p=>(p.id?'Blue ':'Orange ')+p.info+'  ').join('')+people.map(p=>(p.id?'Blue ':'Orange ')+Math.ceil(p.health)+' HP  '+Math.ceil(p.energy)+' E  '+Math.ceil(p.balance*100)+'% balance  '+p.items.join('/')+'  '+(p.slide?'':p.info)).join('   |   ')})`)
 const turn26=game.eval('(dx,dy)=>{if(state==="play"){look=clamp(look-dx*.005,-1.55,1.55);pitch=clamp(pitch-dy*.005,-.88,1.69)}}')
 const pilot=game.eval(`() =>{
@@ -53,7 +54,7 @@ if(smoke){
   events(['Escape'],[]);events([],['Escape'])
   if(status().state!=='play')throw Error('resume')
  }
-let deadline=performance.now(),focused=false,refreshHud=-1,lastState=""
+let deadline=performance.now(),focused=false,refreshHud=-1,lastState="",lastHud="",alertMask=-1
 function results(){
  m.drain()
  if(!headless)for(let k=0;k<15;k++){m.events();sleep(10)}
@@ -71,10 +72,16 @@ function results(){
 try{
  while(true){
   const s=status(),now=performance.now()
-  const hudDue=now>=refreshHud||lastState!==s.state||s.state!=='play'||s.text.includes('Slipping')
-  if(hudDue){refreshHud=now+66;lastState=s.state}
+  const hudDue=now>=refreshHud||lastState!==s.state||alertMask!==s.alertMask
+  let packet=''
+  if(lastState==="play"&&s.state!=="play")m.drain()
+  if(hudDue){
+   refreshHud=now+(s.state==='play'?66:120);lastState=s.state;alertMask=s.alertMask
+   const data=JSON.stringify(live.hud())
+   if(lastHud!==data){packet=data;lastHud=data}
+  }
   const prompt=!auto&&!smoke&&!focused
-  const input=headless?'':m.events(prompt?'Lake 22   ·   Click the trail to play':'Trailward    /    Lake 22     ·     '+Math.floor(s.d)+' m',hudDue?JSON.stringify(live.hud()):'')
+  const input=headless?'':m.events(prompt?'Lake 22   ·   Click the trail to play':'Trailward    /    Lake 22     ·     '+Math.floor(s.d)+' m',packet)
   if(input==='quit')break
   if(!auto&&!smoke&&!focused){
    if(input==='blur'){sleep(18);last=performance.now();deadline=last;continue}
@@ -103,9 +110,9 @@ try{
   const dt=(auto||smoke)?1/60:Math.max(.001,Math.min(.085,(now-last)/1000))
   last=now
   step(dt)
-  if(s.state!=='play')sleep(15)
+  if(s.state!=='play')sleep(24)
   frame++
-  if(!headless){
+  if(!headless&&(s.state!=='play'||refreshRate!==60)){
    deadline=Math.max(deadline+1000/60,performance.now()-8)
    const spare=deadline-performance.now()
    if(spare>.25)sleep(spare-.15)

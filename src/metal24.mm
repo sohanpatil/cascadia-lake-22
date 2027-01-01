@@ -43,25 +43,31 @@ METHOD(init24)
   depths[i]=[dev newDepthStencilStateWithDescriptor:ds];
  }
 END
-static id<MTLCommandBuffer> previous;
+static id<MTLCommandBuffer> previous,penultimate;
 static uint64_t submitted=1,used[32768];
-// Recycle only snapshots retired before the last outstanding submission.
+// Recycle only snapshots retired before both outstanding submissions.
 static id<MTLBuffer> spare26[32768];
 static uint64_t retired26[32768];
+static id<MTLBuffer> older[32768];
+static uint64_t olderUse[32768];
 METHOD(upload24)
  int i=num(env,a[0]);REQUIRE(i>0&&i<32768)
  size_t n;void *p=data(env,a[1],&n);int offset=num(env,a[2]);bool fresh=false;napi_get_value_bool(env,a[3],&fresh);
- if(fresh){used[i]=0;spare26[i]=nil;}
+ if(fresh){used[i]=0;spare26[i]=nil;older[i]=nil;}
  if(fresh)buffers[i]=[dev newBufferWithBytes:p length:n options:MTLResourceStorageModeShared];
  else {REQUIRE(offset+n<=buffers[i].length)
-  // Immutable snapshots protect both the pending frame and earlier draws in this one.
-  if(used[i]&&(used[i]==submitted||(previous&&used[i]+1==submitted))){
+  // Immutable snapshots protect pending frames and earlier draws in this one.
+  if(used[i]&&(used[i]==submitted||(previous&&used[i]+1==submitted)||(penultimate&&used[i]+2==submitted))){
    auto old=buffers[i];
-   auto spare=spare26[i];
-   if(spare && retired26[i]+1<submitted && spare.length==old.length){
+   auto spare=older[i];
+   if(spare && olderUse[i]+2<submitted && spare.length==old.length){
     buffers[i]=spare;
-    memcpy(spare.contents,old.contents,old.length);
+    // The incoming range replaces the middle of this snapshot.
+    if(offset)memcpy(spare.contents,old.contents,offset);
+    size_t tail=offset+n;
+    if(tail<old.length)memcpy((char*)spare.contents+tail,(char*)old.contents+tail,old.length-tail);
    }else buffers[i]=[dev newBufferWithBytes:old.contents length:old.length options:MTLResourceStorageModeShared];
+   older[i]=spare26[i];olderUse[i]=retired26[i];
    spare26[i]=old;
    retired26[i]=used[i];
    used[i]=0;
@@ -69,7 +75,7 @@ METHOD(upload24)
   memcpy((char*)buffers[i].contents+offset,p,n);}
 END
 METHOD(free24)
- int i=num(env,a[0]);REQUIRE(i>0&&i<32768)buffers[i]=nil;spare26[i]=nil;
+ int i=num(env,a[0]);REQUIRE(i>0&&i<32768)buffers[i]=nil;spare26[i]=nil;older[i]=nil;
 END
 METHOD(pass24)
  if(enc){[enc endEncoding];enc=nil;}
@@ -167,6 +173,7 @@ METHOD(draw24)
 END
 #include "window24.h"
 METHOD(drain24)
+ if(penultimate){[penultimate waitUntilCompleted];REQUIRE(!penultimate.error)penultimate=nil;}
  if(previous){[previous waitUntilCompleted];REQUIRE(!previous.error)previous=nil;}
 END
 METHOD(end24)
@@ -176,8 +183,8 @@ METHOD(end24)
  submitted++;
  if(capture<0){
   present24(cmd,color);[cmd commit];
-  if(previous){[previous waitUntilCompleted];REQUIRE(!previous.error)}
-  previous=cmd;cmd=nil;return NULL;
+  if(penultimate){[penultimate waitUntilCompleted];REQUIRE(!penultimate.error)}
+  penultimate=previous;previous=cmd;cmd=nil;return NULL;
  }
  auto blit=[cmd blitCommandEncoder];
  [blit copyFromTexture:color sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(capture?0:640,capture?0:360,0) sourceSize:MTLSizeMake(capture?1280:1,capture?720:1,1) toBuffer:readback destinationOffset:0 destinationBytesPerRow:5120 destinationBytesPerImage:0];

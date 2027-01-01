@@ -220,6 +220,27 @@ function world25(){
   }
   for(const [name,a,n] of [['position',pos,3],['color',col,3],['uv',uv,2],['zones',zones,3]])g.setAttribute(name,new T.Float32BufferAttribute(a,n))
   g.setIndex(indices);yield;g.computeVertexNormals();g.computeBoundingSphere()
+  // Each band includes the shared edge row. Cull only groups completely
+  // outside the camera, retaining the same ground samples and tile seams.
+  tile.bands=[]
+  const point=new T.Vector3()
+  for(let r=0;r<rows;r+=16){
+   const box=new T.Box3()
+   for(let i=r*N;i<(r+17)*N;i++)box.expandByPoint(point.fromBufferAttribute(g.attributes.position,i))
+   tile.bands.push(box.expandByScalar(.03))
+  }
+  // Consecutive models share a short reach (most are pebbles). Bake a
+  // depth interval for each block, including its full bounding radius.
+  tile.blocks=[]
+  for(let start=0;start<tile.models.length;start+=48){
+   const end=min(start+48,tile.models.length)
+   let low=Infinity,high=-Infinity
+   for(let i=start;i<end;i++){
+    const {sphere,p}=tile.models[i],dist=p.reach+sphere.radius
+    low=min(low,sphere.center.z-dist);high=max(high,sphere.center.z+dist)
+   }
+   tile.blocks.push({start,end,low,high})
+  }
   const m=new T.Mesh(g,soil);m.receiveShadow=true;m.visible=false;scene.add(m);tile.mesh=m
  }
  let center=null,precook=null
@@ -267,8 +288,18 @@ function world25(){
    const tile=active.get(i)
    const delta=abs(tile.lo+6+cam.position.z)
    tile.mesh.visible=delta<terrainRange
+   if(tile.mesh.visible){
+    let start=0,end=tile.bands.length
+    while(start<end&&!cone.intersectsBox(tile.bands[start]))start++
+    while(end>start&&!cone.intersectsBox(tile.bands[end-1]))end--
+    tile.mesh.visible=start!==end
+    const span=16*(N-1)*6
+    tile.mesh.geometry.setDrawRange(start*span,(end-start)*span)
+   }
    if(delta>57)continue
-   for(let k=0;k<tile.models.length;k++){
+   for(const block of tile.blocks){
+    if(cam.position.z<block.low||cam.position.z>block.high)continue
+    for(let k=block.start;k<block.end;k++){
     const {p,matrix,c,sphere:b}=tile.models[k],o=p.obj
     const d2=b.center.distanceToSquared(cam.position)
     if(p.close&&d2<(b.radius*.78+.18)**2)continue
@@ -281,6 +312,7 @@ function world25(){
     p.visibleRows[n]=matrix
     if(n<p.dirty)p.dirty=n
     o.setMatrixAt(n,matrix);o.setColorAt(n,c)
+    }
    }
   }
   for(const {obj:o,dirty,visibleRows} of all){
