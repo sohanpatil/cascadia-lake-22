@@ -2,7 +2,7 @@
 const trailAudio=window.trailAudio=(()=>{
  const api={ctx:null,master:null,muted:false,steps:0,change,toggle,step,cue,update}
  let disabled=false,ctx,bank,beds=[],timer,active=false,right=1,forward=0,last=-1
- let lastCall27=-1
+ let lastCall27=-1,lastBird29=-1,lastClock29=-1
  const shots=new Set(),random=Math.random
  const limit=x=>Math.max(-1,Math.min(1,x))
  function pcm(data){
@@ -28,6 +28,20 @@ const trailAudio=window.trailAudio=(()=>{
    phase+=.0002618*(448-178*t+28*Math.sin(8*t)+18*Math.sin(68*t))
    throat=.61*throat+.39*noise[i]
    wave[i]=Math.sin(t*Math.PI)**1.4*(.36*Math.sin(phase+throat)+.19*Math.sin(phase*2)+throat*.77)*(.72+.28*Math.sin(t*156))
+  }
+  // A short, sweeping bird call and a handful of dry leaf transients.
+  // Reuse these two samples across the whole hike, including on Metal.
+  const trill=(bank.trill=ctx.createBuffer(1,4360,24000)).getChannelData(0)
+  const leaves=(bank.leaves=ctx.createBuffer(1,10740,24000)).getChannelData(0)
+  phase=0
+  for(let i=0;i<trill.length;i++){
+   const u=i/trill.length
+   phase+=.0002618*(3290+530*Math.sin(5.6*u)-980*u+90*Math.sin(37*u))
+   trill[i]=Math.sin(Math.PI*u)**2*(.47*Math.sin(phase)+.057*Math.sin(phase*2)+.09*noise[i])
+  }
+  for(let i=0;i<leaves.length;i++){
+   const u=i/leaves.length
+   leaves[i]=noise[i]*Math.sin(Math.PI*u)**1.6*(.64+.26*Math.sin(51*u)+.15*Math.sin(139*u))
   }
   // A short wood resonance and the hard transient of a carbide pole tip.
   for(const [id,hz,decay] of [['wood',142,28],['tip',1350,98]]){
@@ -87,14 +101,27 @@ const trailAudio=window.trailAudio=(()=>{
  function update(angle,x,z,wet){
   if(!active||!ctx||!bank||ctx.currentTime-last<.08)return
   last=ctx.currentTime;right=Math.cos(angle);forward=Math.sin(angle)
-  const d=Math.abs(path(z)+5.7-x),water=.055+.21/(1+.069*d*d),rain=.071+.145*wet
+  const d=Math.abs(path(z)+5.7-x),water=.055+.21/(1+.069*d*d),rain=.216*Math.sqrt(wet)
   const aim=(a,v)=>a.setTargetAtTime(v,last,.17)
-  const flight=Math.floor(elapsed/47),phase27=elapsed%47
-  if(phase27>4&&phase27<4.45&&lastCall27!==flight){
-   lastCall27=flight;const pan=(flight%2?-1:1)*right
-   voice(bank.croak,.093,.83,-.55*pan);voice(bank.croak,.061,.92,.24*pan,.67)
+  if(elapsed<lastClock29){lastCall27=-1;lastBird29=-1}
+  lastClock29=elapsed
+  const flight=Math.floor(elapsed/79),phase27=flightTime29(elapsed)
+  if(phase27>4.35&&phase27<4.85&&lastCall27!==flight){
+   lastCall27=flight;const pan=ravenDirection29[flight%5]*right
+   voice(bank.croak,.093,.83,-.55*pan)
+   if(flight%3!==1)voice(bank.croak,.061,.92,.24*pan,.67)
   }
-  const gust27=.93+.15*Math.sin(elapsed*.62+z*.11)+.12*Math.sin(elapsed*.24)
+  const visit=Math.floor(elapsed/24),within=elapsed%24-11-7*Math.sin(visit*2.36)
+  if(within>=0&&within<.65&&visit!==lastBird29&&!(weather.precip29>.63)&&!(phase27>=3&&phase27<8)){
+   lastBird29=visit
+   const pan=.74*right*Math.cos(visit*2.61)+.45*forward*Math.sin(visit*2.61)
+   const rate=.92+.22*Math.sin(visit*1.35),gain=.062-.034*wet
+   voice(bank.trill,gain,rate,pan)
+   if(visit%3!==2)voice(bank.trill,gain*.76,rate*1.2,pan,.27)
+   if(visit%4===0)voice(bank.trill,gain*.46,rate*.89,-pan,1.33)
+  }
+  const wind=gustClock29(elapsed)
+  const gust27=.93+.15*Math.sin(wind*.62+z*.11)+.12*Math.sin(wind*.24)
   aim(beds[0].level,rain*gust27);aim(beds[1].level,rain*.73)
   aim(beds[2].level,water);aim(beds[3].level,water*.56)
   aim(beds[2].pan,limit(right*.61+forward*.28));aim(beds[3].pan,right*.22-forward*.45)
@@ -130,6 +157,7 @@ const trailAudio=window.trailAudio=(()=>{
   if(!active||!bank)return
   const pan=position(p)
   const hit=(i,v,r,d=0,c=5500)=>voice(bank.boots[i],v,r,pan,d,.055,false,c)
+  if(kind==='rustle')voice(bank.leaves,.22,.83+.27*random(),pan)
   if(kind==='scuff'){hit(2,.19,.81,0,3400);hit(7,.12,1.18,.071,2200)}
   if(kind==='impact'){hit(3,.64,.47,0,650);hit(8,.36,.62,.093);hit(5,.24,.8,.24)}
   if(kind==='slip'){hit(2,.34,.59);hit(8,.29,.62,.115);hit(5,.17,.75,.23)}

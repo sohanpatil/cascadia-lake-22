@@ -8,7 +8,7 @@ def modify(main,save,head):
 #fabric26{font-size:11px;color:#bcd0c6;margin:-6px 0 12px}
 #ui.duo #msg:not(.risk){bottom:max(33%,218px)}
 </style>''').replace('<div id="weather"></div>','<div id="weather"></div><div id="climate26"></div>')
-    head=head.replace('<div id="pauseRoute">','''<div class="sub"><hr>Four trail minutes pass each minute of play. Rain and wind draw heat away on open slopes. A fleece protects against cold, but makes you thirstier on warm climbs. Use water at low hydration. Stop on the left at marked rests to recover warmth and energy. A team shelter also warms both hikers. Brace before a wet descent.</div><div id="pauseRoute">''')
+    head=head.replace('<div id="pauseRoute">','''<div class="sub"><hr>Four trail minutes pass each minute of play. Rain and wind draw heat away on open slopes. A fleece protects against cold, but makes you thirstier on warm climbs. Use water at low hydration. Stop on the left at marked rests to recover warmth and energy. A team shelter also warms both hikers. Shelter under dense branches to stay drier. Puddles and wet planks lose grip. Brace before a wet descent.</div><div id="pauseRoute">''')
     m=m.replace("const shoes25=",'''const layers26=[0,0],layerNames26=['Rain shell','Shell + fleece','Windbreaker']
 const layerDetails26=['Balanced protection in rain.','Adds 520 g. Warmer on exposed slopes. More thirst on climbs.','Saves 200 g. Cool on climbs. Soaks through in rain.']
 function garment26(items){
@@ -27,13 +27,19 @@ function exposure26(p,dt,distance,rush,load,ascent){
  const warm=clamp((weather.temp26-9)/7,0,1)
  const thirst=(distance*(.0078+.0023*warm+.00145*load+.0028*rush)+.012*ascent+dt*.00094)*(fleece?1.06+.21*warm:thin?.92:1)
  p.hydration26=max(0,p.hydration26-thirst)
- const wet=weather.wet26*(thin?1:fleece?.34:.53)
- const loss=(9-weather.temp26)*.078+wet*.84+weather.wind26*.25
+ const cover=p.shelter?1:p.cover29||0
+ p.rain29=weather.precip29*(1-cover)
+ p.raining=p.rain29>.68
+ const wetting=p.rain29>p.saturation18
+ const rate=wetting?(thin?.16:fleece?.049:.064):p.shelter?.25:fleece?.014:.025
+ p.saturation18+=(p.rain29-p.saturation18)*(1-exp(-dt*rate))
+ const wet=(.23*p.rain29+.77*p.saturation18)*(thin?1:fleece?.34:.53)
+ const loss=(9-weather.temp26)*.078+wet*.84+weather.wind26*.25*(1-.8*cover)
  const target=p.shelter?0:clamp(loss-.22*strain-(fleece?.53:thin?0:.22),0,1)
  p.chill26+=(target-p.chill26)*min(1,dt*(p.shelter?.83:target>p.chill26?.012:.029))
 }
 function condition26(p){
- return p.chill26>.59?'Cold':p.hydration26<25?'Thirsty':p.chill26>.35?'Chilly':'Warm'
+ return p.chill26>.59?'Cold':p.hydration26<25?'Thirsty':p.chill26>.35?'Chilly':p.saturation18>.5?'Wet':'Warm'
 }
 const shoes25=''')
     m=m.replace("const mass=items=>3.2+","const mass=items=>3.2+garment26(items)+").replace("const loadFrac=items=>(mass(items)-3.2)/3.2","const loadFrac=items=>max(0,(mass(items)-3.2)/3.2)")
@@ -43,11 +49,24 @@ const shoes25=''')
 el('start25').onchange=""")
     m=m.replace("Gear 3.2 kg included. Load adds ","Load adds ").replace("'Supplies lighten your pack as you use them.'","(LENGTH21-startStation25()>6900&&!bag[1]?'Pack water to avoid thirst.':'Supplies lighten your pack as you use them.')")
     m=m.replace(" · +35 balance"," · +35 balance · +55 hydration")
-    m=m.replace("items.owner=i;return {id:i,","items.owner=i;items.layer26=layers26[i];return {id:i,layer26:layers26[i],hydration26:100,chill26:0,")
+    m=m.replace("items.owner=i;return {id:i,","items.owner=i;items.layer26=layers26[i];return {id:i,layer26:layers26[i],hydration26:100,chill26:0,saturation18:0,")
     m=m.replace("if(p.energy>p.cap-5&&(!i||p.balance>.9))","if(p.energy>p.cap-5&&(!i||p.balance>.9&&p.hydration26>92))")
     m=m.replace("if(i)p.balance=min(1,p.balance+.35);","if(i){p.balance=min(1,p.balance+.35);p.hydration26=min(100,p.hydration26+55)}")
+    # At high display rates a race can render before the first physics tick.
+    m=m.replace(" show('play');setRigs()", " weather=climate26(0)\n show('play');setRigs()")
     m=m.replace("weather=updateWeather(elapsed)","weather=climate26(elapsed)")
-    m=m.replace("const descent=clamp(-foot.descent","""const stress26=.14*clamp((25-p.hydration26)/25,0,1)+.16*clamp((p.chill26-.35)/.65,0,1)
+    m=m.replace(" p.raining=weather.name==='Squall'",'')
+    m=m.replace("  p.footAge=.09","  rainContact29(p,x,z)\n  p.footAge=.09")
+    m=m.replace("wet=wetAt(nx,nz),difficulty=","wet=wetAt(nx,nz)||p.pool29>.58,difficulty=")
+    m=m.replace("crossings(-z,elapsed)", "crossings(-z,elapsed,state==='pack'?0:weather.runoff29)")
+    m=m.replace("trailAudio.update(cam.rotation.y,x,z,clamp((drops.material.opacity-.125)/.16,0,1))", "trailAudio.update(cam.rotation.y,x,z,(weather.precip29||0)*rainSound29()**2)")
+    # Fabric state is part of the simulation, so pausing or rendering extra
+    # frames can neither dry a coat nor change a timed run.
+    m=m.replace("  const rainNow=clamp((weather.risk-.9)/.46,0,1)","  const rainNow=state==='pack'?0:q.rain29||0")
+    m=m.replace("""  const fabricWet=state==='pack'?0:(q.saturation18??0)
+  q.saturation18=state==='pack'?0:fabricWet+(rainNow-fabricWet)*(1-exp(-dt*(rainNow>fabricWet?.32:.079)))
+""","").replace("rainLevel.value=clamp((weather.risk-.9)/.46,0,1)","rainLevel.value=rainNow")
+    m=m.replace("const descent=clamp(-foot.descent","""const stress26=.034*p.saturation18*(p.layer26===2?1:.45)+.14*clamp((25-p.hydration26)/25,0,1)+.16*clamp((p.chill26-.35)/.65,0,1)
  const descent=clamp(-foot.descent""")
     m=m.replace("const target=m?foot.pace25","const target=m?(1-stress26)*foot.pace25")
     m=m.replace("const lift=dist>.00001?max(0,grade(nz)-grade(z)):0","""const lift=dist>.00001?max(0,grade(nz)-grade(z)):0
@@ -65,7 +84,7 @@ el('start25').onchange=""")
   el('waterbar26'+i).style.transform='scaleX('+(water26/100)+')'
   if(!field27)setText('pack'+i,""")
     m=m.replace("row('Food / water left',q.items.join(' / '))","row('Food / water left',q.items.join(' / '))+row(layerNames26[q.layer26],condition26(q)+' · '+Math.ceil(q.hydration26)+'% hydration')")
-    s=save.replace("const fields=['origin25'","const fields=['layer26','hydration26','chill26','origin25'")
+    s=save.replace("const fields=['origin25'","const fields=['saturation18','layer26','hydration26','chill26','origin25'")
     s=s.replace('const data={game,mode,version:23,','const data={game,mode,version:23,trace26:true,')
     s=s.replace('for(const p of save.people){',"""let oldTrace
    for(const p of save.people){""")
@@ -88,6 +107,8 @@ el('start25').onchange=""")
      p.y=p.stepY=height;p.stepDist=0
      p.layer26=0;p.hydration26=clamp(100-(-p.z-p.origin25)*.009,0,100);p.chill26=0
     }
+    if(!('saturation18' in p))p.saturation18=0
+    if(p.saturation18<0||p.saturation18>1)return
     if(![0,1,2].includes(p.layer26)||p.hydration26<0||p.hydration26>100||p.chill26<0||p.chill26>1)return
     if(!fields.every(f=>""")
     s=s.replace("p.items.owner=p.id","p.items.owner=p.id;p.items.layer26=p.layer26;layers26[p.id]=p.layer26;shoes25[p.id]=p.shoe25").replace("weather=updateWeather(elapsed)","weather=climate26(elapsed)")

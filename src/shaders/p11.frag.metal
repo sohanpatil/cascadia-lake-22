@@ -14,7 +14,7 @@ struct Block
     float3x3 normalMatrix;
     packed_float3 cameraPosition;
     uint isOrthographic;
-    float3 skyMist15;
+    float4 skyMist15;
 };
 
 struct main0_out
@@ -59,8 +59,8 @@ fragment main0_out main0(main0_in in [[stage_in]], constant Block& _75 [[buffer(
 {
     main0_out out = {};
     float3 param = in.skyRay15;
-    float3 param_1 = _75.skyMist15;
-    out.pc_fragColor = float4(ridgeColor(param, param_1, _75, ridgeMap, ridgeMapSmplr), 1.0);
+    float3 param_1 = _75.skyMist15.xyz;
+    out.pc_fragColor = float4(mix(ridgeColor(param, param_1, _75, ridgeMap, ridgeMapSmplr), param_1 * float3(.955, .997, .992), _75.skyMist15.w), 1.0);
     return out;
 }
 

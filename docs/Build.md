@@ -25,7 +25,10 @@ Run these from `src`.
 node hikes.cjs stress solo coop slow race
 PYTHONPATH=. python3 survivalQA/test.py
 node tests25.cjs
-(cd engine && node gait26.cjs && node motion26.cjs)
+node tests/weather29.cjs
+node tests/forest.cjs
+node bridgecheck25.cjs
+(cd engine && node gait26.cjs && node motion26.cjs && node movement29.cjs)
 ```
 
 For the visual checks, install Playwright Core and desktop Chrome. Use an interactive Mac desktop and leave it idle during timings.

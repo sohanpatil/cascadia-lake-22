@@ -62,7 +62,7 @@
    },
    {
     "name": "skyMist15",
-    "type": "vec3",
+    "type": "vec4",
     "offset": 320,
     "count": 1,
     "stride": 0,
@@ -141,7 +141,7 @@
    },
    {
     "name": "skyMist15",
-    "type": "vec3",
+    "type": "vec4",
     "offset": 320,
     "count": 1,
     "stride": 0,

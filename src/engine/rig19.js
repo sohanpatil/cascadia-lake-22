@@ -43,9 +43,41 @@ function rig19(T,rigNodes){
      }
     }
    }
+   // Identify the two dangling orange webbing loops by their connected
+   // triangles below the buckles. The compacted indexing is not stable.
+   // Both pack morph slots were unused, so no shader or draw is added.
+   let tails=null
+   if(o===bag&&!src.morphAttributes.position){
+    const {position:p,color:c}=src.attributes
+    tails=new Uint8Array(p.count)
+    // The depth proxy appended after the visible indices welds adjacent
+    // patches. Visiting those faces would also flex the pack itself.
+    const indices=src.index.array,end=Math.min(indices.length,src.drawRange.count)
+    for(let i=0;i<p.count;i++){
+     if(p.getY(i)<0&&p.getZ(i)>.385&&c.getX(i)>1.38*c.getY(i))tails[i]=1
+    }
+    let changed=true
+    while(changed){
+     changed=false
+     for(let i=0;i<end;i+=3){
+      const x=indices[i],y=indices[i+1],z=indices[i+2],n=tails[x]+tails[y]+tails[z]
+      if(n&&n<3){tails[x]=tails[y]=tails[z]=1;changed=true}
+     }
+    }
+    bag.userData.tails29=new Float32Array(2)
+   }
    for(let i=0;i<src.attributes.position.count;i++){
     const v=4*(i+start)
     attrs.delta19.array[v+3]=k
+    if(tails?.[i]){
+     const p=src.attributes.position,side=Math.sign(p.getX(i))
+     const free=Math.min(1,Math.max(0,(.155-p.getY(i))/.21))**1.6
+     const scale=8*32767*free
+     attrs.delta19.array[v]=Math.round(.042*scale)
+     attrs.delta19.array[v+2]=Math.round(.007*side*scale)
+     attrs.other19.array[v+1]=Math.round(.008*scale)
+     attrs.other19.array[v+2]=Math.round(.044*scale)
+    }
     for(let j=0;j<(src.morphAttributes.position?.length||0);j++){
      for(let d=0;d<3;d++){
       const dp=src.morphAttributes.position[j].array[i*3+d]-src.attributes.position.array[i*3+d]
@@ -116,7 +148,7 @@ function rig19(T,rigNodes){
    T.Mesh.prototype.updateMatrixWorld.call(this,force)
    g.boundingSphere.center.copy(root.position);g.boundingSphere.center.y+=.8
    for(let i=0;i<pieces.length;i++){
-    const o=pieces[i],base=i*16,m=o.morphTargetInfluences
+    const o=pieces[i],base=i*16,m=o.userData.tails29||o.morphTargetInfluences
     pose.set(o.matrixWorld.elements,base)
     pose[base+3]=m?m[0]:0
     pose[base+7]=m&&m.length>1?m[1]:0

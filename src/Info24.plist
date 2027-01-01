@@ -7,7 +7,7 @@
 <key>CFBundleDisplayName</key><string>Trailward</string>
 <key>CFBundleName</key><string>Trailward</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>28</string>
-<key>CFBundleShortVersionString</key><string>0.28</string>
+<key>CFBundleVersion</key><string>29</string>
+<key>CFBundleShortVersionString</key><string>0.29</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

@@ -1006,7 +1006,7 @@ const spray=new T.Points(sprayGeo,new T.PointsMaterial({size:.023,color:0xe4f6ff
 function clearTracks(){terrain20.clear();prints.visible=false;ages.fill(100);stampColor.array.fill(0);stampColor.needsUpdate=true;splashes.length=0;spray.visible=false}
 function plant(p,X,Y,Z,angle,side){
  if(state!=='play'||fall>0)return
- const i=footIndex++%stampN,cs=cos(angle),sn=sin(angle),wet=wetAt(X,Z)
+ const i=footIndex++%stampN,cs=cos(angle),sn=sin(angle),wet=deck25(-Z)?weather.pools29>.42:wetAt(X,Z)||poolUnder29(X,Z)>.58
  const contactY20=walk(X,Z),material20=support18(X,Z,contactY20)?.surface||"soil"
  trailAudio.step(p,X,Z,side,wet,material20)
  strength20[i]=terrain20.plant(X,Y,Z,angle,side,wet,p,contactY20,material20)
@@ -1058,6 +1058,34 @@ if(renderer.capabilities.isWebGL2&&renderer.capabilities.maxAttributes>=9)rig19(
 function setRigs(){
  rigNodes[0].visible=state==='pack'||leg===0
  rigNodes[1].visible=state!=='pack'&&(game===1||leg===1)
+}
+// Stabilize the light projection as the camera crosses individual texels.
+// Fit the footprint to both hikers, even when they take opposite lanes.
+const lightAxis29=new T.Vector3(8,8,-5.3).normalize()
+const right29=new T.Vector3(lightAxis29.z,0,-lightAxis29.x).normalize()
+const up29=new T.Vector3().crossVectors(lightAxis29,right29)
+const focus29=new T.Vector3(),faceDir29=new T.Vector3(),head29=new T.Vector3(),rot29=new T.Quaternion()
+function lightRig29(){
+ const shadow=sun.shadow.camera
+ const span=game!==1?1.85:2.65
+ if(shadow.right!==span){
+  Object.assign(shadow,{left:-span,right:span,bottom:-span,top:span})
+  shadow.updateProjectionMatrix()
+ }
+ const step=2*span/sun.shadow.mapSize.x
+ focus29.set(x,y+.71,z)
+ for(const axis of [right29,up29]){
+  const u=focus29.dot(axis)
+  focus29.addScaledVector(axis,Math.round(u/step)*step-u)
+ }
+ sun.target.position.copy(focus29)
+ sun.position.copy(focus29).addScaledVector(lightAxis29,12.5)
+ for(const face of portraits16){
+  const neck=face.parent
+  neck.getWorldPosition(head29)
+  faceDir29.set(0,0,-1).applyQuaternion(neck.getWorldQuaternion(rot29))
+  face.visible=frames<4||head29.sub(cam.position).normalize().dot(faceDir29)<.82
+ }
 }
 const portraits16=rigNodes.map(group=>group.getObjectByName("Hiker portrait"))
 const rigMaterials=rigNodes.map(group=>{
@@ -1117,19 +1145,25 @@ function ledge22(x,z){
 function assistPair23(dt){
  const [a,b]=people
  const old=a.assist23
- if(old?.kind==='catch'&&a.busy>dt&&b.busy>dt)return
+ if(old?.kind==='catch'&&a.busy>dt&&b.busy>dt){
+  a.assist23.progress29=b.assist23.progress29=1-(min(a.busy,b.busy)-dt)/.65
+  return
+ }
  a.assist23=b.assist23=null
  if(a.busy||b.busy||a.fall||b.fall||!a.health||!b.health||a.regroup||b.regroup||a.arrived||b.arrived)return
  if(Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y)>1.35)return
  for(let i=0;i<2;i++){
   if(!keys.has(i?'KeyN':'KeyZ'))continue
   const anchor=people[i],q=people[1-i]
-  if(anchor.speed>1.55||anchor.slide||anchor.balance<.42||anchor.energy<3||anchor.recover)continue
+  // A helper with a sore leg still has a useful reach, but pays more
+  // energy to arrest a heavy pack and needs firmer footing when winded.
+  const strain29=.46*(1-anchor.health/100)+.24*anchor.exertion+.19*loadFrac(q.items)
+  if(anchor.speed>1.55||anchor.slide||anchor.balance<.42+.12*strain29||anchor.energy<3*(1+strain29)||anchor.recover)continue
   let kind
   if(q.slide&&q.slideTime>0){
    kind='catch'
    catchStep(q,false);q.balance=.59
-   anchor.assists++;anchor.energy-=2.25;anchor.balance=max(.32,anchor.balance-.12)
+   anchor.assists++;anchor.energy-=2.25*(1+strain29);anchor.balance=max(.32,anchor.balance-.12*(1+strain29))
    anchor.exertion=min(1,anchor.exertion+.11)
    q.busy=anchor.busy=.65
    notify('Caught '+names[q.id],1.25,anchor)
@@ -1139,12 +1173,13 @@ function assistPair23(dt){
    if(q.energy<=0||!rock||Math.hypot(q.x-rock.x,q.z-rock.z)>rock.r+.3||!keys.has(buttons[4])||
       !(keys.has(buttons[0])!==keys.has(buttons[1])||keys.has(buttons[2])!==keys.has(buttons[3])))continue
    kind='climb'
-   anchor.energy-=dt*.26
+   anchor.energy-=dt*.26*(1+strain29)
    anchor.exertion=min(1,anchor.exertion+.032*dt)
   }
   if(old?.kind!==kind)trailAudio.cue(anchor,'assist')
-  anchor.assist23={role:'anchor',kind,x:q.x,y:q.y,z:q.z}
-  q.assist23={role:'reach',kind,x:anchor.x,y:anchor.y,z:anchor.z}
+  const progress29=kind==='catch'?dt/.65:min(1,(old?.kind===kind&&anchor.id===(old.role==='anchor'?0:1)?old.progress29||0:0)+dt/.55)
+  anchor.assist23={progress29,role:'anchor',kind,x:q.x,y:q.y,z:q.z}
+  q.assist23={progress29,role:'reach',kind,x:anchor.x,y:anchor.y,z:anchor.z}
   break
  }
 }
@@ -1153,7 +1188,7 @@ function assistPair23(dt){
 function breathe23(p,dt,dist,lift,load,roughness,hurry,brace,climbing,route,canRest){
  if(dist>.00001){
   p.resting=0
-  const work=dist*(.005+.019*hurry+.002*roughness)+.014*lift
+  const work=(dist*(.005+.019*hurry+.002*roughness)+.014*lift)*(1+.24*(1-p.health/100))
   const pace=climbing?(p.assist23?1.38:2.16):brace?.52:1
   const footing=route.risk<1?.55:route.risk>1?1.85:1
   p.exertion=min(1,p.exertion+work*pace*footing*(1+.58*load))
@@ -1180,6 +1215,7 @@ function move(p,dt){
  const locked=p.assist23?.role==='anchor'||fall>0||p.regroup||p.busy>0||p.energy<=0||p.arrived
  if(locked){speed=0;f=s=0;fall=max(0,fall-dt)}
  const a=Math.atan2(path(z-2)-path(z+2),4),m=Math.hypot(f,s),load=loadFrac(p.items),fatigue=clamp((36-p.energy)/36+.29*max(0,p.exertion-.28),0,1)
+ p.packLoad29=load
  const injury=1-p.health/100,route=routes.at(x,z)
  p.raining=weather.name==='Squall'
  p.bias=packBias(p.items)
@@ -1366,7 +1402,8 @@ function move(p,dt){
   p.rest21=true;p.shelter=true;p.busy=4;notify('Resting · recovering energy',4,p)
  }
  rigs[p.id](x,y,z,yaw,phase,dist/dt,lean,walk,dt,brace,.54*load+.46*fatigue,p.onPlant??=plant.bind(null,p),fall?1-fall/fallTime:-1,1-p.health/100,p.action,p.items[1]>0,p)
- const upcoming=wetAt(x-sin(yaw)*1.06,z-cos(yaw)*1.06)
+ const aheadX=x-sin(yaw)*1.06,aheadZ=z-cos(yaw)*1.06
+ const upcoming=wetAt(aheadX,aheadZ)||poolUnder29(aheadX,aheadZ)>.58
  p.info=fall?(p.impact?(p.treated?'First aid · −':'Injured　−')+p.damage+' health':'Lost footing'):p.slide&&brace?'Steadying':p.slide?(p.slide<0?'Slipping left':'Slipping right'):p.arrived?'At the finish':p.shelter?p.notice:p.energy<=0?(p.items.some(Boolean)?'Exhausted · eat or drink':'Needs supplies'):elapsed<p.until?p.notice:p.regroup?'Press move again':p.energy<24&&!p.slide&&balance>=.4?(p.items.some(Boolean)?'Low energy · eat or drink':'Low energy'):p.assist23?.kind==='climb'?(assisted?'Climbing together':'Anchoring'):waiting?'Wait for partner':brace?'Braced · safe pace':p.stumbleDelay20>1.06&&!p.recover&&balance>=.4?'Stumbled':balance<.4?'Losing balance':p.stopLoad>.55?'Braking':p.downhill20>.47?'Steep descent':wet||upcoming?'Slippery crossing':''
 }
 function hike(dt){
@@ -1470,7 +1507,7 @@ let timeBank=0;function tick(now){
   rigMaterials[q.id].userData.rainLevel.value=clamp((weather.risk-.9)/.46,0,1)
   rigMaterials[q.id].color.setRGB(v,v*1.015,v*1.045)
  }
- selectRange();bodyAO.set(people[0]?.x??x,people[0]?.z??z);buddyAO.set(people[1]?.x??100,people[1]?.z??100);sun.target.position.set(x,y,z-1);sun.position.set(x+8,y+8,z-6.3)
+ selectRange();bodyAO.set(people[0]?.x??x,people[0]?.z??z);buddyAO.set(people[1]?.x??100,people[1]?.z??100);lightRig29()
  // Preload the partner and held supplies while the loading screen is opaque.
  // Their textures and programs would otherwise upload during the first handoff.
  if(frames===2&&state==='pack'){

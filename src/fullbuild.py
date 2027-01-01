@@ -13,10 +13,10 @@ main=s[:s.index('const datum21=')]+cut(s,'scene.background=new T.Color','const d
 cam.far=900;cam.updateProjectionMatrix()
 const gl=renderer.getContext(),ridge=ridge15(T,scene,cam),pages=world25(),selectRange=pages.select,high25=alpine25(T,scene),crossings=bridges25(T,scene)
 """+cut(s,'const el=id=>','// Local rain pockets')+cut(s,'let rain=[],rg=',' const gustTime=state')+"""
+ scene.fog.density=weather.baseFog29*(1-.58*Math.max(talus25(-z),water25(-z)))
  high25(-z,x,y,elapsed);crossings(-z,elapsed)
  const gustTime=state==='pack'?t:elapsed;drops.position.set(x,y-2,z);drops.userData.drift.y=(gustTime*7)%11
- scene.fog.density*=1-.58*Math.max(talus25(-z),water25(-z))
-"""+cut(s,' for(const q of people){\n  const rainNow=','selectRange();bodyAO')+'selectRange();'+cut(s,'sun.target.position.set(x,y,z-1)',' // Preload the partner')+"""
+"""+cut(s,' for(const q of people){\n  const rainNow=','selectRange();bodyAO')+'selectRange();lightRig29()'+"""
 """+get("warm25.part")+"""
 reset();const checkSave23=checkpoints23();showChart21("packRoute",0);requestAnimationFrame(tick)
 """
@@ -42,6 +42,9 @@ main=main.replace('Math.round((burden(bag)-1)*100)', 'Math.round((burden(bag)-1)
 main=main.replace('const gl=renderer.getContext()',get('living27.js')+'\nconst flock27=ravens27(T,scene);const gl=renderer.getContext()').replace(' high25(-z,x,y,elapsed);',' flock27(-z,elapsed);high25(-z,x,y,elapsed);')
 import web27
 main,save,head=web27.modify(main,save,head)
+# Race renders can run faster than the fixed simulation. Keep an
+# absolute atmospheric reference for frames between simulation ticks.
+main=main.replace('else {updateWeather(0);','else {weather=updateWeather(0);')
 import library
 main,save,head=library.modify(main,save,head)
 chart=get('chart25.js') if Path('chart25.js').exists() else 'function showChart21(){}'

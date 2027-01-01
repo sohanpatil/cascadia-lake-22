@@ -370,7 +370,15 @@ function bridges25(T,scene){
     emit(sign,paint,name+' • lettering',d,d)
     emit(wood,cedar,name+' • post',d,d)
   })
-  return function update(distance,elapsed){
+  // Keep the bridge deck fixed and vary the stage beneath it. The offsets
+  // stay below the lowest crossbeams even at full flow. Backtracking uses
+  // the corresponding reach on the opposite side of the path.
+  const rivers=items.filter(([mesh])=>mesh.material===riverMat&&mesh.name.startsWith('Creek water'))
+  return function update(distance,elapsed,runoff=0){
+    for(const [mesh,lo,hi] of rivers){
+      mesh.position.y=runoff*(hi-lo>12?.255:hi-lo>7?.12:.076)
+    }
+    cedar.shininess=30+23*runoff
     clock.value=elapsed;density.value=scene.fog?.density||.04
     if(scene.fog?.color)mist.value.copy(scene.fog.color)
     for(const [mesh,lo,hi] of items){

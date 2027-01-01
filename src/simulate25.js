@@ -29,10 +29,13 @@
  pollPad25([pad(0,[0]),pad(1)])
  check(state==='play','resume pad focus')
  Object.assign(player,{slide:-1,slideTime:1,window:1,unlock:0})
- hike(1/60);check(player.info.includes('RB'),'physical counter prompt')
+ hike(1/60);check(player.balance28<0&&!el('ui').querySelector('kbd'),'nonverbal slide cue')
  pollPad25([pad(0,[5]),pad(1)])
  check(!player.slide&&player.catches===1,'pad shoulder recovery')
  reset();pollPad25([])
+ // Retire only this test's own pad-save in the isolated Playwright profile.
+ const entry=savedHikes28().find(r=>r.game===1&&r.origin===0)
+ check(entry&&deleteHike28(entry.key,entry.value),'pad save cleanup')
  console.log('Standard pad controls, keyboard sharing, pause, save and disconnect passed')
  const t0=performance.now()
  game=1;reset();begin()
@@ -68,7 +71,7 @@
   console.log('Live rigs, browser save, resume, approach, shore and descent',g,ids.length,performance.now()-start)
   keys.clear()
  }
- game=1;reset();el('start25').value='0';begin()
+ game=1;reset();el('start25').value='9000';begin();check(state==='play'&&z===-9000,'return hike')
  for(const q of people){q.z=-10199.1;q.x=path(q.z)+(q.id?.52:-.52);q.y=q.stepY=walk(q.x,q.z)}
  keys.add('KeyW');keys.add('KeyI')
  for(let i=0;i<300&&state==='play';i++)hike(1/60)

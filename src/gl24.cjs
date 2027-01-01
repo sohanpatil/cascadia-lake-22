@@ -4,6 +4,10 @@ const noop=()=>{},obj=()=>({})
 module.exports=function(metal){
  const constants=json('constants.json'),info=json('glinfo.json'),textures=json('textures.json')
  const pairMap=new Map(info.map((p,i)=>[read('p'+i+'.vert')+read('p'+i+'.frag'),i]))
+ // The existing Metal bark program handles both windings. With back-face
+ // culling enabled its front-face path is identical to the single-sided GLSL.
+ const bark=read('p2.vert')+read('p2.frag')
+ if(bark.includes('lichen'))pairMap.set(bark.replaceAll('#define DOUBLE_SIDED\n',''),2)
  let program,vao={},array,texUnit=0,fb=null,activePass=-1,id=0,currentColor=[0,0,0,0]
  const enabled=new Set(),bound=[],recycle=[],state=new Int32Array(200),view=new Float32Array(state.buffer)
  let front=2305,cull=1029,depth=515,write=true,mask=15,blend=[1,0,1,0],offset=[0,0],vp=[0,0,1280,720]

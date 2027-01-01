@@ -57,11 +57,15 @@ Watch your shoulders and listen for a boot scraping. The amber dot follows your 
 
 The rain countdown uses minutes and seconds of play. It stops on pause. Open the pause menu for the trail clock and temperature.
 
+When rain starts, listen for it to soften under the cedars. The canopy slows how fast your jacket soaks through. You can dry off there while you catch your breath. Each hiker gets their own cover, even on the same stretch of trail.
+
+Water keeps collecting after a shower. Look for puddles in the tread and watch the creek rise beneath the planks. The crossing can stay slippery after the rain lets up. Fog can shorten the view across the lake and the open traverse.
+
 **Hold brace** to slow down before wet rock or to scramble up a ledge. If you skid, keep holding to plant your poles. To recover with a step, tap the direction opposite the slip. For example, if Orange slides left, tap **E**.
 
 After a fall, release the movement keys and press again to get moving. An injury can reduce health, speed and maximum energy for the rest of the hike.
 
-In Expedition, stop beside a braced climber and hold your anchor key to help them up. Use the same key near a slipping partner to catch them.
+In Expedition, stop beside a braced climber and hold your anchor key to help them up. Use the same key near a slipping partner to catch them. Stay within 1.35 m, including the height difference. A heavy pack costs the helper more energy to catch. An injured or winded helper needs steadier footing.
 
 ## Pack for the return
 

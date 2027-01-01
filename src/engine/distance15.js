@@ -193,7 +193,7 @@ function ridge15(T,scene,cam){
     }`;
   const color=new T.Color();
   const skyMaterial=new T.ShaderMaterial({
-    uniforms:{ridgeMap:{value:map},skyMist15:{value:color}},
+    uniforms:{ridgeMap:{value:map},skyMist15:{value:new T.Vector4()}},
     side:T.BackSide,depthTest:true,depthWrite:false,fog:false,toneMapped:false,
     vertexShader:`
       varying vec3 skyRay15;
@@ -204,14 +204,24 @@ function ridge15(T,scene,cam){
       }`,
     fragmentShader:glsl+`
       varying vec3 skyRay15;
-      uniform vec3 skyMist15;
-      void main(){gl_FragColor=vec4(ridgeColor(skyRay15,skyMist15),1.);}
+      uniform vec4 skyMist15;
+      void main(){
+        vec3 mist=skyMist15.rgb;
+        vec3 ridge=ridgeColor(skyRay15,mist);
+        gl_FragColor=vec4(mix(ridge,mist*vec3(.955,.997,.992),skyMist15.a),1.);
+      }
     `
   });
   const sky=new T.Mesh(new T.SphereGeometry(1,20,12),skyMaterial);
   sky.frustumCulled=false;sky.renderOrder=99;
   sky.name='Distant hemlocks';
-  sky.onBeforeRender=()=>{color.copyLinearToSRGB(scene.fog.color)};
+  // Match the terminal canopy fog in storms. Otherwise sky silhouettes
+  // appear to float where the last terrain rows disappear into the fog.
+  sky.onBeforeRender=()=>{
+    color.copyLinearToSRGB(scene.fog.color)
+    const veil=T.MathUtils.smoothstep(scene.fog.density,.023,.056)
+    skyMaterial.uniforms.skyMist15.value.set(color.r,color.g,color.b,veil)
+  };
   scene.add(sky);
   const fog='\n#define ridgeFog16 ridgeColor\n';
   return {map,glsl,fog};

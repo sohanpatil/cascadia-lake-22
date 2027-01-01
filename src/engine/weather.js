@@ -61,6 +61,13 @@ function makeWeather(scene,cam,sun,drops) {
     const wet=rain(seconds), cloudCover=.31*rain(seconds+6)+.69*wet;
     forecast(seconds,wet);
     const haze=.48*wet+.52*rain(seconds-7);
+    // A short rain history gives deterministic ponding and stream response
+    // after a chapter jump, resume or second race leg. No frame integrator.
+    const recent=rain(Math.max(0,seconds-11));
+    const storm=.28*wet+.33*recent+.24*rain(Math.max(0,seconds-24))+.15*rain(Math.max(0,seconds-41));
+    result.runoff29=edge(storm,.11,.82);
+    result.pools29=edge(.39*wet+.61*storm,.09,.91);
+    result.precip29=edge(wet,.18,.26)*wet;
     const gust=.5+.28*Math.sin(phase*7)+.16*Math.sin(phase*12+.7)+.06*Math.sin(phase*31);
     const minutes=(430+Math.floor(seconds/15))%1440;
     if(result.minute26!==minutes){
@@ -71,7 +78,10 @@ function makeWeather(scene,cam,sun,drops) {
     const solar=Math.cos((hour-12.92)*Math.PI/12);
     const daylight=edge(solar,-.24,.51),gold=edge(solar,-.08,.29)*(1-edge(solar,.42,.89))*(1-cloudCover*.77);
     const shadow=1-daylight;
-    fog.density=.033+.023*haze+.0018*gust+.003*shadow;
+    // Low cloud closes over the exposed traverse and the lake in bands.
+    const cloudBank=edge(haze+.32*recent,.56,1.16)*(.66+.34*Math.sin(seconds*.046+altitude*.012));
+    fog.density=.033+.023*haze+.0018*gust+.003*shadow+cloudBank*(.011+.024*exposure);
+    result.baseFog29=fog.density;
     fog.color.copy(mist).lerp(cloud,cloudCover).lerp(dawnFog26,gold*.32).lerp(duskFog26,shadow*.82);
     sun.color.copy(clearSun).lerp(stormSun,cloudCover).lerp(dawn26,gold*.71).lerp(dusk26,shadow*.84);
     sun.intensity=sunBase*(1.04-.49*cloudCover)*(.41+.59*daylight);
@@ -99,4 +109,45 @@ function makeWeather(scene,cam,sun,drops) {
     result.effort=1+.08*wet;
     return result;
   };
+}
+
+// A low patch of duff holds water, while exposed rock sheds it in a
+// thinner film. Both the tread contact and the terrain use this mask.
+function basin29(noise,stone){
+ const low=smooth21(-.38,-1.25,noise)
+ return low*(1-.38*min(1,stone))
+}
+function poolUnder29(x,z){
+ const d=-z,u=x-path(z)
+ if(deck25(d)||abs(u)>=1.46)return 0
+ return weather.pools29*basin29(soil25(d>6000?-u:u,station25(d)),max(.81*talus25(d),3*stone25(u,d)))
+}
+// Sample only the tiles that could contain a crown above this hiker.
+// Branch tips admit rain. The thick inner canopy shields more of it.
+function cover29(x,z,tiles){
+ if(!tiles)return 0
+ let cover=0
+ for(let i=Math.floor((-z-5)/12);i<=Math.floor((-z+5)/12);i++){
+  const trees=tiles.get(i)?.trees
+  if(!trees)continue
+  for(const tree of trees){
+   if(tree.r<.34)continue
+   const dx=x-tree.x,dz=z-tree.z,d2=dx*dx+dz*dz
+   const radius=2.28+tree.r*2.62,r2=radius*radius
+   if(d2<r2)cover=max(cover,.89*smooth21(1,.23,d2/r2))
+  }
+ }
+ return cover
+}
+function rainContact29(p,x,z){
+ p.cover29=cover29(x,z,typeof pages==='undefined'?null:pages.active)
+ p.pool29=poolUnder29(x,z)
+ const skin=deck25(-z)?.17*weather.runoff29:.21*p.pool29
+ p.footing.grip=max(.19,p.footing.grip-skin)
+}
+function rainSound29(){
+ if(state!=='play')return 1
+ const a=player.shelter?1:player.cover29||0
+ const shade=people.length===2?(a+(people[1].shelter?1:people[1].cover29||0))*.5:a
+ return 1-.55*shade
 }

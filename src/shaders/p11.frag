@@ -86,6 +86,10 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
       return mist*(vec3(1.)-vec3(.48,.416,.437)*depth15*contrast15)+vec3(.041,.042,.039)*bands15.g*(1.-near17);
     }
       varying vec3 skyRay15;
-      uniform vec3 skyMist15;
-      void main(){gl_FragColor=vec4(ridgeColor(skyRay15,skyMist15),1.);}
+      uniform vec4 skyMist15;
+      void main(){
+        vec3 mist=skyMist15.rgb;
+        vec3 ridge=ridgeColor(skyRay15,mist);
+        gl_FragColor=vec4(mix(ridge,mist*vec3(.955,.997,.992),skyMist15.a),1.);
+      }
     

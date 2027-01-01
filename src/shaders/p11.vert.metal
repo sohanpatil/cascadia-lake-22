@@ -12,7 +12,7 @@ struct Block
     float3x3 normalMatrix;
     packed_float3 cameraPosition;
     uint isOrthographic;
-    float3 skyMist15;
+    float4 skyMist15;
 };
 
 struct main0_out

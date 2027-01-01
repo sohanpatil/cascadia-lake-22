@@ -1,4 +1,36 @@
-# Trailward playtest · Catch Twenty-Two
+# Trailward v29 · Lake 22
+
+## How to try it
+
+Start an Expedition. Hurry across the rocks with a full pack, then slow down and watch the loose webbing settle. Stand beside a slipping partner and hold Z as Orange or N as Blue to catch them. On a ledge, the climber braces while the other hiker holds the same assist key.
+
+At the first storm, try the cedars about 37 m up the trail on the left. Listen for the rain to soften. A windbreaker gets wet faster than a shell. Water continues collecting in low spots after the rain begins to ease.
+
+## Frame pacing
+
+Intel Iris Plus Graphics 645, 1280 × 720, native Metal with 4× MSAA, sound off. The benchmark follows a scripted walk with camera turns. Frame times come from actual display timestamps. Each trailhead run submitted 1,800 frames, covering the first 30 seconds of play. The creek run submitted 720 frames.
+
+| Starting point | Mode | FPS | 99th percentile | Intervals over 25 ms | Longest |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Trailhead | Solo | 59.88 | 16.74 ms | 1 of 1,797 | 50.05 ms |
+| Trailhead | Expedition | 59.78 | 16.75 ms | 3 of 1,797 | 50.06 ms |
+| 950 m | Expedition | 59.95 | 16.74 ms | 0 of 717 | 16.77 ms |
+
+Some frames still missed the 60 Hz refresh. The scripted samples cover just two sections of Lake 22.
+
+Headless Chrome at the same resolution averaged 59.39 FPS solo and 48.20 FPS in local co-op at the trailhead. Each browser run measured wall time over 600 frames with a final GPU readback. Chrome does not report the same presentation timestamps as Metal.
+
+## Checks
+
+- Simulated the full 10.2 km in Solo, Expedition, both race legs and a slow braced walk. Both race legs finished in 517,209 physics steps. Each non-race run wrote 40 checkpoints. These simulations use stubbed graphics and audio.
+- Compared terrain with and without row culling at 16 locations, three camera directions and two modes. All 96 comparisons passed with zero pixels above the test threshold. The 37 m check also verified that the distant skyline fades into storm fog.
+- Tested foot contact, loaded climbs, descents, fatigue and handoffs at 30 and 60 Hz. At 1.314 m horizontal separation on a 15% grade, the tested catch and climb poses kept the wrists within 5.3 cm during contact.
+- Tested both hikers under different amounts of canopy cover. In a simulated minute of peak rain, windbreaker saturation reached about 12% under a dense crown and nearly 100% in the open. Twentytwo Creek rose 25.5 cm in the peak runoff test.
+- Checked save migration, invalid records, browser close and reopen, deletion, replacement prompts, controller mapping, race handoff, dynamic puddle splashes, and forest sounds. Controller inputs were simulated.
+
+The measurements are from one Intel Mac. Physical controllers and other Macs remain untested. The route is an artistic interpretation of Lake 22.
+
+## Earlier v27 measurements
 
 Intel Iris Plus Graphics 645, 1280 × 720, 60 Hz. All figures are from scripted tests with sound disabled. Metal used 4× MSAA. Each station was a separate run. Presented FPS uses Metal display timestamps. Chrome FPS measures wall time over 600 animation frames with a final GPU readback. Browser results do not measure actual screen presentation.
 

@@ -40,7 +40,20 @@ function world25(){
    const x=a.getX(k),y=a.getY(k),z=a.getZ(k),f=.92+.18*sin(5*x+3*y)*cos(z*4-y*5)
    a.setXYZ(k,x*f,y*f,z*f)
   }
-  g.computeVertexNormals()
+  // The procedural rocks are triangle soup. Share matching vertices,
+  // preserving UV seams and every triangle of the original silhouette.
+  const uv=g.attributes.uv,keys=new Map(),index=[],xyz=[],st=[]
+  for(let j=0;j<a.count;j++){
+   const key=[a.getX(j),a.getY(j),a.getZ(j),uv.getX(j),uv.getY(j)].join(',')
+   if(!keys.has(key)){
+    keys.set(key,keys.size)
+    xyz.push(a.getX(j),a.getY(j),a.getZ(j));st.push(uv.getX(j),uv.getY(j))
+   }
+   index.push(keys.get(key))
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(st,2))
+  g.setIndex(index);g.computeVertexNormals()
   o[['rock','gravel','slab'][i]]=g
   return o
  },{})
@@ -57,6 +70,9 @@ function world25(){
   const obj=new T.InstancedMesh(g,m,n)
   obj.count=0;obj.frustumCulled=false;obj.instanceMatrix.setUsage(T.DynamicDrawUsage)
   if(m.alphaTest)obj.renderOrder=2
+  // The closed cedar rings in floraEnd25 have outward winding. Their
+  // hidden inside wall used to run the full bark shader a second time.
+  if(m.isMeshLambertMaterial&&m.normalMap)m.side=T.FrontSide
   scene.add(obj)
   const p={obj,n,reach,close:false,visibleRows:[],dirty:n};all.push(p);return p
  }
@@ -89,6 +105,7 @@ function world25(){
    const tile=yield* plot(849-n),rotation=new T.Matrix4().makeRotationY(Math.PI).setPosition(0,0,-10200)
    for(const obj of tile.models){obj.matrix.premultiply(rotation);obj.sphere.applyMatrix4(rotation);if(obj.box)obj.box.applyMatrix4(rotation)}
    for(const q of tile.trees){q.x=-q.x;q.z=-10200-q.z}
+   for(const q of tile.sprigs)q.side29=-q.side29
    tile.lo=n*12;tile.upper=tile.lo+12
    return tile
   }
@@ -119,7 +136,12 @@ function world25(){
    const r=(type===0?.71:type===1?.41:.26)*(.68+.74*random()),scale=r/[.71,.41,.24,.31][type],h=.7+random()*.55,angle=random()*6.28
    if(trees.some(q=>(q.x-x)**2+(q.z-z)**2<(q.r+r+1.07)**2))continue
    trees.push({x,z,r});const shade=(.51+random()*.73)*(.96+.11*cos(x*.68+s*.85))
-   for(const p of trunks[type])put(p,x,y-.14,z,scale,h,scale,angle,shade,.029*sin(x+s),.039*cos(x*.36-s),sin(s*.47+x)>.35?0xffefd6:0xeef9ff)
+   // Distant stands share a growing condition over several trees. Break
+   // up the regular skyline without increasing the forest instance count.
+   const stand=type===3?sin(.089*s+.23*x)*cos(.057*s-.16*x):0
+   const reach=h*(1+.31*stand),spread=scale*(1-.16*stand)
+   const tint=stand>.44?0xb7d9d2:stand<-.55?0xe0e2af:sin(s*.47+x)>.35?0xffefd6:0xeef9ff
+   for(const p of trunks[type])put(p,x,y-.14,z,spread,reach,scale,angle,shade,.029*sin(x+s),.039*cos(x*.36-s),tint)
    if(i<7){
     for(let k=0;k<7;k++){
      let a=k*.898+angle,l=r*(1.32+random()*1.54),X=x+cos(a)*l,Z=z+sin(a)*l
@@ -191,13 +213,41 @@ function world25(){
    const u=(j%2?-1:1)*(1.34+.54*random()),x=path(z)+u,r=.11+.32*random()
    put(rocks,x,ground(x,z)-.04,z,r,r*.28,r*.58,random()*.74,.64+random()*.31,.07,-.05,0xbfcad2)
   }
-  return {trees,models,lo,upper}
+  // Low salal at the verge brushes sleeves and packs. Use the existing
+  // shrub batch and append after the fixed layout to preserve its seed.
+  const sprigs=[]
+  for(let j=0;j<3;j++){
+   const d=lo+4*j+random()*3.8,z=-d,side=random()<.5?-1:1
+   if(talus25(d)>.12||water25(d)>.14||deck25(d)||deck25.streams.some(q=>abs(q[0]-d)<q[1]+1.5))continue
+   const x=path(z)+side*(1.34+.28*random()),f=1.03+.27*random()
+   put(shrub,x,ground(x,z)-.075,z,f,1.08*f,f,random()*6.28,.81+.27*random())
+   const plant=models[models.length-1]
+   plant.sphere.radius+=.36
+   plant.reach29=(.78*f+.38)**2
+   plant.last29=-1;plant.touched29=false;plant.bend29=0
+   plant.side29=side
+   sprigs.push(plant)
+  }
+  return {trees,models,lo,upper,sprigs}
  }
  const offsets=[-34,-24,-17,-13,-10,-8,-6,-5,-4,-3.5,-3,-2.6,-2.3,-2]
  for(let i=-19;i<=20;i++)offsets.push(i*.1)
  offsets.push(2.3,2.6,3,3.5,4,5,6,8,10,13,17,24,34)
  const rows=96,N=offsets.length
+ // Cache each low spot as an attribute index and a local catchment weight.
+ // The existing wet-surface shader then carries the runoff along the rock.
+ function pools29(tile){
+  const level=state==='pack'?0:Math.round(36*(weather.pools29||0))
+  if(tile.poolLevel===level)return
+  tile.poolLevel=level
+  const spots=tile.spots29,attr=tile.mesh.geometry.attributes.zones
+  if(!spots.length)return
+  for(let i=0;i<spots.length;i+=2)attr.array[spots[i]]=level*spots[i+1]/36
+  attr.needsUpdate=true
+ }
  function* terrain(tile){
+  const spots=tile.spots29=[]
+  tile.poolLevel=0
   const g=new T.BufferGeometry(),pos=[],uv=[],col=[],zones=[],indices=[]
   for(let j=0;j<=rows;j++){
    if(j%3===0)yield
@@ -214,6 +264,10 @@ function world25(){
     const k=shadow*(.71+.11*noise+.16*sin(.78*(d>6000?-x:x)+.41*t)*cos(.8*t))*(1-.09*wear)
     pos.push(x,h,z);uv.push(.45*(d>6000?-x:x),-.45*t)
     col.push(k,k*(.89+.09*wear),k*(.79+.13*wear));zones.push(wear,min(1,stone),wetAt(x,z)&&!deck25(d)?1:0)
+    if(abs(u)<1.46&&!deck25(d)&&zones[zones.length-1]===0){
+     const catchment=basin29(noise,stone)
+     if(catchment>0)spots.push(zones.length-1,catchment)
+    }
     const a=j*N+i
     if(j<rows&&i<N-1)indices.push(a,a+1,a+N,a+1,a+N+1,a+N)
    }
@@ -224,9 +278,9 @@ function world25(){
   // outside the camera, retaining the same ground samples and tile seams.
   tile.bands=[]
   const point=new T.Vector3()
-  for(let r=0;r<rows;r+=16){
+  for(let r=0;r<rows;r+=8){
    const box=new T.Box3()
-   for(let i=r*N;i<(r+17)*N;i++)box.expandByPoint(point.fromBufferAttribute(g.attributes.position,i))
+   for(let i=r*N;i<(r+9)*N;i++)box.expandByPoint(point.fromBufferAttribute(g.attributes.position,i))
    tile.bands.push(box.expandByScalar(.03))
   }
   // Consecutive models share a short reach (most are pebbles). Bake a
@@ -282,18 +336,28 @@ function world25(){
  function select(){
   refresh(-z);cam.updateMatrixWorld()
   cone.setFromProjectionMatrix(mvp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
-  const terrainRange=water25(-z)+talus25(-z)>.01?60:45
+  // Keep a row of ground behind the last cedar and bridge support.
+  // Ending terrain at 45 m exposed the bottoms of trees against the mist.
+  const terrainRange=66
   for(const p of all){p.obj.count=0;p.dirty=p.n}
-  for(let i=center-5;i<=center+5;i++){
+  // Submit the closest two pages first on both legs. Preserve stable
+  // instance rows within a page and let the depth test reject overlap.
+  const step=cam.position.z<-12*center-6?1:-1
+  for(let j=0;j<11;j++){
+   const i=center+step*(j%2?1:-1)*((j+1)>>1)
    const tile=active.get(i)
    const delta=abs(tile.lo+6+cam.position.z)
+   if(abs(i-center)<=1)bend29(tile.sprigs,people,elapsed)
    tile.mesh.visible=delta<terrainRange
    if(tile.mesh.visible){
+    // Front-to-back opaque surfaces reject costly moss and soil samples.
+    tile.mesh.renderOrder=.05+.001*delta
     let start=0,end=tile.bands.length
     while(start<end&&!cone.intersectsBox(tile.bands[start]))start++
     while(end>start&&!cone.intersectsBox(tile.bands[end-1]))end--
     tile.mesh.visible=start!==end
-    const span=16*(N-1)*6
+    if(tile.mesh.visible)pools29(tile)
+    const span=8*(N-1)*6
     tile.mesh.geometry.setDrawRange(start*span,(end-start)*span)
    }
    if(delta>57)continue
@@ -308,10 +372,18 @@ function world25(){
     if(box&&!cone.intersectsBox(box))continue
     const n=o.count++
     // Static instances retain the last uploaded row until visibility changes.
-    if(p.visibleRows[n]===matrix)continue
-    p.visibleRows[n]=matrix
+    const bend=tile.models[k].bend29
+    if(!bend&&p.visibleRows[n]===matrix)continue
+    p.visibleRows[n]=bend?null:matrix
     if(n<p.dirty)p.dirty=n
     o.setMatrixAt(n,matrix);o.setColorAt(n,c)
+    if(bend){
+     // Shear the vertical axis only. The model root stays planted, the
+     // cached transform stays pristine, and no dynamic geometry is needed.
+     const data=o.instanceMatrix.array
+     data[n*16+4]+=.32*bend*tile.models[k].side29
+     data[n*16+5]-=.14*bend
+    }
     }
    }
   }
@@ -323,7 +395,7 @@ function world25(){
     a.clearUpdateRanges();a.addUpdateRange(dirty*a.itemSize,(o.count-dirty)*a.itemSize);a.needsUpdate=true
    }
   }
-  wind27.value=elapsed;waterClock.value=elapsed
+  wind27.value=gustClock29(elapsed);waterClock.value=elapsed
   bootShadow.value.set(people[0].x,people[0].z,people[1]?.x??100,people[1]?.z??100)
  }
  return {trees:()=>treeList,select,active}

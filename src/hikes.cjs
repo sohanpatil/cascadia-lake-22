@@ -113,6 +113,21 @@ function tests(){
  keys.add('KeyZ');step()
  assert.equal(player.assists,1);assert.equal(people[1].slide,0)
  assert.equal(player.assist23.kind,'catch')
+ const freshCost=100-player.energy
+ step(17)
+ assert(player.assist23.progress29>.4&&player.assist23.progress29<.6)
+ assert.equal(player.assist23.progress29,people[1].assist23.progress29)
+ step(27);assert.equal(player.assist23,null);assert.equal(player.assists,1)
+ launch(1);player.x=0;people[1].x=.66
+ Object.assign(player,{health:65,cap:80,energy:80,exertion:.82})
+ Object.assign(people[1],{slide:1,window:1,slideTime:.5})
+ keys.add('KeyZ');step()
+ assert.equal(player.assists,1)
+ assert(80-player.energy>freshCost)
+ launch(1);player.x=-.69;people[1].x=.69
+ Object.assign(people[1],{slide:1,window:1,slideTime:.5})
+ keys.add('KeyZ');step();assert.equal(player.assists,0)
+ console.log('Shared pull timing, independent injuries and reach limit passed')
  launch(1,78)
  const ledge=ledge22(0,-78)
  people[1].x=ledge.x;player.x=ledge.x-.72
