@@ -123,6 +123,10 @@ button{transition:background .14s,color .14s}
 #ui .weight28{display:block;width:66px;height:2px;background:#fff7;border-radius:2px;position:relative}
 #ui .weight28:before{content:'';position:absolute;left:50%;top:-3px;height:8px;border-left:1px solid white}
 #ui .weight28 i{position:absolute;left:50%;top:-3px;margin-left:-4px;border-radius:50%;width:8px;height:8px;background:var(--point);box-shadow:0 1px 4px #07130f}
+#listen34{display:flex;align-items:center;gap:6px;margin:9px 0;flex-wrap:wrap}
+#listen34 button,#listen34 a{width:auto;flex:1 1 auto;white-space:nowrap;padding:9px 8px;border:1px solid #dee8cd42;border-radius:8px;font-weight:600;font-family:inherit;font-size:13px;color:#e5ecdf;background:#132e28;text-align:center;text-decoration:none;margin:0}
+#listen34 [aria-pressed=true]{color:#ffd492;border-color:#ffd49288}
+#listen34 a:hover,#listen34 button:hover{background:#295146}
 #hudRail27{height:2px;position:absolute;inset:0 0 auto;background:#f9ebdd29}
 #hudRail27 i{display:block;background:var(--amber);height:100%;transform-origin:left;transform:scaleX(0)}
 #vitals27{display:grid;grid-auto-flow:column;gap:10px;margin:0 0 16px;color:#d2e2d8;font-size:12px}
@@ -222,6 +226,7 @@ def modify(main,save,head):
     guide=guide.replace(pad,'')+'<div id="partyHint" class="sub"></div><div id="auto27" class="sub"></div>'
     pause=f'''<section id="pause" hidden>{aside('pause')}<div class="panel">
     <h2>Paused</h2><div class="sub" id="conditions28"></div><div id="vitals27"></div><button class="main" id="resume">Resume　 Esc</button>
+    <div id="listen34"><button id="hud34" title="Toggle trail HUD (H)">HUD</button><button id="mix34" title="Lower trail sounds for background music">Music mix</button><a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Spotify in a new tab">Spotify ↗</a></div>
     <button id="save23">Save hike</button><div id="saved23" role="status"></div>
     {fold('Controls','key',keys+'<div id="team27"></div>'+pad,'controls27')}
     {fold('Field guide','guide',guide,'tips27')}
@@ -250,6 +255,8 @@ if(document.documentElement&&document.querySelector('#packFill27')){
  const put=(id,s)=>{const n=el(id);if(n.last27!==s){n.last27=s;n.innerHTML=s}}
  const menu=el('start')
  const pausePanel=el('pause')
+ el('hud34').onclick=()=>preferences34('KeyH')
+ el('mix34').onclick=()=>preferences34('MusicMix')
  for(const root of [menu,pausePanel]){
   root.querySelectorAll('details.fold27').forEach(d=>{
    d.addEventListener('toggle',()=>{
@@ -323,6 +330,7 @@ if(document.documentElement&&document.querySelector('#packFill27')){
   if(locker.open)locker.close()
   if(next==='pause'){
    const distance=-Math.max(...people.map(p=>p.z))
+   preferences34()
    pauseTravel33(distance)
    setText('conditions28',weather.clock26+'  ·  '+Math.round(weather.temp26)+' °C  ·  '+weather.forecast28)
    put('cameraHelp31',(game===2?'':'Photo mode　 X　 ·　 ')+'Quick shot　 B'+(game===1?'　 ·　 Point　 5 / 0':''))

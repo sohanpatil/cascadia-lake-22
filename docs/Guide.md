@@ -68,15 +68,23 @@ Gamepad controls were checked with simulated inputs. Physical controllers remain
 
 Watch your shoulders and listen for a boot scraping. The amber dot follows your weight. It settles in the center and turns green when you brace.
 
+Press **H** on the trail or select **HUD** while paused to hide the forecast, meters and prompts. Press **H** again to restore them. In photo mode **H** only changes who appears in the picture.
+
+If your playlist is already playing, leave it running. Turn on **Music mix** in the pause menu to soften wind, water and rain while keeping footfalls and slips audible. Trailward remembers both settings. **M** mutes all game sounds.
+
+On Mac, **Resume Spotify** asks Spotify to play its current queue. macOS may ask for permission the first time. If Spotify is closed, **Open Spotify** launches it. The browser version links to the web player.
+
 The rain countdown uses minutes and seconds of play. It stops on pause. Open the pause menu for the trail clock and temperature.
 
 When rain starts, listen for it to soften under the cedars. The canopy slows how fast your jacket soaks through. You can dry off there while you catch your breath. Each hiker gets their own cover, even on the same stretch of trail.
+
+Rain takes grip away from rocks and exposed roots before you see puddles. A hard climb or low energy makes a poor landing more likely to turn into a slip. Stop to catch your breath or eat to restore energy. Injuries make rough footing harder even after a rest.
 
 Water keeps collecting after a shower. Look for puddles in the tread and watch the creek rise beneath the planks. The crossing can stay slippery after the rain lets up. Fog can shorten the view across the lake and the open traverse.
 
 **Hold brace** to slow down before wet rock or to scramble up a ledge. If you skid, keep holding to plant your poles. To recover with a step, tap the direction opposite the slip. For example, if Orange slides left, tap **E**.
 
-After a fall, release the movement keys and press again to get moving. An injury can reduce health, speed and maximum energy for the rest of the hike.
+After a fall, release the movement keys and press again to get moving. A fall at speed or on a slick log can hurt more. Lost health lowers your speed and maximum energy for the rest of the hike.
 
 Point with **5** for Orange or **0** for Blue in Expedition. Look toward the spot first. If your partner lands hard, stop within a metre and hold **Z** for Orange or **N** for Blue as they start to rise. Pulling them up costs energy and leaves their injuries in place.
 

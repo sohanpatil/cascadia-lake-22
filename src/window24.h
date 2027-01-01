@@ -139,6 +139,32 @@ static void drawMap25(double d,double hover,BOOL movable){
 }
 
 static BOOL help27=false;
+static BOOL spotifyRunning34(){
+ return [NSRunningApplication runningApplicationsWithBundleIdentifier:@"com.spotify.client"].count>0;
+}
+static void spotify34(){
+ // Explicit pause-menu action only. Play is idempotent for an active queue.
+ if(spotifyRunning34()){
+  NSDictionary *error=nil;
+  NSAppleScript *resume=[[NSAppleScript alloc] initWithSource:@"with timeout of 2 seconds\n tell application id \"com.spotify.client\" to play\nend timeout"];
+  [resume executeAndReturnError:&error];
+  if(!error)return;
+ }
+ NSWorkspace *workspace=NSWorkspace.sharedWorkspace;
+ [workspace openURL:[workspace URLForApplicationWithBundleIdentifier:@"com.spotify.client"]?:[NSURL URLWithString:@"https://open.spotify.com/"]];
+}
+static NSRect actionRect34(int i, CGFloat w){
+ CGFloat width=w-393;
+ if(i>=2&&i<=5){
+  CGFloat half=(width-6)*.5;
+  return NSMakeRect(367+(i%2)*(half+6),74+40*(1+i/2),half,35);
+ }
+ return NSMakeRect(367,74+40*(i<2?i:i-2),width,35);
+}
+static int pauseAction34(NSPoint pt,CGFloat w){
+ for(int i=0;i<8;i++)if(NSPointInRect(pt,actionRect34(i,w)))return i;
+ return -1;
+}
 static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c){
  NSImage *im=[NSImage imageWithSystemSymbolName:symbol accessibilityDescription:nil];
  if(!im)return;
@@ -224,15 +250,17 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
     label25(k?@"Esc":@"Return",w-123,y+10,79,14,fg,NSFontWeightMedium,2);
    }
   }else if(paused&&!help27){
-   NSArray *actions=@[@"Resume",game==2?@"Timed run":[a[@"save"] boolValue]?@"Save hike":@"Save unavailable",@"Controls",[a[@"mute"] boolValue]?@"Sound off":@"Sound on",@"Trailhead"];
-   NSArray *keycaps=@[@"Esc",game==2?@"":@"S",@"?",@"M",@"R"];
-   NSArray *icons=@[@"play.fill",@"flag.fill",@"gamecontroller.fill",@"speaker.wave.2.fill",@"arrow.counterclockwise"];
-   for(int k=0;k<5;k++){
-    CGFloat y=74+49*k;unsigned fg=k?0xdbe7db:0x132b28;
-    fill25(367,y,w-393,41,8,k?0x1a3131:0xffbf78);
-    glyph27(icons[k],382,y+11,18,fg);
-    label25(actions[k],413,y+9,153,16,fg,NSFontWeightSemibold);
-    label25(keycaps[k],w-123,y+10,79,14,fg,NSFontWeightMedium,2);
+   NSArray *actions=@[@"Resume",game==2?@"Timed run":[a[@"save"] boolValue]?@"Save hike":@"Save unavailable",@"Controls",[a[@"hudOff"] boolValue]?@"HUD off":@"HUD on",[a[@"mute"] boolValue]?@"Sound off":@"Sound on",[a[@"mix"] boolValue]?@"Music mix on":@"Music mix off",spotifyRunning34()?@"Resume Spotify":@"Open Spotify",@"Trailhead"];
+   NSArray *keycaps=@[@"Esc",game==2?@"":@"S",@"?",@"H",@"M",@"",@"",@"R"];
+   NSArray *icons=@[@"play.fill",@"flag.fill",@"gamecontroller.fill",@"eye",@"speaker.wave.2.fill",@"slider.horizontal.3",@"music.note",@"arrow.counterclockwise"];
+   for(int k=0;k<8;k++){
+    NSRect r=actionRect34(k,w);
+    CGFloat x=r.origin.x,y=r.origin.y,width=r.size.width;
+    unsigned fg=k?0xdbe7db:0x132b28;
+    fill25(x,y,width,r.size.height,7,k?0x1a3131:0xffbf78);
+    glyph27(icons[k],x+10,y+9,16,fg);
+    label25(actions[k],x+33,y+7,width-39,14,fg,NSFontWeightSemibold);
+    label25(keycaps[k],x+width-47,y+8,36,12,fg,NSFontWeightMedium,2);
    }
   }else if(paused){
    label25(@"CONTROLS",367,74,w-393,11,0xf3bc82,NSFontWeightBold);
@@ -281,7 +309,7 @@ static void updateHUD25(NSDictionary *a){
  BOOL canSeek=[state isEqual:@"pause"]&&mode25!=2&&[a[@"canSeek33"] boolValue];
  if(!canSeek)clearSeek33(panels25[4]);
  if([state isEqual:@"play"]&&[a[@"hide"] boolValue]){
-  for(int i=0;i<5;i++)updatePanel25(i,nil);
+  help27=false;for(int i=0;i<5;i++)updatePanel25(i,nil);
   return;
  }
  BOOL active=[state isEqual:@"play"];NSArray *players=list25(a[@"players"]);NSArray *shared=list25(a[@"shared"]);
@@ -322,7 +350,7 @@ static void updateHUD25(NSDictionary *a){
   NSString *ranking=leg==0?[NSString stringWithFormat:@"Orange    %@",score(a[@"raceScore"])]:[NSString stringWithFormat:@"Orange    %@       Blue    %@",score(a[@"firstScore"]),score(a[@"raceScore"])];
   log=[NSString stringWithFormat:@"%@\nIncludes five seconds per fall.\n\n%@",ranking,stats[0]];
  }
- updatePanel25(4,@{@"canSeek":@(canSeek),@"conditions":str25(a[@"conditions28"]),@"d":dist,@"time":time,@"vitals":[vitals componentsJoinedByString:@"     "],@"save":a[@"canSave27"]?:@NO,@"mute":a[@"muted27"]?:@NO,@"state":state,@"game":@(mode25),@"summary":str25(a[@"summary"]),@"msg":msg,@"log":log,@"finished":a[@"finished"]?:@NO,@"leg":@(leg)});
+ updatePanel25(4,@{@"hudOff":a[@"hudOff34"]?:@NO,@"mix":a[@"musicMix34"]?:@NO,@"canSeek":@(canSeek),@"conditions":str25(a[@"conditions28"]),@"d":dist,@"time":time,@"vitals":[vitals componentsJoinedByString:@"     "],@"save":a[@"canSave27"]?:@NO,@"mute":a[@"muted27"]?:@NO,@"state":state,@"game":@(mode25),@"summary":str25(a[@"summary"]),@"msg":msg,@"log":log,@"finished":a[@"finished"]?:@NO,@"leg":@(leg)});
 }
 static void hudInput25(napi_env env,napi_value v){
  size_t n=0;
@@ -568,11 +596,12 @@ METHOD(events24)
    if(e.type==NSEventTypeLeftMouseDown&&NSPointInRect([panel convertPoint:e.locationInWindow fromView:nil],panel.bounds)){
     NSPoint pt=[panel convertPoint:e.locationInWindow fromView:nil];
     if(help27){help27=false;[panel setNeedsDisplay:YES];continue;}
-    int row=floor((pt.y-74)/49.);
-    if(pt.x>=367&&pt.x<=panel.bounds.size.width-26&&row>=0&&row<5&&pt.y-74-49*row<=41){
+    int row=pauseAction34(pt,panel.bounds.size.width);
+    if(row>=0){
      if(row==2){help27=true;[panel setNeedsDisplay:YES];continue;}
+     if(row==6){spotify34();continue;}
      if(row==1&&(mode25==2||![panel.data[@"save"] boolValue]))continue;
-     NSString *key=@[@"Escape",@"KeyS",@"",@"KeyM",@"KeyR"][row];
+     NSString *key=@[@"Escape",@"KeyS",@"",@"KeyH",@"KeyM",@"MusicMix",@"",@"KeyR"][row];
      keyDown25(key,edges);keyUp25(key,edges);continue;
     }
    }

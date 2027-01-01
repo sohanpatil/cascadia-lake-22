@@ -55,7 +55,7 @@ const pilot=game.eval(`() =>{
  pitch=phase<6?.58*Math.sin(phase*Math.PI/6):0
  return wanted
 }`)
-const lensTitle=game.eval('()=>lens31.active?lens31.hints():null')
+const lensTitle=game.eval('()=>lens31.active?lens31.hints():hide&&state==="play"?"Trailward    /    Lake 22":null')
 let prev=[],last=performance.now(),start=last,frame=0,mark=60,times=[],d=Number(process.argv.find(v=>v.startsWith('--at='))?.slice(5)||0)
 if(!Number.isFinite(d)||d<0||d>=10200)throw Error('Start must be in 0–10199 m')
 if(!live.start(d,opts.resume))process.exit(29)

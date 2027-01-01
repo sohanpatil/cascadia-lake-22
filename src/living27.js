@@ -50,7 +50,7 @@ function ravens27(T,scene){
  geo.setIndex(idx)
  const birds=new T.Mesh(geo,new T.MeshBasicMaterial({color:0x263338,side:T.DoubleSide}))
  birds.name='Ravens';birds.frustumCulled=false;scene.add(birds)
- let last=-1,anchor=0,level=0
+ let last=-1,anchor=0
  const perBird=idx.length/2
  let x,y,z,s,k,roll,sweep
  function pt(i,u,v,w){pos.setXYZ(k+i,x+s*u,y+v+roll*w,z+s*w+sweep*u)}
@@ -58,8 +58,8 @@ function ravens27(T,scene){
  return (d,seconds)=>{
   const flight=Math.floor(seconds/79),local=flightTime29(seconds),count=flight%3===1?1:2
   if(local<0){birds.visible=false;last=-1;return}
-  if(flight!==last||Math.abs(d-anchor)>200||seconds===0){
-   last=flight;anchor=d+13+3*Math.cos(flight*5.3);level=grade(-anchor)
+  if(flight!==last||Math.abs(d-anchor)>50||seconds===0){
+   last=flight;anchor=d+16-Math.cos(flight*5.3)
    geo.setDrawRange(0,perBird*count)
   }
   // Keep the material ready on the first frame for both native and browser.
@@ -67,11 +67,12 @@ function ravens27(T,scene){
   if(!birds.visible)return
   s=ravenDirection29[flight%5];sweep=-.17+.09*Math.sin(flight*4)
   for(let b=0;b<count;b++){
-   const t=local-.61*b,phase=t*21.4+b,beat=Math.max(0,Math.min(1,1.4*Math.cos(1.8*t+flight)+.6))
+   const t=local-.61*b,phase=t*21.4+b,beat=Math.max(0,Math.min(1,1.4*Math.cos(1.8*(t-5.26)+flight)+.6))
    k=b*26
-   x=path(-anchor)+s*(7.6*t-40)
-   y=level+6.4+1.3*b+1.26*Math.sin(t*.81)+.53*t+1.4*Math.sin(3.57*flight)
-   z=-anchor+t*7.6*sweep-b*3
+   z=-anchor+(t-5.26)*7.6*sweep-b*2
+   x=path(z)+s*(7.6*t-40)
+   // Dip through the gap over the trail and climb back above the canopy.
+   y=grade(z)+2.3+.64*b+.34*(t-5.26)**2+.3*Math.sin(t*1.6+flight)
    roll=.26*Math.sin(t*1.81)
    const flap=.08+beat*.61*Math.sin(phase)
    pt(0,.37,0,0);pt(1,.09,.09,0);pt(2,.04,0,-.088);pt(3,.085,-.084,0);pt(4,.04,0,.088)

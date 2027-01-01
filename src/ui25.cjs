@@ -14,7 +14,7 @@ function bind(host,opt){
    const write=localStorage.setItem.bind(localStorage)
    localStorage.initial25=true
    localStorage.setItem=(key,text)=>{
-    if(key.startsWith('journal30-'))return write(key,text)
+    if(!key.startsWith('lake22-full25-'))return write(key,text)
     const data=JSON.parse(text)
     data.loadout25={packs:packs.flat(),team:teamKit.slice(),shoes:shoes25.slice()}
     write(key,JSON.stringify(data))
@@ -55,7 +55,7 @@ function bind(host,opt){
   tracking=false
  }`)
  const hud=host.eval(`()=>({
-  canSeek33:state==='pause'&&game!==2&&canSeek33(),
+  hudOff34:hide,musicMix34,canSeek33:state==='pause'&&game!==2&&canSeek33(),
   state,game,leg,hide:hide||lens31.active,d:-Math.max(...people.map(p=>p.z)),limit:LENGTH21,time:clockString(elapsed),weather:[el('weather').textContent,weather.forecast28].filter(Boolean).join(' · '),
   conditions28:weather.clock26+'   '+Math.round(weather.temp26)+' °C',canSave27:!el('save23').disabled,muted27:!!trailAudio.muted,sheltered,shared:game===1?shared:[],msg:state==='pause'?el('saved23').textContent||'':'',
   firstScore:Number.isFinite(raceResult)?raceResult/60:null,

@@ -166,6 +166,10 @@ button{transition:background .14s,color .14s}
 #ui .weight28{display:block;width:66px;height:2px;background:#fff7;border-radius:2px;position:relative}
 #ui .weight28:before{content:'';position:absolute;left:50%;top:-3px;height:8px;border-left:1px solid white}
 #ui .weight28 i{position:absolute;left:50%;top:-3px;margin-left:-4px;border-radius:50%;width:8px;height:8px;background:var(--point);box-shadow:0 1px 4px #07130f}
+#listen34{display:flex;align-items:center;gap:6px;margin:9px 0;flex-wrap:wrap}
+#listen34 button,#listen34 a{width:auto;flex:1 1 auto;white-space:nowrap;padding:9px 8px;border:1px solid #dee8cd42;border-radius:8px;font-weight:600;font-family:inherit;font-size:13px;color:#e5ecdf;background:#132e28;text-align:center;text-decoration:none;margin:0}
+#listen34 [aria-pressed=true]{color:#ffd492;border-color:#ffd49288}
+#listen34 a:hover,#listen34 button:hover{background:#295146}
 #hudRail27{height:2px;position:absolute;inset:0 0 auto;background:#f9ebdd29}
 #hudRail27 i{display:block;background:var(--amber);height:100%;transform-origin:left;transform:scaleX(0)}
 #vitals27{display:grid;grid-auto-flow:column;gap:10px;margin:0 0 16px;color:#d2e2d8;font-size:12px}
@@ -300,6 +304,7 @@ button{transition:background .14s,color .14s}
         <div class="base27"><div class="range27">Lake 22　 /　 Washington</div><h1>Catch Twenty-Two</h1><div class="rail27"><i id="pauseFill27"></i><input id="rail33" type="range" min="0" max="10199" step="1" aria-label="Move along Lake 22"></div>
 <div id="travel33"><output id="where33" for="rail33"></output><div id="confirm33" hidden><button id="move33"></button><button id="cancel33">Cancel</button></div></div><div id="pauseRoute"></div></div></aside><div class="panel">
     <h2>Paused</h2><div class="sub" id="conditions28"></div><small id="cameraHelp31"></small><div id="vitals27"></div><button class="main" id="resume">Resume　 Esc</button>
+    <div id="listen34"><button id="hud34" title="Toggle trail HUD (H)">HUD</button><button id="mix34" title="Lower trail sounds for background music">Music mix</button><a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Spotify in a new tab">Spotify ↗</a></div>
     <button id="save23">Save hike</button><div id="saved23" role="status"></div>
     <details class="fold27" id="controls27"><summary><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M2 5h20v14H2zM5 9h1M10 9h1M15 9h1M18 9h1M6 14h12"/></svg>Controls</summary><div class="stat">Move along trail <span>W A S D</span></div><div class="stat">Hurry / safe walk <span>Shift / Space</span></div><div class="stat">Balance left / right <span>Q / E</span></div><div class="stat">Eat / drink <span>1 / 2</span></div><div class="stat">Look around <span>Drag or arrows</span></div>
 <div class="stat">Field of view <span>Scroll or − / +</span></div><div class="stat">Reset view / toggle HUD <span>C / H</span></div>
@@ -1405,6 +1410,10 @@ function makeHiker(scene,blue=false) {
     const kind=falling?player?.fallKind:null;
     const seated=kind==='back', lateralFall=kind==='side', trip=kind==='trip', kneel=kind==='knee';
     const grounded=seated||lateralFall;
+    // A second missed recovery on the same terrain can be arrested by
+    // one arm instead of both. The saved fall count makes this reproducible
+    // across a resume and leaves the two race attempts on equal terms.
+    const oblique34=falling&&player?.slips>0&&player.slips%2===0;
     const hurt=player?.hurtSide===-1?-1:1;
     const walkingPose=!falling&&!action;
     // Preview objects are rebuilt by the menu. Only changes in actual
@@ -1540,7 +1549,8 @@ function makeHiker(scene,blue=false) {
         L.caught={p:from,heading,pitch:reset?L.start.pitch:L.boot.rotation.x,bank:reset?0:L.boot.rotation.z};
         // The rear toe catches, then the opposite foot takes a short emergency stride.
         const hold=!seated&&rear&&p.z>.135&&p.z<.43&&p.x*side>.042&&Math.abs(p.x)<.235;
-        const reach=seated?(rear?.233:.414):lateralFall?(rear?-.193:.276):rear?-.274:kneel?.372:.524;
+        const reach=oblique34?(seated?(rear?.394:.15):lateralFall?(rear?-.265:.39):rear?-.248:trip?.406:.462):
+          seated?(rear?.233:.414):lateralFall?(rear?-.193:.276):rear?-.274:kneel?.372:.524;
         L.drop=hold?contact(from.x,from.z,heading):foothold(L.s,reach);
         L.returnTo=rear&&seated?foothold(L.s,-.137):rear?L.drop:foothold(L.s,.22);
         L.hold=hold;L.landed=false;L.returned=false;
@@ -1550,10 +1560,11 @@ function makeHiker(scene,blue=false) {
       tumble.time=f;advance=0;
       for(const L of limbs){
         const rear=L.s===tumble.side;
-        const place=rear?ramp(0,.166):ramp(.071,.264),back=rear?(seated?ramp(.639,.813):0):ramp(.79,.965);
+        const place=oblique34?(rear?ramp(.013,.209):ramp(.025,.186)):rear?ramp(0,.166):ramp(.071,.264);
+        const back=rear?(seated?ramp(.639,.813):0):ramp(.79,.965);
         const A=back>0?L.drop:L.caught,B=back>0?L.returnTo:L.drop,q=back>0?back:place;
         const p=A.p.clone().lerp(B.p,q);
-        p.y+=Math.sin(pi*q)*(L.hold?0:rear?.045:back>0?.086:.122);
+        p.y+=Math.sin(pi*q)*(L.hold?0:oblique34&&seated&&!back?.019:rear?.045:back>0?.086:.122);
         p.y=Math.max(p.y,ground(p.x,p.z)+.004);
         L.start={p,heading:A.heading+angle(B.heading-A.heading)*q,pitch:A.pitch+(B.pitch-A.pitch)*q,bank:A.bank+(B.bank-A.bank)*q};
         if((place===1&&!L.landed)||(back===1&&!L.returned)){
@@ -1937,7 +1948,8 @@ function makeHiker(scene,blue=false) {
       // remains fixed in world space through push-off.
       const push=ease(clamp((local.z-.10)/.215,0,1))*moving*(movingFoot?1-ease(clamp(t*3,0,1)):1);
       const dropHeel=falling&&!grounded&&L.s===struck?ramp(.12,.331)*(1-ramp(.625,.91)):0;
-      const angleX=(pitch+roll-.401*push)*(1-dropHeel)-1.16*dropHeel+(seated?.33*down:0);
+      const heelRock34=seated?(oblique34&&L.s!==struck?.09:.33)*down:0;
+      const angleX=(pitch+roll-.401*push)*(1-dropHeel)-1.16*dropHeel+heelRock34;
       local.y+=lift+Math.max(0,-roll)*.09;
       const toe=.167+.031*dropHeel;
       const pivot=toe*(Math.cos(angleX)-Math.cos(pitch+roll));
@@ -2001,7 +2013,13 @@ function makeHiker(scene,blue=false) {
         }
       }
       L.priorSole=world(local.x-pivot*Math.sin(heading),-local.z+pivot*Math.cos(heading));
-      if(seated)local.y+=.026*down;
+      // A skidding boot rolls about its heel, not its toe. Restore the
+      // rear sole over the terrain after applying the ordinary toe pivot.
+      if(seated){
+        const heelZ=.08*Math.cos(angleX);
+        const heelY=floor(local.x+Math.sin(heading)*heelZ,local.z+Math.cos(heading)*heelZ);
+        local.y=Math.max(local.y,heelY+.08*Math.sin(angleX)+.004);
+      }
       L.lastLift=local.y+y;
       L.boot.position.copy(local);
       L.boot.rotation.set(angleX,heading,bank,'YXZ');
@@ -2116,7 +2134,8 @@ function makeHiker(scene,blue=false) {
       // A backward skid lands on the seat; on an oblique spill the outer
       // hip takes the weight. Sample and freeze the resting point at impact.
       if(!tumble.rest){
-        const rx=struck*(seated?.034:.217),rz=seated?.262:.092;
+        const rx=struck*(seated?(oblique34?.152:.034):.217);
+        const rz=seated?(oblique34?.192:.262):oblique34?.052:.092;
         tumble.rest=V(rx,Math.max(floor(rx,rz),floor(rx+.065*struck,rz))+(seated?.158:.199),rz);
       }
       pelvis.position.lerp(tumble.rest,down);
@@ -2176,12 +2195,19 @@ function makeHiker(scene,blue=false) {
     body.rotation.x-=.079*skid+.245*foreLoad+.097*braceStop+.126*catchWeight+.153*stumble;
     if(falling){
       const pushUp=Math.sin(pi*ramp(.548,.901));
-      const pitch=seated?.418:lateralFall?-.28:kneel?-.564:trip?-1.36:-1.18;
+      // Rotate into the planted hand, then unwind before the assisted
+      // lift. A buckled knee now has a one-palm catch, a sideways spill
+      // can pitch forward, and a heel skid can settle on one hip.
+      const sweep34=oblique34?ramp(.096,.336)*(1-ramp(.49,.739)):0;
+      const pitch=oblique34?(seated?.195:lateralFall?-.864:kneel?-1.433:-1.226):
+        seated?.418:lateralFall?-.28:kneel?-.564:trip?-1.36:-1.18;
       body.rotation.x+=(seated?.24:trip?-.42:-.184)*flail;
       body.rotation.x+=(pitch+(seated?.093:-.087)*shock-body.rotation.x)*down;
       body.rotation.x+=(seated?-.56:lateralFall?-.304:.113)*pushUp;
       body.rotation.y+=struck*((lateralFall?.427:trip?.098:.264)*catchArm-.189*flail);
       body.rotation.z-=struck*((lateralFall?.883:seated?.094:trip?.103:.208)*down+.124*flail);
+      body.rotation.y+=struck*(seated?.422:lateralFall?-.366:trip?.357:-.457)*sweep34;
+      body.rotation.z+=struck*(lateralFall?.33:seated?-.362:-.301)*sweep34;
       pelvis.rotation.y+=struck*.116*down;
       if(lateralFall)pelvis.rotation.z-=struck*.44*down;
     }
@@ -2454,7 +2480,7 @@ function makeHiker(scene,blue=false) {
         const catchSide=s===struck;
         const bx=pelvis.position.x+s*(lateralFall?.55:seated?.389:.414);
         const bz=pelvis.position.z+(seated?.327:lateralFall?-.324:trip?-.673:-.608);
-        const planting=!kneel&&(catchSide||trip||seated);
+        const planting=oblique34?catchSide:!kneel&&(catchSide||trip||seated);
         const bracePoint=L.braceGrip||V(bx,floor(bx,bz)+.059,bz);
         if(planting&&!L.braceGrip&&f>.286){
           // Choose a reachable palm contact once. The shoulders can then
@@ -2470,7 +2496,11 @@ function makeHiker(scene,blue=false) {
           else bracePoint.lerp(V(bx,floor(bx,bz)+.059,bz),1-ramp(.286,.344));
         }
         const reachPoint=planting?bracePoint:shoulder.clone().add(V(.355*s,-.114,-.281));
-        if(kneel)reachPoint.copy(shoulder).add(V(s*.131,-.396,catchSide?-.313:-.094));
+        if(oblique34&&!catchSide){
+          // The free pole sweeps clear of the loaded shoulder, then
+          // lowers in time to push off or take the partner's hand.
+          reachPoint.copy(shoulder).add(V(s*.427,.19-.42*ramp(.32,.585),seated?-.29:.182));
+        }else if(kneel&&!planting)reachPoint.copy(shoulder).add(V(s*.131,-.396,catchSide?-.313:-.094));
         wrist.x+=s*.19*flail;
         wrist.y+=.16*flail;
         const plantWeight=planting?ramp(catchSide?.055:.101,catchSide?.297:.342)*(1-ramp(catchSide?.61:.56,.816)):catchArm;
@@ -2944,7 +2974,8 @@ const trailAudio=window.trailAudio=(()=>{
   if(!ctx)return
   clearTimeout(timer)
   const t=ctx.currentTime
-  api.master.gain.setTargetAtTime(active?1:0,t,.014)
+  // Only the game bus changes. Leave system volume and external playback alone.
+  api.master.gain.setTargetAtTime(active?(typeof musicMix34!=='undefined'&&musicMix34 ? .56 : 1):0,t,.014)
   if(active){
    ctx.resume().catch(()=>{});last=-1
   }else{
@@ -2972,6 +3003,8 @@ const trailAudio=window.trailAudio=(()=>{
   for(const [at] of falls25)flow=Math.max(flow,1/(1+((station25(-z)-at)/20)**2))
   const d=Math.abs(path(z)+5.7*side-x),water=.016+.19*flow+.071*lake+.034/(1+.069*d*d),rain=.216*Math.sqrt(wet)
   const aim=(a,v)=>a.setTargetAtTime(v,last,.17)
+  // Give footsteps and recovery cues more room than wind and running water.
+  const bed34=typeof musicMix34!=='undefined'&&musicMix34 ? .46 : 1
   if(elapsed<lastClock29){lastCall27=-1;lastBird29=-1}
   lastClock29=elapsed
   const flight=Math.floor(elapsed/79),phase27=flightTime29(elapsed)
@@ -2991,8 +3024,8 @@ const trailAudio=window.trailAudio=(()=>{
   }
   const wind=gustClock29(elapsed)
   const gust27=.93+.15*Math.sin(wind*.62+z*.11)+.12*Math.sin(wind*.24)
-  aim(beds[0].level,rain*gust27);aim(beds[1].level,rain*.73)
-  aim(beds[2].level,water);aim(beds[3].level,water*.56)
+  aim(beds[0].level,rain*gust27*bed34);aim(beds[1].level,rain*.73*bed34)
+  aim(beds[2].level,water*bed34);aim(beds[3].level,water*.56*bed34)
   aim(beds[2].pan,limit(side*right*.61+forward*.28));aim(beds[3].pan,side*right*.22-forward*.45)
  }
  function position(p){return ((p.x-x)*right-(p.z-z)*forward)*.35}
@@ -6816,7 +6849,7 @@ function ravens27(T,scene){
  geo.setIndex(idx)
  const birds=new T.Mesh(geo,new T.MeshBasicMaterial({color:0x263338,side:T.DoubleSide}))
  birds.name='Ravens';birds.frustumCulled=false;scene.add(birds)
- let last=-1,anchor=0,level=0
+ let last=-1,anchor=0
  const perBird=idx.length/2
  let x,y,z,s,k,roll,sweep
  function pt(i,u,v,w){pos.setXYZ(k+i,x+s*u,y+v+roll*w,z+s*w+sweep*u)}
@@ -6824,8 +6857,8 @@ function ravens27(T,scene){
  return (d,seconds)=>{
   const flight=Math.floor(seconds/79),local=flightTime29(seconds),count=flight%3===1?1:2
   if(local<0){birds.visible=false;last=-1;return}
-  if(flight!==last||Math.abs(d-anchor)>200||seconds===0){
-   last=flight;anchor=d+13+3*Math.cos(flight*5.3);level=grade(-anchor)
+  if(flight!==last||Math.abs(d-anchor)>50||seconds===0){
+   last=flight;anchor=d+16-Math.cos(flight*5.3)
    geo.setDrawRange(0,perBird*count)
   }
   // Keep the material ready on the first frame for both native and browser.
@@ -6833,11 +6866,12 @@ function ravens27(T,scene){
   if(!birds.visible)return
   s=ravenDirection29[flight%5];sweep=-.17+.09*Math.sin(flight*4)
   for(let b=0;b<count;b++){
-   const t=local-.61*b,phase=t*21.4+b,beat=Math.max(0,Math.min(1,1.4*Math.cos(1.8*t+flight)+.6))
+   const t=local-.61*b,phase=t*21.4+b,beat=Math.max(0,Math.min(1,1.4*Math.cos(1.8*(t-5.26)+flight)+.6))
    k=b*26
-   x=path(-anchor)+s*(7.6*t-40)
-   y=level+6.4+1.3*b+1.26*Math.sin(t*.81)+.53*t+1.4*Math.sin(3.57*flight)
-   z=-anchor+t*7.6*sweep-b*3
+   z=-anchor+(t-5.26)*7.6*sweep-b*2
+   x=path(z)+s*(7.6*t-40)
+   // Dip through the gap over the trail and climb back above the canopy.
+   y=grade(z)+2.3+.64*b+.34*(t-5.26)**2+.3*Math.sin(t*1.6+flight)
    roll=.26*Math.sin(t*1.81)
    const flap=.08+beat*.61*Math.sin(phase)
    pt(0,.37,0,0);pt(1,.09,.09,0);pt(2,.04,0,-.088);pt(3,.085,-.084,0);pt(4,.04,0,.088)
@@ -6957,11 +6991,34 @@ Array.from(el('playtype').children).forEach((b,i)=>b.onclick=()=>{
  game=i;pick(0)
 })
 Array.from(el('modes').children).forEach((b,i)=>b.onclick=()=>{mode=i;updatePack()})
+// One device preference per edition, shared across hikes and modes.
+let musicMix34=false
+try{
+ const prefs=JSON.parse(localStorage.getItem('trailward-view34'))
+ hide=prefs?.hide===true
+ musicMix34=prefs?.music===true
+}catch{}
+function preferences34(key){
+ if(key==='KeyH')hide=!hide
+ if(key==='MusicMix')musicMix34=!musicMix34
+ if(key){
+  try{localStorage.setItem('trailward-view34',JSON.stringify({hide,music:musicMix34}))}catch{}
+  el('ui').hidden=state!=='play'||hide||lens31.active
+ }
+ const hud=document.getElementById('hud34'),mix=document.getElementById('mix34')
+ if(hud?.setAttribute){
+  hud.textContent=hide?'HUD off':'HUD on'
+  hud.setAttribute('aria-pressed',String(!hide))
+  mix.textContent=musicMix34?'Music mix on':'Music mix off'
+  mix.setAttribute('aria-pressed',String(musicMix34))
+ }
+}
 function show(next){
  if(lens31.active)lens31.close()
  if(next!=='play')journal30.cancel()
  if(next==='pause')showChart21('pauseRoute',-Math.max(...people.map(q=>q.z)))
- state=next;trailAudio.change(next);keys.clear();drag=false;for(const q of people)releaseBrace(q)
+ state=next;if(next==='pause')preferences34()
+ trailAudio.change(next);keys.clear();drag=false;for(const q of people)releaseBrace(q)
  for(let [id,page] of [['start','pack'],['result','done'],['pause','pause']])el(id).hidden=page!==next
  el('ui').hidden=next!=='play'||hide
  document.activeElement?.blur()
@@ -6973,7 +7030,7 @@ function newPlayer(i){
  items.owner=i;items.layer26=layers26[i];return {id:i,layer26:layers26[i],hydration26:100,chill26:0,saturation18:0,rest21:0,origin25:0,shoe25:shoes25[i],exertion:0,resting:0,assists:0,assist23:null,scramble23:false,leadLeft20:game===1&&i===1,x,y:walk(x,0),z:0,yaw:-.36,yawRate:0,downhill20:0,stumbleClock20:0,stumbleDelay20:0,stumble20:0,stumbleSide20:0,phase:0,speed:0,fall:0,balance:1,items,bias:packBias(items),stopLoad:0,poleSupport:0,footing:null,footAge:0,hurtSide:0,fallKind:null,fallSide:0,health:100,cap:100,energy:100,elapsed:0,slips:0,slide:0,slideTime:0,braking:0,recover:0,catches:0,stepDist:0,stepY:walk(x,0),busy:0,peakLoad:mass(items),regroup:false,notice:'',until:0,info:'',arrived:false,damage:0,pose:0}
 }
 function setup(){
- shared=teamKit.slice();sheltered=false;timeBank=0;tracking=false;heading=x=z=speed=phase=look=pitch=fall=elapsed=0;yaw=-.36;balance=1;y=walk(0,0);finished=hide=false
+ shared=teamKit.slice();sheltered=false;timeBank=0;tracking=false;heading=x=z=speed=phase=look=pitch=fall=elapsed=0;yaw=-.36;balance=1;y=walk(0,0);finished=false
  people=game===1?[newPlayer(0),newPlayer(1)]:[newPlayer(leg)]
  player=people[0];clearTracks();footIndex=0;recenter()
 }
@@ -7110,6 +7167,7 @@ onkeydown=e=>{
  }
  if(k==='KeyB')return journal30.snap()
  if(k==='KeyV')return cycleDisplay18()
+ if((k==='KeyH'&&(state==='play'||state==='pause'))||(k==='MusicMix'&&state==='pause'))return preferences34(k)
  if(k==='KeyM')return trailAudio.toggle()
  if(k==='KeyR'&&(state==='pause'||state==='done'))return reset()
  if(k==='Escape')return togglePause()
@@ -7131,7 +7189,6 @@ onkeydown=e=>{
   }
  }
  keys.add(k)
- if(k==='KeyH'&&!people.some(p=>p.slide)){hide=!hide;el('ui').hidden=hide}
  if(k==='Digit1'||k==='Digit2')consume(k==='Digit1'?0:1)
  if(k==='KeyC')recenter()
  if(k==='Minus'||k==='Equal')zoom(k==='Minus'?3:-3)
@@ -7434,7 +7491,7 @@ function move(p,dt){
  const teammate=game===1?people[1-p.id]:null
  const locked=p.assist23?.role==='anchor'||fall>0||p.regroup||p.busy>0||p.energy<=0||p.arrived
  if(locked){speed=0;f=s=0;fall=max(0,fall-dt*(p.assist23?.kind==='stand'?1.25:1))}
- const a=Math.atan2(path(z-2)-path(z+2),4),m=Math.hypot(f,s),load=loadFrac(p.items),fatigue=clamp((36-p.energy)/36+.29*max(0,p.exertion-.28),0,1)
+ const a=Math.atan2(path(z-2)-path(z+2),4),m=Math.hypot(f,s),load=loadFrac(p.items),fatigue=clamp(max(0,(36-p.energy)/36)+.29*max(0,p.exertion-.28),0,1)
  p.packLoad29=load
  const injury=1-p.health/100,route=routes.at(x,z)
 
@@ -7456,7 +7513,12 @@ function move(p,dt){
   break
  }
  const slick31=log31*(.22+.78*weather.wet26)
- const grip=max(.18,foot.grip-.38*slick31)
+ // A film forms before pools fill and persists after the shower. Only
+ // reduce dry contacts, taking the larger of film and ponding losses.
+ const film34=max(weather.precip29||0,.78*(weather.runoff29||0))
+ const exposed34=foot.label==='Rock'||foot.label==='Exposed root'
+ const loss34=max(0,film34*(exposed34?.16:foot.label==='Packed soil'?.035:0)-.21*(p.pool29||0))
+ const grip=max(.18,foot.grip-.38*slick31-loss34)
  p.grip31=grip;p.cedar31=log31>.1
  const stress26=.034*p.saturation18*(p.layer26===2?1:.45)+.14*clamp((25-p.hydration26)/25,0,1)+.16*clamp((p.chill26-.35)/.65,0,1)
  const descent=clamp(-foot.descent*cos(yaw)-foot.cross*sin(yaw),-.8,.8)
@@ -7470,7 +7532,7 @@ function move(p,dt){
  // Short, deliberate steps with the loaded leg on a ledge. Treaded
  // surfaces bypass this penalty even when there is a large riser.
  const roughness=tread?0:clamp((abs(foot.cross)+abs(descent)-.2)*.53+(1-grip)*.34,0,1)
- const placement=climbing?(assisted?.84:.52):1-roughness*(brace?.19:.1)
+ const placement=climbing?(assisted?.84:.52):1-roughness*(brace?.19:.1)-.35*loss34
  const strideFactor20=stride20(p,dt,descent,load,grip,injury,brace,locked)*placement
  const target=m?(1-stress26)*foot.pace25*strideFactor20*((brace||p.recover>.42)?.84:p.slide?1.08:p.recover?1.47:rush&&fatigue<.6?2.54:1.47)*(1-.23*load)*(1-.36*fatigue)*(1-.52*injury)/route.effort:0
  // Turn with a planted support leg. A reversal sheds travel speed
@@ -7573,7 +7635,11 @@ function move(p,dt){
    let edge=tread||rock&&radius<1.55?0:max(0,abs(nx-path(nz))-.73)
    const loose=1-grip,down=max(0,descent)
    const cut=abs(p.yawRate)*hurry*.024
-   const risk=1.48*slick31*hurry+.007+.135*hurry+.115*edge+(wet?.085:0)+.048*fatigue+cut
+   // A tired or injured leg has less control on an awkward landing,
+   // even when the hiker is already too slow to incur a speed penalty.
+   const landing34=clamp(1.65*loose+.85*down+.4*roughness,0,1)
+   const weakness34=min(.065,.045*p.exertion+.036*injury+.024*fatigue)
+   const risk=1.48*slick31*hurry+.007+.135*hurry+.115*edge+(wet?.085:0)+.048*fatigue+cut+landing34*weakness34
    // The heavy pouch rotates with the torso. Project downhill onto its
    // local right axis, including the fore-aft grade on a side step.
    const bodyBank=foot.cross*cos(yaw)-foot.descent*sin(yaw)
@@ -7595,6 +7661,9 @@ function move(p,dt){
      trailAudio.cue(p,'slip');p.slideTime=p.window=[1.52,1.15,.92][mode]*(1-.085*fatigue-.045*injury-.075*p.exertion)
      p.stumbleClock20=p.stumble20=0
      p.fallSide=p.slide*(cos(yaw+a)<0?-1:1)
+     // The recovery window sheds speed and can carry us off the log.
+     // Remember the cause, but apply damage only after a missed catch.
+     p.slipImpact34=min(6,4*hurry+5*slick31)
      p.fallKind=descent>.22||stopping&&descent>.04?'back':abs(force)>.36?'side':impact>.025||entry>2.04?'trip':'knee'
      p.unlock=elapsed
     }
@@ -7610,7 +7679,7 @@ function move(p,dt){
  x=nx;z=nz;phase+=dist*Math.PI/.67*(climbing?1.22:1+.09*roughness);y+=(height-y)*(1-exp(-dt*15))
  if(balance===0&&z> -LENGTH21&&fall===0){
   fall=fallTime;balance=.01;speed=0;p.slips++;p.regroup=true
-  p.damage=Math.round([16,26,34][mode]+min(8,injury*10+5*slick31)+6*load+4*hurry+(wet?3:0))
+  p.damage=Math.round([16,26,34][mode]+min(10,min(8,injury*10)+(p.slipImpact34||0))+6*load+(wet?3:0))
   p.impact=false
  }
  if(fall>0&&!p.impact&&fall<=fallTime*.66){
@@ -7654,7 +7723,6 @@ function hike(dt){
  x=people.reduce((s,q)=>s+q.x,0)/people.length
  y=people.reduce((s,q)=>s+q.y,0)/people.length
  z=people.reduce((s,q)=>s+q.z,0)/people.length
- if(hide&&people.some(q=>q.energy<=0||q.fall||q.slide)){hide=false;el('ui').hidden=false}
  const isDuo=game===1
  el('msg').classList.toggle('risk',people.some(p=>p.slide))
  setText('msg',people.filter(q=>q.info).map(q=>(isDuo?names[q.id]+' · ':'')+q.info).join('　/　'))
@@ -7876,6 +7944,8 @@ if(document.documentElement&&document.querySelector('#packFill27')){
  const put=(id,s)=>{const n=el(id);if(n.last27!==s){n.last27=s;n.innerHTML=s}}
  const menu=el('start')
  const pausePanel=el('pause')
+ el('hud34').onclick=()=>preferences34('KeyH')
+ el('mix34').onclick=()=>preferences34('MusicMix')
  for(const root of [menu,pausePanel]){
   root.querySelectorAll('details.fold27').forEach(d=>{
    d.addEventListener('toggle',()=>{
@@ -7949,6 +8019,7 @@ if(document.documentElement&&document.querySelector('#packFill27')){
   if(locker.open)locker.close()
   if(next==='pause'){
    const distance=-Math.max(...people.map(p=>p.z))
+   preferences34()
    pauseTravel33(distance)
    setText('conditions28',weather.clock26+'  ·  '+Math.round(weather.temp26)+' °C  ·  '+weather.forecast28)
    put('cameraHelp31',(game===2?'':'Photo mode　 X　 ·　 ')+'Quick shot　 B'+(game===1?'　 ·　 Point　 5 / 0':''))

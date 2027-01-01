@@ -9,6 +9,14 @@
 int main(){
  @autoreleasepool{
   [NSApplication sharedApplication];
+  for(int i=0;i<8;i++){
+   NSRect r=actionRect34(i,714);
+   assert(pauseAction34(NSMakePoint(NSMidX(r),NSMidY(r)),714)==i);
+  }
+  assert(pauseAction34(NSMakePoint(600,168),714)==3);
+  assert(pauseAction34(NSMakePoint(600,207),714)==5);
+  assert(pauseAction34(NSMakePoint(411,245),714)==6);
+  assert(pauseAction34(NSMakePoint(410,271),714)==-1);
   hikeWindow24=[[NSWindow alloc] initWithContentRect:rect25(0,0,960,540) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
   hikeWindow24.releasedWhenClosed=NO;
   mount25(hikeWindow24.contentView);

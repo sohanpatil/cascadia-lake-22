@@ -3,6 +3,7 @@ const fs=require('fs'),path=require('path'),os=require('os')
 module.exports=function(storageDir=path.join(os.homedir(),'Library','Application Support','Cascadia')){
  const journal=/^journal30-\d{1,16}-\d{1,10}$/
  function filename(k){
+  if(k==='trailward-view34')return path.join(storageDir,'trailward-view34.json')
   if(journal.test(k))return path.join(storageDir,k+'.json')
   if(!/^lake22-full25-[01]-[0-9]{1,5}$/.test(k))throw Error('Unknown slot')
   return path.join(storageDir,k+'.json')

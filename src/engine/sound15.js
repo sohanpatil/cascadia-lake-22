@@ -79,7 +79,8 @@ const trailAudio=window.trailAudio=(()=>{
   if(!ctx)return
   clearTimeout(timer)
   const t=ctx.currentTime
-  api.master.gain.setTargetAtTime(active?1:0,t,.014)
+  // Only the game bus changes. Leave system volume and external playback alone.
+  api.master.gain.setTargetAtTime(active?(typeof musicMix34!=='undefined'&&musicMix34 ? .56 : 1):0,t,.014)
   if(active){
    ctx.resume().catch(()=>{});last=-1
   }else{
@@ -103,6 +104,8 @@ const trailAudio=window.trailAudio=(()=>{
   last=ctx.currentTime;right=Math.cos(angle);forward=Math.sin(angle)
   const d=Math.abs(path(z)+5.7-x),water=.055+.21/(1+.069*d*d),rain=.216*Math.sqrt(wet)
   const aim=(a,v)=>a.setTargetAtTime(v,last,.17)
+  // Give footsteps and recovery cues more room than wind and running water.
+  const bed34=typeof musicMix34!=='undefined'&&musicMix34 ? .46 : 1
   if(elapsed<lastClock29){lastCall27=-1;lastBird29=-1}
   lastClock29=elapsed
   const flight=Math.floor(elapsed/79),phase27=flightTime29(elapsed)
@@ -122,8 +125,8 @@ const trailAudio=window.trailAudio=(()=>{
   }
   const wind=gustClock29(elapsed)
   const gust27=.93+.15*Math.sin(wind*.62+z*.11)+.12*Math.sin(wind*.24)
-  aim(beds[0].level,rain*gust27);aim(beds[1].level,rain*.73)
-  aim(beds[2].level,water);aim(beds[3].level,water*.56)
+  aim(beds[0].level,rain*gust27*bed34);aim(beds[1].level,rain*.73*bed34)
+  aim(beds[2].level,water*bed34);aim(beds[3].level,water*.56*bed34)
   aim(beds[2].pan,limit(right*.61+forward*.28));aim(beds[3].pan,right*.22-forward*.45)
  }
  function position(p){return ((p.x-x)*right-(p.z-z)*forward)*.35}

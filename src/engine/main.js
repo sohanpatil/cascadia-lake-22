@@ -782,11 +782,34 @@ function pick(i){chosen=i;bag=packs[i];updatePack()}
 Array.from(el('party').children).forEach((b,i)=>b.onclick=()=>pick(i))
 Array.from(el('playtype').children).forEach((b,i)=>b.onclick=()=>{game=i;pick(0)})
 Array.from(el('modes').children).forEach((b,i)=>b.onclick=()=>{mode=i;updatePack()})
+// One device preference per edition, shared across hikes and modes.
+let musicMix34=false
+try{
+ const prefs=JSON.parse(localStorage.getItem('trailward-view34'))
+ hide=prefs?.hide===true
+ musicMix34=prefs?.music===true
+}catch{}
+function preferences34(key){
+ if(key==='KeyH')hide=!hide
+ if(key==='MusicMix')musicMix34=!musicMix34
+ if(key){
+  try{localStorage.setItem('trailward-view34',JSON.stringify({hide,music:musicMix34}))}catch{}
+  el('ui').hidden=state!=='play'||hide||lens31.active
+ }
+ const hud=document.getElementById('hud34'),mix=document.getElementById('mix34')
+ if(hud?.setAttribute){
+  hud.textContent=hide?'HUD off':'HUD on'
+  hud.setAttribute('aria-pressed',String(!hide))
+  mix.textContent=musicMix34?'Music mix on':'Music mix off'
+  mix.setAttribute('aria-pressed',String(musicMix34))
+ }
+}
 function show(next){
  if(lens31.active)lens31.close()
  if(next!=='play')journal30.cancel()
  if(next==='pause')showChart21('pauseRoute',-Math.max(...people.map(q=>q.z)))
- state=next;trailAudio.change(next);keys.clear();drag=false;for(const q of people)releaseBrace(q)
+ state=next;if(next==='pause')preferences34()
+ trailAudio.change(next);keys.clear();drag=false;for(const q of people)releaseBrace(q)
  for(let [id,page] of [['start','pack'],['result','done'],['pause','pause']])el(id).hidden=page!==next
  el('ui').hidden=next!=='play'||hide
  document.activeElement?.blur()
@@ -797,7 +820,7 @@ function newPlayer(i){
  items.owner=i;return {id:i,shoe25:shoes25[i],exertion:0,resting:0,assists:0,assist23:null,scramble23:false,leadLeft20:game===1&&i===1,x,y:walk(x,0),z:0,yaw:-.36,yawRate:0,downhill20:0,stumbleClock20:0,stumbleDelay20:0,stumble20:0,stumbleSide20:0,phase:0,speed:0,fall:0,balance:1,items,bias:packBias(items),stopLoad:0,poleSupport:0,footing:null,footAge:0,hurtSide:0,fallKind:null,fallSide:0,health:100,cap:100,energy:100,elapsed:0,slips:0,slide:0,slideTime:0,braking:0,recover:0,catches:0,stepDist:0,stepY:walk(x,0),busy:0,peakLoad:mass(items),regroup:false,notice:'',until:0,info:'',arrived:false,damage:0,pose:0}
 }
 function setup(){
- shared=teamKit.slice();sheltered=false;timeBank=0;tracking=false;heading=x=z=speed=phase=look=pitch=fall=elapsed=0;yaw=-.36;balance=1;y=walk(0,0);finished=hide=false
+ shared=teamKit.slice();sheltered=false;timeBank=0;tracking=false;heading=x=z=speed=phase=look=pitch=fall=elapsed=0;yaw=-.36;balance=1;y=walk(0,0);finished=false
  people=game===1?[newPlayer(0),newPlayer(1)]:[newPlayer(leg)]
  player=people[0];clearTracks();footIndex=0;recenter()
 }
@@ -924,6 +947,7 @@ onkeydown=e=>{
  }
  if(k==='KeyB')return journal30.snap()
  if(k==='KeyV')return cycleDisplay18()
+ if((k==='KeyH'&&(state==='play'||state==='pause'))||(k==='MusicMix'&&state==='pause'))return preferences34(k)
  if(k==='KeyM')return trailAudio.toggle()
  if(k==='KeyR'&&(state==='pause'||state==='done'))return reset()
  if(k==='Escape')return togglePause()
@@ -945,7 +969,6 @@ onkeydown=e=>{
   }
  }
  keys.add(k)
- if(k==='KeyH'&&!people.some(p=>p.slide)){hide=!hide;el('ui').hidden=hide}
  if(k==='Digit1'||k==='Digit2')consume(k==='Digit1'?0:1)
  if(k==='KeyC')recenter()
  if(k==='Minus'||k==='Equal')zoom(k==='Minus'?3:-3)
@@ -1252,7 +1275,7 @@ function move(p,dt){
  const teammate=game===1?people[1-p.id]:null
  const locked=p.assist23?.role==='anchor'||fall>0||p.regroup||p.busy>0||p.energy<=0||p.arrived
  if(locked){speed=0;f=s=0;fall=max(0,fall-dt*(p.assist23?.kind==='stand'?1.25:1))}
- const a=Math.atan2(path(z-2)-path(z+2),4),m=Math.hypot(f,s),load=loadFrac(p.items),fatigue=clamp((36-p.energy)/36+.29*max(0,p.exertion-.28),0,1)
+ const a=Math.atan2(path(z-2)-path(z+2),4),m=Math.hypot(f,s),load=loadFrac(p.items),fatigue=clamp(max(0,(36-p.energy)/36)+.29*max(0,p.exertion-.28),0,1)
  p.packLoad29=load
  const injury=1-p.health/100,route=routes.at(x,z)
  p.raining=weather.name==='Squall'
@@ -1273,7 +1296,12 @@ function move(p,dt){
   break
  }
  const slick31=log31*(.22+.78*weather.wet26)
- const grip=max(.18,foot.grip-.38*slick31)
+ // A film forms before pools fill and persists after the shower. Only
+ // reduce dry contacts, taking the larger of film and ponding losses.
+ const film34=max(weather.precip29||0,.78*(weather.runoff29||0))
+ const exposed34=foot.label==='Rock'||foot.label==='Exposed root'
+ const loss34=max(0,film34*(exposed34?.16:foot.label==='Packed soil'?.035:0)-.21*(p.pool29||0))
+ const grip=max(.18,foot.grip-.38*slick31-loss34)
  p.grip31=grip;p.cedar31=log31>.1
  const descent=clamp(-foot.descent*cos(yaw)-foot.cross*sin(yaw),-.8,.8)
  const support=clamp(p.poleSupport||0,0,1)
@@ -1286,7 +1314,7 @@ function move(p,dt){
  // Short, deliberate steps with the loaded leg on a ledge. Treaded
  // surfaces bypass this penalty even when there is a large riser.
  const roughness=tread?0:clamp((abs(foot.cross)+abs(descent)-.2)*.53+(1-grip)*.34,0,1)
- const placement=climbing?(assisted?.84:.52):1-roughness*(brace?.19:.1)
+ const placement=climbing?(assisted?.84:.52):1-roughness*(brace?.19:.1)-.35*loss34
  const strideFactor20=stride20(p,dt,descent,load,grip,injury,brace,locked)*placement
  const target=m?foot.pace25*strideFactor20*((brace||p.recover>.42)?.84:p.slide?1.08:p.recover?1.47:rush&&fatigue<.6?2.54:1.47)*(1-.23*load)*(1-.36*fatigue)*(1-.52*injury)/route.effort:0
  // Turn with a planted support leg. A reversal sheds travel speed
@@ -1388,7 +1416,11 @@ function move(p,dt){
    let edge=tread||rock&&radius<1.55?0:max(0,abs(nx-path(nz))-.73)
    const loose=1-grip,down=max(0,descent)
    const cut=abs(p.yawRate)*hurry*.024
-   const risk=1.48*slick31*hurry+.007+.135*hurry+.115*edge+(wet?.085:0)+.048*fatigue+cut
+   // A tired or injured leg has less control on an awkward landing,
+   // even when the hiker is already too slow to incur a speed penalty.
+   const landing34=clamp(1.65*loose+.85*down+.4*roughness,0,1)
+   const weakness34=min(.065,.045*p.exertion+.036*injury+.024*fatigue)
+   const risk=1.48*slick31*hurry+.007+.135*hurry+.115*edge+(wet?.085:0)+.048*fatigue+cut+landing34*weakness34
    // The heavy pouch rotates with the torso. Project downhill onto its
    // local right axis, including the fore-aft grade on a side step.
    const bodyBank=foot.cross*cos(yaw)-foot.descent*sin(yaw)
@@ -1410,6 +1442,9 @@ function move(p,dt){
      trailAudio.cue(p,'slip');p.slideTime=p.window=[1.52,1.15,.92][mode]*(1-.085*fatigue-.045*injury-.075*p.exertion)
      p.stumbleClock20=p.stumble20=0
      p.fallSide=p.slide*(cos(yaw+a)<0?-1:1)
+     // The recovery window sheds speed and can carry us off the log.
+     // Remember the cause, but apply damage only after a missed catch.
+     p.slipImpact34=min(6,4*hurry+5*slick31)
      p.fallKind=descent>.22||stopping&&descent>.04?'back':abs(force)>.36?'side':impact>.025||entry>2.04?'trip':'knee'
      p.unlock=elapsed
     }
@@ -1425,7 +1460,7 @@ function move(p,dt){
  x=nx;z=nz;phase+=dist*Math.PI/.67*(climbing?1.22:1+.09*roughness);y+=(height-y)*(1-exp(-dt*15))
  if(balance===0&&z> -LENGTH21&&fall===0){
   fall=fallTime;balance=.01;speed=0;p.slips++;p.regroup=true
-  p.damage=Math.round([16,26,34][mode]+min(8,injury*10+5*slick31)+6*load+4*hurry+(wet?3:0))
+  p.damage=Math.round([16,26,34][mode]+min(10,min(8,injury*10)+(p.slipImpact34||0))+6*load+(wet?3:0))
   p.impact=false
  }
  if(fall>0&&!p.impact&&fall<=fallTime*.66){
@@ -1468,7 +1503,6 @@ function hike(dt){
  x=people.reduce((s,q)=>s+q.x,0)/people.length
  y=people.reduce((s,q)=>s+q.y,0)/people.length
  z=people.reduce((s,q)=>s+q.z,0)/people.length
- if(hide&&people.some(q=>q.energy<=0||q.fall||q.slide)){hide=false;el('ui').hidden=false}
  const isDuo=game===1
  el('msg').classList.toggle('risk',people.some(p=>p.slide))
  setText('msg',people.filter(q=>q.info).map(q=>(isDuo?names[q.id]+' · ':'')+q.info).join('　/　'))

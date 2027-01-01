@@ -797,6 +797,10 @@ function makeHiker(scene,blue=false) {
     const kind=falling?player?.fallKind:null;
     const seated=kind==='back', lateralFall=kind==='side', trip=kind==='trip', kneel=kind==='knee';
     const grounded=seated||lateralFall;
+    // A second missed recovery on the same terrain can be arrested by
+    // one arm instead of both. The saved fall count makes this reproducible
+    // across a resume and leaves the two race attempts on equal terms.
+    const oblique34=falling&&player?.slips>0&&player.slips%2===0;
     const hurt=player?.hurtSide===-1?-1:1;
     const walkingPose=!falling&&!action;
     // Preview objects are rebuilt by the menu. Only changes in actual
@@ -932,7 +936,8 @@ function makeHiker(scene,blue=false) {
         L.caught={p:from,heading,pitch:reset?L.start.pitch:L.boot.rotation.x,bank:reset?0:L.boot.rotation.z};
         // The rear toe catches, then the opposite foot takes a short emergency stride.
         const hold=!seated&&rear&&p.z>.135&&p.z<.43&&p.x*side>.042&&Math.abs(p.x)<.235;
-        const reach=seated?(rear?.233:.414):lateralFall?(rear?-.193:.276):rear?-.274:kneel?.372:.524;
+        const reach=oblique34?(seated?(rear?.394:.15):lateralFall?(rear?-.265:.39):rear?-.248:trip?.406:.462):
+          seated?(rear?.233:.414):lateralFall?(rear?-.193:.276):rear?-.274:kneel?.372:.524;
         L.drop=hold?contact(from.x,from.z,heading):foothold(L.s,reach);
         L.returnTo=rear&&seated?foothold(L.s,-.137):rear?L.drop:foothold(L.s,.22);
         L.hold=hold;L.landed=false;L.returned=false;
@@ -942,10 +947,11 @@ function makeHiker(scene,blue=false) {
       tumble.time=f;advance=0;
       for(const L of limbs){
         const rear=L.s===tumble.side;
-        const place=rear?ramp(0,.166):ramp(.071,.264),back=rear?(seated?ramp(.639,.813):0):ramp(.79,.965);
+        const place=oblique34?(rear?ramp(.013,.209):ramp(.025,.186)):rear?ramp(0,.166):ramp(.071,.264);
+        const back=rear?(seated?ramp(.639,.813):0):ramp(.79,.965);
         const A=back>0?L.drop:L.caught,B=back>0?L.returnTo:L.drop,q=back>0?back:place;
         const p=A.p.clone().lerp(B.p,q);
-        p.y+=Math.sin(pi*q)*(L.hold?0:rear?.045:back>0?.086:.122);
+        p.y+=Math.sin(pi*q)*(L.hold?0:oblique34&&seated&&!back?.019:rear?.045:back>0?.086:.122);
         p.y=Math.max(p.y,ground(p.x,p.z)+.004);
         L.start={p,heading:A.heading+angle(B.heading-A.heading)*q,pitch:A.pitch+(B.pitch-A.pitch)*q,bank:A.bank+(B.bank-A.bank)*q};
         if((place===1&&!L.landed)||(back===1&&!L.returned)){
@@ -1329,7 +1335,8 @@ function makeHiker(scene,blue=false) {
       // remains fixed in world space through push-off.
       const push=ease(clamp((local.z-.10)/.215,0,1))*moving*(movingFoot?1-ease(clamp(t*3,0,1)):1);
       const dropHeel=falling&&!grounded&&L.s===struck?ramp(.12,.331)*(1-ramp(.625,.91)):0;
-      const angleX=(pitch+roll-.401*push)*(1-dropHeel)-1.16*dropHeel+(seated?.33*down:0);
+      const heelRock34=seated?(oblique34&&L.s!==struck?.09:.33)*down:0;
+      const angleX=(pitch+roll-.401*push)*(1-dropHeel)-1.16*dropHeel+heelRock34;
       local.y+=lift+Math.max(0,-roll)*.09;
       const toe=.167+.031*dropHeel;
       const pivot=toe*(Math.cos(angleX)-Math.cos(pitch+roll));
@@ -1393,7 +1400,13 @@ function makeHiker(scene,blue=false) {
         }
       }
       L.priorSole=world(local.x-pivot*Math.sin(heading),-local.z+pivot*Math.cos(heading));
-      if(seated)local.y+=.026*down;
+      // A skidding boot rolls about its heel, not its toe. Restore the
+      // rear sole over the terrain after applying the ordinary toe pivot.
+      if(seated){
+        const heelZ=.08*Math.cos(angleX);
+        const heelY=floor(local.x+Math.sin(heading)*heelZ,local.z+Math.cos(heading)*heelZ);
+        local.y=Math.max(local.y,heelY+.08*Math.sin(angleX)+.004);
+      }
       L.lastLift=local.y+y;
       L.boot.position.copy(local);
       L.boot.rotation.set(angleX,heading,bank,'YXZ');
@@ -1508,7 +1521,8 @@ function makeHiker(scene,blue=false) {
       // A backward skid lands on the seat; on an oblique spill the outer
       // hip takes the weight. Sample and freeze the resting point at impact.
       if(!tumble.rest){
-        const rx=struck*(seated?.034:.217),rz=seated?.262:.092;
+        const rx=struck*(seated?(oblique34?.152:.034):.217);
+        const rz=seated?(oblique34?.192:.262):oblique34?.052:.092;
         tumble.rest=V(rx,Math.max(floor(rx,rz),floor(rx+.065*struck,rz))+(seated?.158:.199),rz);
       }
       pelvis.position.lerp(tumble.rest,down);
@@ -1568,12 +1582,19 @@ function makeHiker(scene,blue=false) {
     body.rotation.x-=.079*skid+.245*foreLoad+.097*braceStop+.126*catchWeight+.153*stumble;
     if(falling){
       const pushUp=Math.sin(pi*ramp(.548,.901));
-      const pitch=seated?.418:lateralFall?-.28:kneel?-.564:trip?-1.36:-1.18;
+      // Rotate into the planted hand, then unwind before the assisted
+      // lift. A buckled knee now has a one-palm catch, a sideways spill
+      // can pitch forward, and a heel skid can settle on one hip.
+      const sweep34=oblique34?ramp(.096,.336)*(1-ramp(.49,.739)):0;
+      const pitch=oblique34?(seated?.195:lateralFall?-.864:kneel?-1.433:-1.226):
+        seated?.418:lateralFall?-.28:kneel?-.564:trip?-1.36:-1.18;
       body.rotation.x+=(seated?.24:trip?-.42:-.184)*flail;
       body.rotation.x+=(pitch+(seated?.093:-.087)*shock-body.rotation.x)*down;
       body.rotation.x+=(seated?-.56:lateralFall?-.304:.113)*pushUp;
       body.rotation.y+=struck*((lateralFall?.427:trip?.098:.264)*catchArm-.189*flail);
       body.rotation.z-=struck*((lateralFall?.883:seated?.094:trip?.103:.208)*down+.124*flail);
+      body.rotation.y+=struck*(seated?.422:lateralFall?-.366:trip?.357:-.457)*sweep34;
+      body.rotation.z+=struck*(lateralFall?.33:seated?-.362:-.301)*sweep34;
       pelvis.rotation.y+=struck*.116*down;
       if(lateralFall)pelvis.rotation.z-=struck*.44*down;
     }
@@ -1846,7 +1867,7 @@ function makeHiker(scene,blue=false) {
         const catchSide=s===struck;
         const bx=pelvis.position.x+s*(lateralFall?.55:seated?.389:.414);
         const bz=pelvis.position.z+(seated?.327:lateralFall?-.324:trip?-.673:-.608);
-        const planting=!kneel&&(catchSide||trip||seated);
+        const planting=oblique34?catchSide:!kneel&&(catchSide||trip||seated);
         const bracePoint=L.braceGrip||V(bx,floor(bx,bz)+.059,bz);
         if(planting&&!L.braceGrip&&f>.286){
           // Choose a reachable palm contact once. The shoulders can then
@@ -1862,7 +1883,11 @@ function makeHiker(scene,blue=false) {
           else bracePoint.lerp(V(bx,floor(bx,bz)+.059,bz),1-ramp(.286,.344));
         }
         const reachPoint=planting?bracePoint:shoulder.clone().add(V(.355*s,-.114,-.281));
-        if(kneel)reachPoint.copy(shoulder).add(V(s*.131,-.396,catchSide?-.313:-.094));
+        if(oblique34&&!catchSide){
+          // The free pole sweeps clear of the loaded shoulder, then
+          // lowers in time to push off or take the partner's hand.
+          reachPoint.copy(shoulder).add(V(s*.427,.19-.42*ramp(.32,.585),seated?-.29:.182));
+        }else if(kneel&&!planting)reachPoint.copy(shoulder).add(V(s*.131,-.396,catchSide?-.313:-.094));
         wrist.x+=s*.19*flail;
         wrist.y+=.16*flail;
         const plantWeight=planting?ramp(catchSide?.055:.101,catchSide?.297:.342)*(1-ramp(catchSide?.61:.56,.816)):catchArm;
