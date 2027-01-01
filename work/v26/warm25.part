@@ -1,0 +1,33 @@
+ if(frames===1){
+  const viewport=renderer.getViewport(new T.Vector4())
+  renderer.setViewport(0,0,8,8)
+  rigNodes[1].visible=true
+  const props=[]
+  for(const group of rigNodes)group.traverse(o=>{
+   if(o.isMesh&&!o.visible&&!o.castShadow&&o.geometry.attributes.rainPanel){props.push(o);o.visible=true}
+  })
+  const pending=[scene.getObjectByName('Boot displacement'),prints,spray].map(m=>[m,m.visible,m.geometry.drawRange.count])
+  for(const [m] of pending){m.visible=true;m.geometry.setDrawRange(0,m===spray?1:3)}
+  const saved=cam.position.clone(),angle=cam.rotation.clone()
+  for(const d of [962,5050]){
+   cam.position.set(path(-d),grade(-d)+2,-d)
+   cam.rotation.set(-.16,d>1000?1.44:0,0,'YXZ')
+   high25(d,cam.position.x,cam.position.y,0);crossings(d,0);renderer.render(scene,cam)
+  }
+  high25(-z,x,y,0);crossings(-z,0)
+  for(const [m,v,n] of pending){m.visible=v;m.geometry.setDrawRange(0,n)}
+  for(const o of props)o.visible=false
+  setRigs();cam.position.copy(saved);cam.rotation.copy(angle);renderer.setViewport(viewport)
+ }
+ renderer.render(scene,cam);needRedraw=false
+ if(frames===3){
+  const fence=gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  gl.flush()
+  function ready25(){
+   if(fence&&!gl.isContextLost()&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return requestAnimationFrame(ready25)
+   if(fence)gl.deleteSync(fence)
+   el('load').hidden=true
+  }
+  ready25()
+ }
+ requestAnimationFrame(tick)}

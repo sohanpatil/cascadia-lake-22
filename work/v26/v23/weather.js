@@ -1,0 +1,81 @@
+// A hike-clock forecast: stopping the clock freezes the front and restarting
+// a race gives every hiker the same conditions, regardless of frame rate.
+function makeWeather(scene,cam,sun,drops) {
+  const T=THREE, fog=scene.fog, sky=scene.background;
+  const hemi=scene.children.find(light=>light.isHemisphereLight);
+  const sunBase=sun.intensity, hemiBase=hemi?hemi.intensity:0;
+  const mist=new T.Color(0xc4d0cf), cloud=new T.Color(0x98adb7);
+  const diffuse=new T.Color(0xeaf4ff), stormDiffuse=new T.Color(0xd1e6fb);
+  const clearSun=new T.Color(0xfff5e5), stormSun=new T.Color(0xe0ecfb);
+  const geo=drops.geometry, pos=geo.attributes.position;
+  const count=pos.count/2;
+  // Paired vertices share one seed, so even a streak crossing the
+  // recycling plane stays 13.5 cm long. Wind is continuous on both ends.
+  const tip=new Uint8Array(pos.count);
+  for(let i=1;i<tip.length;i+=2)tip[i]=1;
+  geo.setAttribute('rainTip',new T.BufferAttribute(tip,1));
+  const drift={value:new T.Vector3()};
+  drops.userData.drift=drift.value;
+  drops.material.onBeforeCompile=shader=>{
+    shader.uniforms.drift20=drift;
+    shader.vertexShader='attribute float rainTip; uniform vec3 drift20;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      vec3 transformed=position;
+      transformed.y=mod(position.y+11.-drift20.y,11.)-.135*rainTip;
+      transformed.xz=position.xz+drift20.xz*(5.5-transformed.y);
+    `);
+  };
+  const result={name:'Drizzle',risk:.9,effort:1};
+  const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+  const edge=(t,a,b)=>smooth((t-a)/(b-a));
+  // Hike time drives the atmosphere. Sub-minute squalls ride a slower front,
+  // giving the descent different conditions without introducing race RNG.
+  const dawn26=new T.Color(0xffce9d),dusk26=new T.Color(0xaac3e4);
+  const dawnFog26=new T.Color(0xe1d3bc),duskFog26=new T.Color(0x7892ab);
+  function rain(t){
+    const bank=.47+.26*Math.sin(t*.012-.59)+.19*Math.sin(t*.027-.97)+.13*Math.cos(t*.0097-.28);
+    const showers=.36*Math.sin(t*.049-.5)+.17*Math.cos(t*.104+1);
+    return edge(bank+showers,.14,.91);
+  }
+  return function updateWeather(seconds,altitude=0,exposure=0){
+    const phase=seconds*.128;
+    const wet=rain(seconds), cloudCover=.31*rain(seconds+6)+.69*wet;
+    const haze=.48*wet+.52*rain(seconds-7);
+    const gust=.5+.28*Math.sin(phase*7)+.16*Math.sin(phase*12+.7)+.06*Math.sin(phase*31);
+    const minutes=(430+Math.floor(seconds/15))%1440;
+    if(result.minute26!==minutes){
+      result.minute26=minutes;
+      result.clock26=String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+    }
+    const hour=(7+1/6+seconds/900)%24;
+    const solar=Math.cos((hour-12.92)*Math.PI/12);
+    const daylight=edge(solar,-.24,.51),gold=edge(solar,-.08,.29)*(1-edge(solar,.42,.89))*(1-cloudCover*.77);
+    const shadow=1-daylight;
+    fog.density=.033+.023*haze+.0018*gust+.003*shadow;
+    fog.color.copy(mist).lerp(cloud,cloudCover).lerp(dawnFog26,gold*.32).lerp(duskFog26,shadow*.82);
+    sun.color.copy(clearSun).lerp(stormSun,cloudCover).lerp(dawn26,gold*.71).lerp(dusk26,shadow*.84);
+    sun.intensity=sunBase*(1.04-.49*cloudCover)*(.41+.59*daylight);
+    if(hemi){
+      hemi.color.copy(diffuse).lerp(stormDiffuse,cloudCover).lerp(dusk26,shadow*.58);
+      hemi.intensity=hemiBase*(1.01-.1*cloudCover)*(.58+.42*daylight);
+    }
+    const breaks=(1-cloudCover)*(.5+.5*Math.sin(.091*seconds+.7*Math.sin(seconds*.034)))
+    sun.intensity*=.95+.23*breaks
+    sun.color.g*=1-.03*breaks;sun.color.b*=1-.09*breaks
+    fog.color.r*=1+.038*breaks;fog.color.b*=1-.017*breaks
+    if(sky&&sky.isColor)sky.copy(fog.color);
+    const wind=.026+(.045+.16*wet)*gust;
+    const depthWind=.032*Math.sin(phase*5)*(.25+wet);
+    const visible=Math.round(count*(.09+.91*wet));
+    geo.setDrawRange(0,visible*2);
+    drops.material.opacity=.108+.177*wet+.038*gust;
+    drops.frustumCulled=false;
+    drift.value.set(wind,0,depthWind);
+    result.name=wet>.68?'Squall':wet>.18?'Rain':'Drizzle';
+    result.wet26=wet;
+    result.wind26=gust*(.31+.69*exposure);
+    result.temp26=10.6+5.5*solar-.0069*altitude-2.9*cloudCover;
+    result.risk=.9+.46*wet;
+    result.effort=1+.08*wet;
+    return result;
+  };
+}

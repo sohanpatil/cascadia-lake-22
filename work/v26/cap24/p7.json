@@ -1,0 +1,202 @@
+{
+ "vert": {
+  "entry": "main0",
+  "buffer": 0,
+  "size": 352,
+  "uniforms": [
+   {
+    "name": "modelMatrix",
+    "type": "mat4",
+    "offset": 0,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "modelViewMatrix",
+    "type": "mat4",
+    "offset": 64,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "projectionMatrix",
+    "type": "mat4",
+    "offset": 128,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "viewMatrix",
+    "type": "mat4",
+    "offset": 192,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "normalMatrix",
+    "type": "mat3",
+    "offset": 256,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "cameraPosition",
+    "type": "vec3",
+    "offset": 304,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "isOrthographic",
+    "type": "uint",
+    "offset": 316,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "clock25",
+    "type": "float",
+    "offset": 320,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "density25",
+    "type": "float",
+    "offset": 324,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "mist25",
+    "type": "vec3",
+    "offset": 336,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   }
+  ],
+  "attributes": [
+   {
+    "name": "position",
+    "type": "vec3",
+    "index": 0
+   },
+   {
+    "name": "uv",
+    "type": "vec2",
+    "index": 2
+   },
+   {
+    "name": "flow",
+    "type": "vec3",
+    "index": 3
+   }
+  ],
+  "textures": []
+ },
+ "frag": {
+  "entry": "main0",
+  "buffer": 0,
+  "size": 352,
+  "uniforms": [
+   {
+    "name": "modelMatrix",
+    "type": "mat4",
+    "offset": 0,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "modelViewMatrix",
+    "type": "mat4",
+    "offset": 64,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "projectionMatrix",
+    "type": "mat4",
+    "offset": 128,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "viewMatrix",
+    "type": "mat4",
+    "offset": 192,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "normalMatrix",
+    "type": "mat3",
+    "offset": 256,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "cameraPosition",
+    "type": "vec3",
+    "offset": 304,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "isOrthographic",
+    "type": "uint",
+    "offset": 316,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "clock25",
+    "type": "float",
+    "offset": 320,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "density25",
+    "type": "float",
+    "offset": 324,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "mist25",
+    "type": "vec3",
+    "offset": 336,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   }
+  ],
+  "attributes": [],
+  "textures": [
+   {
+    "name": "waves25",
+    "index": 0,
+    "count": 1
+   }
+  ]
+ }
+}

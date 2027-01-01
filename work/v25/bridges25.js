@@ -1,0 +1,356 @@
+// Fixed station spans. Keep the return aligned with the outbound landmarks.
+// The precise crossing structures and boards are a visual interpretation.
+function deck25(d){
+  return d>=98&&d<=104 || d>=955&&d<=975 || d>=3800&&d<=3980 ||
+    d>=4100&&d<=4210 || d>=5350&&d<=5540 || d>=5980&&d<=6100 ||
+    d>=6220&&d<=6400 || d>=9225&&d<=9245 || d>=10096&&d<=10102
+}
+deck25.runs=[[98,104],[955,975],[3800,3980],[4100,4210],[5350,5540],[5980,6100],[6220,6400],[9225,9245],[10096,10102]]
+// center, stream half-width, direction of flow, plunge depth, cross-slope
+deck25.streams=[[101,.94,1,.45,.29],[965,5.9,1,1.94,.53],[6000,2.48,1,.53,.025],[9235,5.9,-1,1.94,.53],[10099,.94,-1,.45,.29]]
+deck25.step=(a,b,x)=>{const v=Math.max(0,Math.min(1,(x-a)/(b-a)));return v*v*(3-2*v)}
+deck25.axis=(u,w)=>Math.min(w*.38,.54)*Math.sin(.82*u)+.071*Math.sin(2.34*u)
+deck25.width=(u,w)=>w*(1+.067*Math.sin(1.83*u)+.046*Math.sin(3.14*u))
+deck25.water=(r,u,s)=>{
+  const wave=Math.sin(u*1.7+s*5)*.23+.09*Math.sin(s*7.3+u*2.38),a=u+wave,b=deck25.step
+  // Narrow ledges above the crossing break the flow into successive cascades.
+  const k=r[4],up=Math.max(0,-u-2.46)
+  return grade(-r[0])-r[3]-.047*u + k*(up*.39+1.57*b(-3.08,-3.48,a)+1.27*b(-5.32,-5.78,a)+1.38*b(-8,-8.65,a))
+    -(.19+.34*k)*(Math.max(0,u-2.6)*.60+1.17*b(3.67,4.24,a)+1.28*b(6.22,6.64,a))
+}
+deck25.bank=(x,z,y)=>{
+  const d=-z
+  if(!(d>=90&&d<=112||d>=952&&d<=978||d>=5991&&d<=6009||d>=9222&&d<=9248||d>=10088&&d<=10110))return y
+  for(const r of deck25.streams){
+    const [mid,w,dir]=r
+    if(Math.abs(d-mid)>w*1.2+3)continue
+    const u=(x-path(z))*dir
+    if(Math.abs(u)>12.6)continue
+    const width=deck25.width(u,w),s=((d-mid)*dir-deck25.axis(u,w))/width
+    const bank=(Math.abs(s)-.82)*width
+    if(bank>2.2)continue
+    const bend=(1-deck25.step(10.1,12.6,Math.abs(u)))*(1-deck25.step(.51,2.2,bank))
+    const h=deck25.water(r,u,s)-.22-.52*(1-deck25.step(.65,.92,Math.abs(s)))+.093*Math.cos(9*u+6*s)+deck25.step(-.26,.51,bank)*.64+.56*deck25.step(9.24,10.04,Math.abs(u))
+    y+=(h-y)*bend
+  }
+  return y
+}
+function bridges25(T,scene){
+  const {sin,cos,PI,hypot,min,max,abs}=Math
+  let seed=258011
+  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  const items=[],clock={value:0},density={value:.04},mist={value:new T.Color(0xa2b5b6)}
+  const add=(mesh,name,lo,hi)=>{
+    mesh.name=name;mesh.visible=false
+    scene.add(mesh);items.push([mesh,lo,hi])
+  }
+  const cedar=new T.MeshPhongMaterial({map:tex('bark'),normalMap:tex('barkN'),normalScale:new T.Vector2(.32,.32),vertexColors:true,shininess:30,specular:0x282b27,side:T.DoubleSide})
+  const stone=new T.MeshPhongMaterial({map:tex('rock'),normalMap:tex('rockN'),normalScale:new T.Vector2(.58,.58),vertexColors:true,shininess:37,specular:0x394549,side:T.DoubleSide})
+  const patina=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+  const scale=(c,k)=>[c[0]*k,c[1]*k,c[2]*k]
+  function batch(){return {p:[],c:[],uv:[],ix:[]}}
+  function quad(dst,a,b,c,d,color,uv,farColor){
+    const i=dst.p.length/3
+    dst.p.push(...a,...b,...c,...d)
+    const other=farColor||color
+    dst.c.push(...color,...color,...other,...other)
+    dst.uv.push(...uv)
+    dst.ix.push(i,i+1,i+2,i,i+2,i+3)
+  }
+  function emit(b,m,label,lo,hi){
+    if(!b.p.length)return
+    const geo=new T.BufferGeometry()
+    geo.setAttribute('position',new T.Float32BufferAttribute(b.p,3))
+    geo.setAttribute('color',new T.Float32BufferAttribute(b.c,3))
+    geo.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2))
+    geo.setIndex(b.ix);geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere()
+    const mesh=new T.Mesh(geo,m);mesh.receiveShadow=true
+    add(mesh,label,lo,hi)
+  }
+  const plain=[0,0,1,0,1,1,0,1],timber=[.92,.73,.58],brass=[.15,.13,.084]
+  // Build structural timbers along an arbitrary segment. The long axis follows
+  // the bark grain and the face against the light gets a damp green tint.
+  function beam(dst,a,b,w,h,shade){
+    const delta=new T.Vector3().fromArray(b).sub(new T.Vector3().fromArray(a))
+    const len=delta.length()
+    delta.normalize()
+    const side=new T.Vector3().crossVectors(delta,abs(delta.y)>.97?new T.Vector3(0,0,1):new T.Vector3(0,1,0)).normalize()
+    const up=new T.Vector3().crossVectors(side,delta).normalize()
+    side.multiplyScalar(w*.5);up.multiplyScalar(h*.5)
+    const ring=c=>[[-1,-1],[-1,1],[1,1],[1,-1]].map(([s,t])=>[c[0]+side.x*s+up.x*t,c[1]+side.y*s+up.y*t,c[2]+side.z*s+up.z*t])
+    const A=ring(a),B=ring(b),u=rnd(),v=rnd()
+    for(let j=0;j<4;j++){
+      const k=(j+1)%4,bright=[.65,1.11,.72,.4][j]
+      quad(dst,A[j],A[k],B[k],B[j],scale(shade,bright),[u,v,u+w,v,u+w,v+len*.54,u,v+len*.54])
+    }
+    quad(dst,A[3],A[2],A[1],A[0],scale(shade,.80),plain)
+    quad(dst,B[0],B[1],B[2],B[3],scale(shade,.80),plain)
+  }
+  const at=(d,x,y)=>[path(-d)+x,grade(-d)+.06+y,-d]
+  const rail=d=>abs(d-965)<=10||abs(d-9235)<=10||abs(d-6000)<=9
+  // Each plank is a separate closed solid. Camera-visible seams, hardware
+  // and moss are batched with all planks up to the next 30 m boundary.
+  for(const [a,b] of deck25.runs){
+    const chunks=Math.ceil((b-a)/30)
+    for(let chunk=0;chunk<chunks;chunk++){
+      const lo=a+(b-a)*chunk/chunks,hi=a+(b-a)*(chunk+1)/chunks
+      const wood=batch(),metal=batch(),n=Math.ceil((hi-lo)/.234),depth=(hi-lo)/n
+      for(let i=0;i<n;i++){
+        const p=lo+i*depth+.003,q=lo+(i+1)*depth-.003
+        const u=rnd(),v=rnd(),c=scale(timber,.79+.28*rnd()+.09*sin(p*2.6))
+        const l=-1.57-rnd()*.045,r=1.57+rnd()*.045,offset=(rnd()-.5)*.004
+        const vert=(x,d,h=0)=>at(d,x,h+offset)
+        const plank=(x1,x2,light)=>{
+          const v0=v+x1*.41,v1=v+x2*.41,m=u+depth*.69
+          quad(wood,vert(x1,p),vert(x2,p),vert(x2,q),vert(x1,q),light,[u,v0,u,v1,m,v1,m,v0])
+        }
+        plank(-1.18,1.18,c)
+        const moss=[.46,.65,.24]
+        plank(l,-1.18,rnd()<.38?scale(moss,.74+.4*rnd()):scale(c,.68))
+        plank(1.18,r,rnd()<.41?scale(moss,.79+.35*rnd()):scale(c,.66))
+        const A=vert(l,p),B=vert(r,p),C=vert(r,q),D=vert(l,q)
+        const a0=vert(l,p,-.104),b0=vert(r,p,-.104),c0=vert(r,q,-.104),d0=vert(l,q,-.104)
+        const edge=scale(c,.40),uv=[u,v,u,v+1.3,u+.094,v+1.3,u+.094,v]
+        quad(wood,A,a0,b0,B,edge,uv);quad(wood,C,c0,d0,D,edge,uv)
+        quad(wood,B,b0,c0,C,edge,plain);quad(wood,D,d0,a0,A,edge,plain)
+        quad(wood,a0,d0,c0,b0,scale(c,.27),uv)
+        for(const x of [-1.13,1.13]){
+          const d=(p+q)*.5,s=.016
+          quad(metal,vert(x-s,d-s,.0015),vert(x+s,d-s,.0015),vert(x+s,d+s,.0015),vert(x-s,d+s,.0015),scale(brass,.45+.5*rnd()),plain)
+        }
+      }
+      const count=Math.ceil((hi-lo)/1.8)
+      for(const side of [-1,1]){
+        for(let i=0;i<count;i++){
+          const p=lo+i*(hi-lo)/count,q=lo+(i+1)*(hi-lo)/count
+          beam(wood,at(p,side*1.13,-.22),at(q,side*1.13,-.22),.19,.28,scale(timber,.54))
+          const mid=(p+q)*.5
+          if(rail(mid)){
+            for(const d of i===0||!rail(p-.2)?[p,q]:[q]){
+              const x=side*1.475
+              beam(wood,at(d,x,-.36),at(d,x,1.095),.142,.145,scale(timber,.85))
+              beam(metal,at(d,x,.06),at(d,x,.14),.149,.151,[.06,.077,.072])
+              beam(metal,at(d,x-side*.080,.50),at(d,x+side*.080,.50),.041,.041,brass)
+              beam(wood,at(d,x,.18),at(d,x-side*.09,.37),.068,.066,scale(timber,.65))
+            }
+            beam(wood,at(p,side*1.475,1.05),at(q,side*1.475,1.05),.18,.122,[.74,.69,.43])
+            beam(wood,at(p,side*1.475,.50),at(q,side*1.475,.50),.075,.133,scale(timber,.82))
+            if(i%3===0)beam(wood,at(p,side*1.475,.10),at(q,side*1.475,1.01),.065,.091,scale(timber,.76))
+          }else{
+            beam(wood,at(p,side*1.49,.045),at(q,side*1.49,.045),.089,.096,scale(timber,.67))
+            const x=side*1.13
+            if(!deck25.streams.some(r=>abs(p-r[0])<=r[1]+.8)){
+              const a=at(p,x,-.22),foot=ground(a[0],a[2])
+              if(foot<a[1])beam(wood,[a[0],foot-.10,a[2]],a,.11,.13,scale(timber,.48))
+            }
+          }
+        }
+      }
+      emit(wood,cedar,'Cedar puncheon',lo,hi)
+      emit(metal,patina,'Oxidized ties',lo,hi)
+    }
+  }
+  const riverMat=new T.ShaderMaterial({
+    side:T.DoubleSide,uniforms:{clock25:clock,waves25:{value:tex('trailN')},mist25:mist,density25:density},
+    vertexShader:`
+      uniform float clock25;
+      attribute vec3 flow;
+      varying vec3 world, current;
+      varying vec2 st;
+      void main(){
+        world=position;
+        world.y+=.014*sin(uv.x*11.+uv.y*1.7-4.3*clock25)+.009*cos(uv.x*7.8+uv.y*6.9-3.7*clock25);
+        current=flow;st=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(world,1.);
+      }`,
+    fragmentShader:`
+      uniform float clock25,density25;
+      uniform vec3 mist25;
+      uniform sampler2D waves25;
+      varying vec3 world,current;
+      varying vec2 st;
+      void main(){
+        vec2 q=st+vec2(.074*sin(st.y*3.4+st.x),.081*cos(st.x*1.22+st.y));
+        vec2 a=texture2D(waves25,q*vec2(.29,.43)-vec2(clock25*.36,clock25*.031)).rg-.5;
+        vec2 b=texture2D(waves25,q.yx*vec2(.73,.54)-vec2(.019, .71)*clock25+.12*a).rg-.5;
+        float fizz=texture2D(waves25,q*vec2(.62,1.41)-vec2(clock25*.89,0.)+.13*b).g;
+        vec3 N=normalize(vec3(a.x+b.y+current.z*.5,1.,a.y+b.x));
+        vec3 V=normalize(cameraPosition-world);
+        float fresnel=pow(1.-clamp(dot(V,N),0.,1.),3.);
+        float shine=pow(max(0.,dot(N,normalize(V+normalize(vec3(-.43,.91,.24))))),82.);
+        float bank=.65*smoothstep(.46,.96,current.y);
+        float braid=texture2D(waves25,q*.112+vec2(-.127,.019)*clock25).r;
+        float surf=.47*fizz+.34*current.x+.37*abs(a.y)+bank*.18+.29*braid;
+        float foam=smoothstep(.68,.904,surf)*(.43+.57*smoothstep(.23,.79,braid));
+        vec3 bed=mix(vec3(.026,.058,.053),vec3(.071,.138,.117),fizz);
+        vec3 reflected=mix(vec3(.13,.218,.188),vec3(.35,.46,.52),smoothstep(.13,.65,reflect(-V,N).y));
+        vec3 c=mix(bed,reflected,.17+.64*fresnel)+.53*shine;
+        c=mix(c,vec3(.55,.7,.74),foam*(.41+.53*fizz));
+        c*=.52+.48*smoothstep(1.18,2.21,abs(st.x));
+        float depth=distance(cameraPosition,world)*density25;
+        gl_FragColor=vec4(mix(c,mist25,1.-exp(-depth*depth)),1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  })
+  const facet=new T.IcosahedronGeometry(1,0).attributes.position
+  for(const r of deck25.streams){
+    const [mid,w,dir]=r,p=[],uv=[],ix=[],flow=[],stones=batch()
+    const rows=166,cols=Math.ceil(w*15)+8
+    const frame=(u,s)=>{
+      const z=-mid-dir*(deck25.axis(u,w)+deck25.width(u,w)*s)
+      return [path(z)+dir*u,deck25.water(r,u,s),z]
+    }
+    for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+      const u=20.6*(i/(rows-1)-.5),s=2*j/(cols-1)-1
+      const loc=frame(u,s),gradient=(deck25.water(r,u-.074,s)-deck25.water(r,u+.074,s))/.148
+      const jolt=min(1,abs(gradient)*.69)
+      const bank=abs(s)
+      const scour=.12*sin(u*9+s*8)+.11*cos(s*5-u*6)
+      const disturbance=max(0,sin(3.37*u+s*8)*.37+.15)+jolt
+      p.push(...loc);uv.push(u,s*w)
+      flow.push(min(1,disturbance+.15+scour),bank,dir*min(.65,gradient))
+      if(i&&j){
+        const k=i*cols+j
+        ix.push(k-cols-1,k-1,k,k-cols-1,k,k-cols)
+      }
+    }
+    const geo=new T.BufferGeometry()
+    geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    geo.setAttribute('flow',new T.Float32BufferAttribute(flow,3))
+    geo.setIndex(ix);geo.computeBoundingSphere()
+    add(new T.Mesh(geo,riverMat),'Creek water • '+mid,mid-w-2,mid+w+2)
+    // Exposed rock lips break the moving sheet into channels. Moss follows
+    // the upward faces of large bank stones. Small gravel sits in the flow.
+    const stoneAt=(u,s,radius,bank)=>{
+      if(abs(u)<1.8)return
+      const [x,y,z]=frame(u,s),rot=rnd()*6.28,c=cos(rot),b=sin(rot)
+      const y0=bank?max(y-.14,ground(x,z)-.14*radius):y-radius*.19
+      const height=.47+.43*rnd(),length=.56+.72*rnd(),tone=.62+rnd()*.47
+      for(let k=0;k<facet.count;k+=3){
+        const start=stones.p.length/3
+        for(let j=0;j<3;j++){
+          const dx=facet.getX(k+j),dy=facet.getY(k+j),dz=facet.getZ(k+j)
+          const scale=radius*(1+.108*sin(dx*7+dy*4+dz*24+rot))
+          const X=x+scale*(c*dx-b*dz*length),Y=y0+scale*(min(.86,dy)*height-.125*dx),Z=z+scale*(b*dx+c*dz*length)
+          const l=tone*(.49+.28*dy),m=bank?deck25.step(.08,.75,dy)*.76:0
+          stones.p.push(X,Y,Z);stones.uv.push(.72*(X+Y*.47),.72*(Z+Y*.71))
+          stones.c.push(l*(.57+.23*m),l*(.76+.49*m),l*(.90-.48*m))
+        }
+        stones.ix.push(start,start+1,start+2)
+      }
+    }
+    for(let u=-10.4;u<10.4;u+=.27+.23*rnd()){
+      for(const side of [-1,1]){
+        stoneAt(u,side*(.86+.29*rnd()/w),.18+.76*rnd()**2,true)
+        stoneAt(u+.13,side*(.64+.22*rnd()),.08+.20*rnd(),false)
+      }
+      if(rnd()<.89)stoneAt(u,(rnd()-.5)*1.36,.13+.39*rnd(),false)
+    }
+    emit(stones,stone,'Channel stones',mid-w-3,mid+w+3)
+  }
+ // Two interpretive overlooks. The downhill channel has a bed shared by
+ // the terrain, water and rocks, and the same profile on the way home.
+ for(const [at,drop] of falls25)for(const dir of [1,-1]){
+  const mid=dir>0?at:10200-at,p=[],uv=[],ix=[],flow=[],stones=batch()
+  const N=23,rows=309
+  function site(t,v){
+   const s=at+t,d=dir>0?s:10200-s
+   const u=rill25(t)+v*(2.17+.33*cos(t*.82))
+   return [path(-d)+dir*u,fallHeight25(at,t,drop),-d]
+  }
+  for(let i=0;i<rows;i++){
+   const t=-21+i*42/(rows-1)
+   const slope=fallHeight25(at,t+.16,drop)-fallHeight25(at,t-.16,drop)
+   for(let j=0;j<N;j++){
+    const v=j*2/(N-1)-1,pt=site(t,v)
+    pt[1]+=.031*cos(t*5+v*8)+.043*sin(v*6+t*2.6)
+    const density=min(1,.18+abs(slope)*3+.27*sin(t*3+v*5)+.32*cos(v*7-t)+.47*abs(v)**6)
+    p.push(...pt);uv.push(24-t,v*2.1);flow.push(density,abs(v),dir*min(.68,slope))
+    if(i&&j){const k=i*N+j;ix.push(k-N-1,k-1,k,k-N-1,k,k-N)}
+   }
+  }
+  const geo=new T.BufferGeometry()
+  for(const [k,a,n] of [['position',p,3],['flow',flow,3],['uv',uv,2]])geo.setAttribute(k,new T.Float32BufferAttribute(a,n))
+  geo.setIndex(ix);geo.computeBoundingSphere()
+  add(new T.Mesh(geo,riverMat),'Falls • '+mid,mid-21,mid+21)
+  let st=at*392
+  const roll=()=>((st=(Math.imul(st,1664525)+1013904223)>>>0)/4294967296)
+  for(let i=0;i<345;i++){
+   const t=roll()*40-20,v=(roll()<.5?-1:1)*(i<262?.9+roll()*.45:roll())
+   const [x,y,z]=site(t,v),r=.15+roll()**2*(i<262?1.14:.51)
+   const light=.27+.49*roll(),angle=roll()*6.28
+   for(let j=0;j<facet.count;j++){
+    const A=facet.getX(j),B=facet.getY(j),C=facet.getZ(j),k=stones.p.length/3
+    const moss=max(0,B)*.35*abs(v)
+    stones.p.push(x+dir*r*(A*cos(angle)-C*sin(angle)),y+r*(B*.83-.16),z+dir*r*(A*sin(angle)+C*cos(angle)))
+    stones.c.push(light*(1-moss*.63),light*(1+moss*.18),light*(1-moss))
+    stones.uv.push((A+.31*B)*r,(C+.57*B)*r)
+    stones.ix.push(k)
+   }
+  }
+  emit(stones,stone,'Falls • wet ledges',mid-22,mid+22)
+ }
+  // A single lettered face on a timber backing. The return has its own signs.
+  const labels=[
+    [4,'LAKE 22','TRAIL   702'],[91,'HEMPLE','CREEK'],[946,'TWENTYTWO','CREEK'],[1115,'LOWER FALLS','LAKE 22   ·   702'],
+    [1604,'LAKE 22','SWITCHBACKS'],[2019,'UPPER FALLS','LAKE 22   ·   702'],[2401,'TALUS SLOPE','LAKE 22   ·   702'],
+    [3376,'UPPER FOREST','LAKE 22   ·   702'],[3792,'WETLANDS','BOARDWALK'],[4196,'LAKE 22','SHORE LOOP'],
+    [4565,'WEST SHORE','LAKE 22'],[5201,'SOUTH SHORE','PILCHUCK CIRQUE'],[5343,'EAST SHORE','BOARDWALK'],
+    [5976,'LAKE 22','RETURN   ·   702'],[6408,'FOREST','RETURN   ·   702'],[6810,'TALUS SLOPE','RETURN   ·   702'],
+    [7770,'CEDAR FOREST','RETURN   ·   702'],[9217,'TWENTYTWO','CREEK'],[10089,'HEMPLE','CREEK'],[10197,'TRAILHEAD','LAKE 22   ·   702']
+  ]
+  const atlas=document.createElement('canvas');atlas.width=2048;atlas.height=1280
+  const ctx=atlas.getContext('2d')
+  for(let i=0;i<labels.length;i++){
+    const [d,name,subtitle]=labels[i],x=(i%4)*512,y=(i>>2)*256
+    ctx.fillStyle='#342414';ctx.fillRect(x,y,512,256)
+    for(let j=0;j<500;j++){
+      ctx.fillStyle=rnd()>.5?'rgba(153,102,69,.14)':'rgba(7,12,5,.14)'
+      const l=rnd()*448
+      ctx.fillRect(x+l,y+3+rnd()*246,min(506-l,rnd()*263),rnd()*4)
+    }
+    ctx.strokeStyle='#a58a5c';ctx.lineWidth=3;ctx.strokeRect(x+14,y+15,484,225)
+    for(const cx of [26,486])for(const cy of [27,229]){
+      ctx.beginPath();ctx.fillStyle='#191715';ctx.arc(x+cx,y+cy,6,0,PI*2);ctx.fill()
+    }
+    ctx.textAlign='center'
+    for(const [str,baseline,size,tint] of [[name,116,72,'#f5e7be'],[subtitle,193,46,'#dbc68d']]){
+      ctx.font='bold '+size+'px Arial'
+      ctx.fillStyle='#1d1209';ctx.fillText(str,x+256,y+baseline-3,442)
+      ctx.fillStyle=tint;ctx.fillText(str,x+256,y+baseline,442)
+    }
+  }
+  const face=new T.CanvasTexture(atlas);face.colorSpace=T.SRGBColorSpace;face.anisotropy=4
+  const paint=new T.MeshLambertMaterial({map:face,vertexColors:true})
+  labels.forEach(([d,name,sub],i)=>{
+    const left=path(-d)-2.28,right=path(-d)+2.28
+    const x=(d>4200&&d<6000||abs(ground(right,-d)-grade(-d))<=abs(ground(left,-d)-grade(-d)))?right:left
+    const y=ground(x,-d),level=max(y+.86,grade(-d)+1.14),wood=batch(),sign=batch()
+    beam(wood,[x,min(y,level-.39)-.22,-d],[x,level+.19,-d],.125,.14,timber)
+    beam(wood,[x-.588,level,-d+.102],[x+.588,level,-d+.102],.07,.54,timber)
+    const u=i%4*.25+.001,v=1-(i>>2)*.2-.001
+    {
+      const point=(a,b)=>[x+a*.584,level+b*.266,-d+.139]
+      quad(sign,point(-1,-1),point(1,-1),point(1,1),point(-1,1),[1,1,1],[u,v-.198,u+.248,v-.198,u+.248,v,u,v])
+    }
+    emit(sign,paint,name+' • lettering',d,d)
+    emit(wood,cedar,name+' • post',d,d)
+  })
+  return function update(distance,elapsed){
+    clock.value=elapsed;density.value=scene.fog?.density||.04
+    if(scene.fog?.color)mist.value.copy(scene.fog.color)
+    for(const [mesh,lo,hi] of items){
+     const sign=lo===hi
+     // Signs face the hiker. As the camera passes behind a sign, keep
+     // the pack and both sets of feet visible on screen.
+     mesh.visible=distance>=lo-64&&distance<=hi+64
+     if(sign&&mesh.visible&&distance>lo-.06&&typeof cam!=='undefined'&&cam.position.z> -lo){
+       const dx=mesh.geometry.boundingSphere.center.x-cam.position.x
+       const dz=-lo-cam.position.z
+       if(dx*dx+dz*dz<16)mesh.visible=false
+     }
+    }
+  }
+}

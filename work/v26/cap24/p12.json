@@ -1,0 +1,234 @@
+{
+ "vert": {
+  "entry": "main0",
+  "buffer": 0,
+  "size": 400,
+  "uniforms": [
+   {
+    "name": "modelMatrix",
+    "type": "mat4",
+    "offset": 0,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "modelViewMatrix",
+    "type": "mat4",
+    "offset": 64,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "projectionMatrix",
+    "type": "mat4",
+    "offset": 128,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "viewMatrix",
+    "type": "mat4",
+    "offset": 192,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "normalMatrix",
+    "type": "mat3",
+    "offset": 256,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "cameraPosition",
+    "type": "vec3",
+    "offset": 304,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "isOrthographic",
+    "type": "uint",
+    "offset": 316,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "mapTransform",
+    "type": "mat3",
+    "offset": 320,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "diffuse",
+    "type": "vec3",
+    "offset": 368,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "opacity",
+    "type": "float",
+    "offset": 380,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "fogColor",
+    "type": "vec3",
+    "offset": 384,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "fogDensity",
+    "type": "float",
+    "offset": 396,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   }
+  ],
+  "attributes": [
+   {
+    "name": "uv",
+    "type": "vec2",
+    "index": 2
+   },
+   {
+    "name": "color",
+    "type": "vec4",
+    "index": 3
+   },
+   {
+    "name": "position",
+    "type": "vec3",
+    "index": 0
+   }
+  ],
+  "textures": []
+ },
+ "frag": {
+  "entry": "main0",
+  "buffer": 0,
+  "size": 400,
+  "uniforms": [
+   {
+    "name": "modelMatrix",
+    "type": "mat4",
+    "offset": 0,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "modelViewMatrix",
+    "type": "mat4",
+    "offset": 64,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "projectionMatrix",
+    "type": "mat4",
+    "offset": 128,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "viewMatrix",
+    "type": "mat4",
+    "offset": 192,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "normalMatrix",
+    "type": "mat3",
+    "offset": 256,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "cameraPosition",
+    "type": "vec3",
+    "offset": 304,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "isOrthographic",
+    "type": "uint",
+    "offset": 316,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "mapTransform",
+    "type": "mat3",
+    "offset": 320,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "diffuse",
+    "type": "vec3",
+    "offset": 368,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "opacity",
+    "type": "float",
+    "offset": 380,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "fogColor",
+    "type": "vec3",
+    "offset": 384,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "fogDensity",
+    "type": "float",
+    "offset": 396,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   }
+  ],
+  "attributes": [],
+  "textures": [
+   {
+    "name": "map",
+    "index": 0,
+    "count": 1
+   }
+  ]
+ }
+}

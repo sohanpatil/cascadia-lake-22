@@ -1,0 +1,26 @@
+Cascadia • Lake 22, 60 m forest study
+
+The offline HTML includes all runtime models, textures and lighting. The Blender projects contain the backpack and the simplified environment props. The complete trail is assembled in WebGL. The lighting field comes from a separate offline ray bake for the terrain and forest canopy. The pack has its own baked cavity shading.
+
+CC0 models from Poly Haven
+https://polyhaven.com/license
+
+Kless Gyzen
+https://polyhaven.com/a/rock_moss_set_01
+https://polyhaven.com/a/rock_moss_set_02
+
+Rob Tuytel
+https://polyhaven.com/a/dead_tree_trunk
+https://polyhaven.com/a/tree_stump_02
+
+Rob Tuytel and Rico Cilliers
+https://polyhaven.com/a/fern_02
+
+CC0 textures from Poly Haven
+https://polyhaven.com/a/japanese_cedar_bark
+https://polyhaven.com/a/brown_mud_rocks_01
+https://polyhaven.com/a/forest_ground_04
+https://polyhaven.com/a/rock_06
+https://polyhaven.com/a/mossy_rock
+
+Three.js r160 is distributed under the MIT license included in the game.

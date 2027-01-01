@@ -1,0 +1,521 @@
+{
+ "vert": {
+  "entry": "main0",
+  "buffer": 0,
+  "size": 720,
+  "uniforms": [
+   {
+    "name": "modelMatrix",
+    "type": "mat4",
+    "offset": 0,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "modelViewMatrix",
+    "type": "mat4",
+    "offset": 64,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "projectionMatrix",
+    "type": "mat4",
+    "offset": 128,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "viewMatrix",
+    "type": "mat4",
+    "offset": 192,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "normalMatrix",
+    "type": "mat3",
+    "offset": 256,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "cameraPosition",
+    "type": "vec3",
+    "offset": 304,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "isOrthographic",
+    "type": "uint",
+    "offset": 316,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "mapTransform",
+    "type": "mat3",
+    "offset": 320,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "normalMapTransform",
+    "type": "mat3",
+    "offset": 368,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "directionalShadowMatrix",
+    "type": "mat4",
+    "offset": 416,
+    "count": 1,
+    "stride": 64,
+    "matrix": 16
+   },
+   {
+    "name": "directionalLightShadows[0].shadowBias",
+    "type": "float",
+    "offset": 480,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "directionalLightShadows[0].shadowNormalBias",
+    "type": "float",
+    "offset": 484,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "directionalLightShadows[0].shadowRadius",
+    "type": "float",
+    "offset": 488,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "directionalLightShadows[0].shadowMapSize",
+    "type": "vec2",
+    "offset": 496,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "diffuse",
+    "type": "vec3",
+    "offset": 512,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "emissive",
+    "type": "vec3",
+    "offset": 528,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "specular",
+    "type": "vec3",
+    "offset": 544,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "shininess",
+    "type": "float",
+    "offset": 556,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "opacity",
+    "type": "float",
+    "offset": 560,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "fogColor",
+    "type": "vec3",
+    "offset": 576,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "fogDensity",
+    "type": "float",
+    "offset": 588,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "receiveShadow",
+    "type": "uint",
+    "offset": 592,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "ambientLightColor",
+    "type": "vec3",
+    "offset": 608,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "directionalLights[0].direction",
+    "type": "vec3",
+    "offset": 624,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "directionalLights[0].color",
+    "type": "vec3",
+    "offset": 640,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "hemisphereLights[0].direction",
+    "type": "vec3",
+    "offset": 656,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "hemisphereLights[0].skyColor",
+    "type": "vec3",
+    "offset": 672,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "hemisphereLights[0].groundColor",
+    "type": "vec3",
+    "offset": 688,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "normalScale",
+    "type": "vec2",
+    "offset": 704,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   }
+  ],
+  "attributes": [
+   {
+    "name": "uv",
+    "type": "vec2",
+    "index": 2
+   },
+   {
+    "name": "color",
+    "type": "vec3",
+    "index": 3
+   },
+   {
+    "name": "normal",
+    "type": "vec3",
+    "index": 1
+   },
+   {
+    "name": "position",
+    "type": "vec3",
+    "index": 0
+   }
+  ],
+  "textures": []
+ },
+ "frag": {
+  "entry": "main0",
+  "buffer": 0,
+  "size": 720,
+  "uniforms": [
+   {
+    "name": "modelMatrix",
+    "type": "mat4",
+    "offset": 0,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "modelViewMatrix",
+    "type": "mat4",
+    "offset": 64,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "projectionMatrix",
+    "type": "mat4",
+    "offset": 128,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "viewMatrix",
+    "type": "mat4",
+    "offset": 192,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "normalMatrix",
+    "type": "mat3",
+    "offset": 256,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "cameraPosition",
+    "type": "vec3",
+    "offset": 304,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "isOrthographic",
+    "type": "uint",
+    "offset": 316,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "mapTransform",
+    "type": "mat3",
+    "offset": 320,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "normalMapTransform",
+    "type": "mat3",
+    "offset": 368,
+    "count": 1,
+    "stride": 0,
+    "matrix": 16
+   },
+   {
+    "name": "directionalShadowMatrix",
+    "type": "mat4",
+    "offset": 416,
+    "count": 1,
+    "stride": 64,
+    "matrix": 16
+   },
+   {
+    "name": "directionalLightShadows[0].shadowBias",
+    "type": "float",
+    "offset": 480,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "directionalLightShadows[0].shadowNormalBias",
+    "type": "float",
+    "offset": 484,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "directionalLightShadows[0].shadowRadius",
+    "type": "float",
+    "offset": 488,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "directionalLightShadows[0].shadowMapSize",
+    "type": "vec2",
+    "offset": 496,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "diffuse",
+    "type": "vec3",
+    "offset": 512,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "emissive",
+    "type": "vec3",
+    "offset": 528,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "specular",
+    "type": "vec3",
+    "offset": 544,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "shininess",
+    "type": "float",
+    "offset": 556,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "opacity",
+    "type": "float",
+    "offset": 560,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "fogColor",
+    "type": "vec3",
+    "offset": 576,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "fogDensity",
+    "type": "float",
+    "offset": 588,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "receiveShadow",
+    "type": "uint",
+    "offset": 592,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "ambientLightColor",
+    "type": "vec3",
+    "offset": 608,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "directionalLights[0].direction",
+    "type": "vec3",
+    "offset": 624,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "directionalLights[0].color",
+    "type": "vec3",
+    "offset": 640,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "hemisphereLights[0].direction",
+    "type": "vec3",
+    "offset": 656,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "hemisphereLights[0].skyColor",
+    "type": "vec3",
+    "offset": 672,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "hemisphereLights[0].groundColor",
+    "type": "vec3",
+    "offset": 688,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   },
+   {
+    "name": "normalScale",
+    "type": "vec2",
+    "offset": 704,
+    "count": 1,
+    "stride": 0,
+    "matrix": 0
+   }
+  ],
+  "attributes": [],
+  "textures": [
+   {
+    "name": "map",
+    "index": 0,
+    "count": 1
+   },
+   {
+    "name": "normalMap",
+    "index": 1,
+    "count": 1
+   },
+   {
+    "name": "directionalShadowMap",
+    "index": 2,
+    "count": 1
+   }
+  ]
+ }
+}

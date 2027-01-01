@@ -1,0 +1,3 @@
+#!/bin/sh
+set -e
+clang++ -std=c++17 -O3 -fobjc-arc -I"$(dirname "$(which node)")/../include/node" -bundle -undefined dynamic_lookup metal24.mm -o metal24.node -framework Foundation -framework Metal -framework QuartzCore -framework AppKit -framework AudioToolbox -framework GameController

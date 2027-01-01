@@ -1,0 +1,10 @@
+const {chromium}=require('playwright-core'),fs=require('fs')
+;(async()=>{let b=await chromium.launch({headless:true,channel:'chrome'})
+try{
+const p=await b.newPage({viewport:{width:1280,height:720}})
+p.on('pageerror',e=>console.log(e.stack))
+await p.goto('file://'+process.cwd()+'/Lake22-Gameplay.mp4')
+await p.waitForFunction(()=>document.querySelector('video')?.readyState>=2)
+const info=await p.evaluate(async()=>{const v=document.querySelector('video');v.pause();let c=document.createElement('canvas');c.width=960;c.height=360;let ctx=c.getContext('2d');let n=0;for(let k of [2,7,12,16,21,28]){await new Promise(r=>{v.onseeked=r;v.currentTime=k});ctx.drawImage(v,n%3*320,Math.floor(n/3)*180,320,180);n++}document.body.replaceChildren(c);c.style='position:fixed;top:0;left:0';return {size:[v.videoWidth,v.videoHeight,v.duration],audio:v.webkitAudioDecodedByteCount}})
+await p.screenshot({path:'checkfilm25.jpg',clip:{x:0,y:0,width:960,height:360}});console.log(info.size,info.audio)
+}finally{await b.close()}})()
