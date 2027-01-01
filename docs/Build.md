@@ -85,3 +85,17 @@ Run `node tests/shimmer32.cjs results/lake` from `src` after rebuilding. The tes
 The test records total absolute green-channel change and the counts of changes above 12 and 40 in three horizontal bands. It checks that the distant crops stay opaque and that the combined middle band stays below 35,000 changes above 12. The v31 reference measured 112,303 and the patch measured 9,978 on Intel Iris Plus 645 in Chrome. Motion of real edges also contributes to these counts. Use the script alongside a walk with live weather and reflections.
 
 For a comparison only, pass an earlier HTML build as the second argument. This records measurements without applying the candidate thresholds.
+
+## Twentytwo Creek playtests
+
+From `src`, run `python3 fullbuild.py` first. These tests use isolated game state.
+
+| Command | Coverage |
+| --- | --- |
+| `node tests/stride35.cjs` | Held controls across 400 m, ordinary pace, hurry, wet and dry contacts, both hikers, bracing and pole contacts |
+| `node tests/break35.cjs` | Rest, full-energy behavior, leaving together, shooting a photo in rest mode, one-time credit and resuming |
+| `node tests/encounters35.cjs` | Wildlife motion, seed variation and passing clearance |
+| `node tests/weather35.cjs` | Rain thresholds, forecast, light, repeatability and boundaries |
+| `node tests/visit35.cjs` | Native shader and texture bindings across four outings using the mock GPU |
+
+For presentation timing, run `sh pack25` and then `CASCADIA_FRAMES=900 ./Trailward.app/Contents/MacOS/Trailward --check --game=0 --at=920`. Repeat with `--game=1` and at 1,110 m. These are short, audio-disabled runs with the automatic walker. Inspect the displayed frame intervals in addition to the average. The simulation tests do not measure presentation timing.

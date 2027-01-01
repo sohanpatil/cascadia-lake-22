@@ -612,7 +612,7 @@ function dress17(limbs,neck,body,head,bag,person,rig){
 
 ;
 // All dimensions are in meters. Each rigid part is one vertex-colored batch.
-function makeHiker(scene,blue=false) {
+function makeHiker(scene,blue=false,visitor35=false) {
   const T=THREE, V=(...a)=>new T.Vector3(...a), pi=Math.PI, up=V(0,1,0);
   const person=roster17[+blue],shell=person.shell,seam=person.seam,pant=person.pants, dark=0x191a1b, pack=0x35393d,
     tape=0x987653, trim=0x252729, rubber=0x1b1918, hide=person.boot, silver=0xc4c4bc;
@@ -631,7 +631,7 @@ function makeHiker(scene,blue=false) {
     const grain=Math.min(255,tone+8*pucker-31*Math.max(0,pucker-1.24));
     fabric.set([grain,grain,grain,255],4*i);
   }
-  const cloth=new T.DataTexture(fabric,192,192);
+  const cloth=visitor35?makeHiker.weave35:(makeHiker.weave35=new T.DataTexture(fabric,192,192));
   cloth.wrapS=cloth.wrapT=T.RepeatWrapping;
   cloth.generateMipmaps=true;cloth.minFilter=T.LinearMipmapLinearFilter;
   cloth.magFilter=T.LinearFilter;cloth.needsUpdate=true;
@@ -1150,7 +1150,7 @@ function makeHiker(scene,blue=false) {
   // Soft occlusion under the contact points.
   const rgba=new Uint8Array(32*32*4);
   for(let i=0;i<1024;i++)rgba[i*4+3]=Math.round(242*Math.max(0,1-((i%32-15.5)**2+((i>>5)-15.5)**2)/246)**2);
-  const tex=new T.DataTexture(rgba,32,32);tex.magFilter=T.LinearFilter;tex.needsUpdate=true;
+  const tex=visitor35?makeHiker.contact35:(makeHiker.contact35=new T.DataTexture(rgba,32,32));tex.magFilter=T.LinearFilter;tex.needsUpdate=true;
   for(let L of limbs){
     L.shadow=new T.Mesh(new T.PlaneGeometry(.42,.65),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
     L.shadow.rotation.x=-pi/2;rig.add(L.shadow);
@@ -1158,7 +1158,7 @@ function makeHiker(scene,blue=false) {
   let tumble=null;
   // Only the giving hiker owns the packet in flight. Both rigs publish
   // glove anchors in the hiking world's coordinate system.
-  const hands7=makeHiker.transferHands??=[{},{}], own7=hands7[+blue], peer7=hands7[+!blue];
+  const hands7=visitor35?[{},{}]:(makeHiker.transferHands??=[{},{}]), own7=hands7[+blue], peer7=hands7[+!blue];
   const supplies7=[];
   function storeProp7(){
     const prop=finish();prop.visible=false;prop.castShadow=false;
@@ -1275,7 +1275,7 @@ function makeHiker(scene,blue=false) {
     let branch30=0,log30=0;
     if(player&&typeof logs30!=='undefined'&&typeof branches30!=='undefined'){
       const station=z< -6000?10200+z:-z;
-      for(const d of logs30)if(Math.abs(d-station)<2.1){
+      for(const d of (z< -994&&z> -1000?[997]:logs30))if(Math.abs(d-station)<2.1){
         const floor30=ground,center=z< -6000?d-10200:-d;
         const across=z< -6000?-1:1;
         const base31=typeof path==='function'?path(center):x;
@@ -1331,7 +1331,7 @@ function makeHiker(scene,blue=false) {
     const reset=switched||!lastPos||rig.position.distanceToSquared(lastPos)>.55**2||phase<lastPhase;
     // Per-rig inertial channels in local space. The analytic critically
     // damped response remains bounded across frame times and sudden stops.
-    const gait=reset?(pelvis.userData.gait=new Float64Array(96)):pelvis.userData.gait;
+    const gait=reset?(pelvis.userData.gait=new Float64Array(100)):pelvis.userData.gait;
     const follow=(i,target,rate)=>{
       const error=gait[i]-target,velocity=gait[i+1];
       const delta=(velocity+rate*error)*dt,decay=Math.exp(-rate*dt);
@@ -1445,6 +1445,12 @@ function makeHiker(scene,blue=false) {
       ?ease(clamp(((player?.resting||0)-2.8)/2.1,0,1))*(1-duck30):0;
     const watch30=follow(82,survey30,7);
     const restSide30=watch30*Math.sin(.52*clock+(blue?2.1:0));
+    // Lead with the eyes before the loaded leg arrives. On a high step
+    // fold over that leg. Across sliding gravel shorten both strides and
+    // widen the pole sweep instead, preserving the planted tips.
+    const approach35=walkingPose&&!sliding&&!player?.assist23&&speed>.035;
+    const high35=follow(96,approach35?player?.stepUp35||0:0,19);
+    const gravel35=follow(98,approach35?player?.scree35||0:0,14);
     const wear=player?.energy==null?effort:1-clamp(player.energy/Math.max(1,player.cap||100),0,1);
     tired+=(clamp(wear*wear+.46*breathLoad23,0,1)-tired)*(reset?1:damp(4));
     // An exhausted hiker takes shorter steps and spends more of each
@@ -1584,7 +1590,7 @@ function makeHiker(scene,blue=false) {
     // Shorten the next step on a climb without changing horizontal speed.
     pace+=(speed-pace)*damp(9);
     const climb=clamp(slope/.35,0,1);
-    const desiredLead=clamp(.229-.034*drag25-.018*rough25+.009*(shoe===1)-.017*breathLoad23+.078*pace-.039*climb-.024*braceAmount-.022*effort-.018*limp-.026*descent-.04*stopBend,.178,.338);
+    const desiredLead=clamp(.229-.049*high35-.059*gravel35-.034*drag25-.018*rough25+.009*(shoe===1)-.017*breathLoad23+.078*pace-.039*climb-.024*braceAmount-.022*effort-.018*limp-.026*descent-.04*stopBend,.178,.338);
     const setStride=(support,remainder)=>{
       lead=desiredLead;
       stride=clamp(lead-toLocal(support.start.p).z+remainder,.27,.697);
@@ -1940,7 +1946,7 @@ function makeHiker(scene,blue=false) {
       // The captured toe drops during early swing and rises for heel strike.
       // Add the measured lift only where it exceeds the clearance solution.
       const extra26=Math.max(0,.78*arc26-arc*.081);
-      const lift=movingFoot?arc*step.height*(1+.075*Math.cos(pi*t))+.42*extra26*stride26:0;
+      const lift=movingFoot?arc*(step.height+.053*high35)*(1+.075*Math.cos(pi*t))+.42*extra26*stride26:0;
       const roll=movingFoot?((-.212+.036*drag25+.043*rough25)*Math.sin(2*pi*t)*sine*(1-.72*stride26)
         +toe26*stride26*.50*ease(clamp(t/.31,0,1))*ease(clamp((1-t)/.154,0,1)))*clamp(a.p.distanceTo(b.p)/.68,.24,1):0;
       let floorY=local.y;
@@ -2086,7 +2092,7 @@ function makeHiker(scene,blue=false) {
     // Damp the absolute hip level so a moving ground reference does not shake the torso.
     // Look up the face of a scramble while the trailing foot still carries
     // the hiker. Test both sides and refuse narrow or unstable ledges.
-    const seeking23=walkingPose&&braced&&!sliding&&!recovering&&!helper23&&
+    const seeking23=walkingPose&&(braced||high35>.43)&&!sliding&&!recovering&&!helper23&&
       (player?.scramble23||slope>.17)&&Math.abs(turn)<.47&&speed>.04;
     search23-=dt;
     if(seeking23&&!purchase23&&search23<=0){
@@ -2120,7 +2126,7 @@ function makeHiker(scene,blue=false) {
       +blend*(.47*sampleWalk(1)-.009*(arc-.5))
       -.015*Math.abs(bankTurn)-.012*protect-.008*hitch;
     const compressionSlide=.076*skid+.039*lurch+.072*braceStop+.082*catchWeight+.047*stumble;
-    const wanted=y+Math.min(natural-.215*duck30-.018*fit30-bend23-.045*linking23-.031*rest23-compressionSlide-.067*stopBend-.036*descent-.014*tired,heightLimit);
+    const wanted=y+Math.min(natural-.042*gravel35-.033*high35*(1-.66*arc)-.215*duck30-.018*fit30-bend23-.045*linking23-.031*rest23-compressionSlide-.067*stopBend-.036*descent-.014*tired,heightLimit);
     hipHeight+=(wanted-hipHeight)*(reset?1:damp(12.5));
     if(!falling){const cap=y+heightLimit+.019+.018*Math.abs(turn)+.015*(1-moving); hipHeight-=Math.max(0,hipHeight-cap)*damp(19);}
     // On the far side of the log the free foot drops faster than the
@@ -2165,6 +2171,10 @@ function makeHiker(scene,blue=false) {
     pelvis.position.x+=struck*(.018*rebound23-.042*driveUp23);
     pelvis.position.y+=.026*rebound23-.032*driveUp23;
     if(support23)pelvis.position.x+=.036*support23*purchase23.s;
+    const pause35=player?.unpack35||0
+    const squat35=ease(clamp((pause35-.28)/.72,0,1))
+    pelvis.position.y-=.413*squat35
+    pelvis.position.z+=.107*squat35
     pelvis.position.y-=.129*squat31+.022*Math.abs(listen31);
     pelvis.position.x-=.026*lane31;
     pelvis.rotation.set(.025*drive,-twist*.67-.083*shoulderLead-.071*pivotLead,.051*transfer+.038*hurt*passing-.019*guarding);
@@ -2192,6 +2202,8 @@ function makeHiker(scene,blue=false) {
     body.rotation.y+=.178*stagger+.095*skidSide*lurch+.18*catchSide*catchWeight;
     body.rotation.x+=.071*braking27+.086*(settle27-arrest27);
     body.rotation.z-=.041*braking27*transfer;
+    body.rotation.x-=.123*high35*(1-support23)+.043*gravel35;
+    body.rotation.z+=.066*gravel35*transfer;
     body.rotation.x-=.079*skid+.245*foreLoad+.097*braceStop+.126*catchWeight+.153*stumble;
     if(falling){
       const pushUp=Math.sin(pi*ramp(.548,.901));
@@ -2211,6 +2223,8 @@ function makeHiker(scene,blue=false) {
       pelvis.rotation.y+=struck*.116*down;
       if(lateralFall)pelvis.rotation.z-=struck*.44*down;
     }
+    body.rotation.x-=.33*squat35
+    if(pause35)body.rotation.y-=player.packSide35*.33*Math.sin(pause35*pi)
     body.rotation.x+=.072*rebound23-.117*driveUp23-.217*rest23+.023*breathLoad23*breath;
     body.rotation.z+=.047*struck*driveUp23;
     body.rotation.x-=.409*duck30+.081*log30+.081*fit30-.063*watch30;
@@ -2266,6 +2280,7 @@ function makeHiker(scene,blue=false) {
     neck.rotation.y+=.4*restSide30-.104*fit30+.952*listen31+.51*angle31*point31;
     neck.rotation.x+=.133*point31-.056*Math.abs(listen31);
     // Mount the pack to the shoulders, with compression on heel strike.
+    neck.rotation.x-=.092*high35+.133*gravel35;
     neck.rotation.x-=.081*skid+.11*catchWeight+.053*stumble;
     neck.rotation.y-=.128*stagger;
     neck.rotation.x-=.072*rest23+.088*support23-.04*driveUp23;
@@ -2344,6 +2359,23 @@ function makeHiker(scene,blue=false) {
       bag.rotation.x-=.134*shock;
       bag.rotation.z+=.088*catchArm*struck;
     }
+    // Unload the straps, pivot the pack clear of the hip, then settle
+    // the bottom on the terrain. Reverse the same arc on departure.
+    let hand35=null
+    if(pause35>0){
+      const side=player.packSide35,free=ease(clamp((pause35-.18)/.51,0,1))
+      const drop=ease(clamp((pause35-.46)/.54,0,1))
+      const movingBag=body.quaternion.clone().invert()
+      const packY=floor(.54*side,.04)+.058
+      const center=V(.54*side,packY,.04).sub(body.position).applyQuaternion(movingBag)
+      const q=movingBag.multiply(new T.Quaternion().setFromAxisAngle(up,side*1.38))
+      center.sub(V(0,0,.265).applyQuaternion(q))
+      bag.position.lerp(center,drop)
+      bag.position.x+=side*.42*free*(1-drop)
+      bag.position.y+=.061*Math.sin(free*Math.PI)
+      bag.quaternion.slerp(q,free)
+      hand35=V(0,.565,.203).applyQuaternion(bag.quaternion).add(bag.position).applyQuaternion(body.quaternion).add(body.position)
+    }
     const act7=action&&action.t>=0&&action.t<1?action:null;
     for(const prop of supplies7)prop.visible=false;
     const a7=act7?act7.t:0, snack7=act7?.role==='eat', give7=act7?.role==='give';
@@ -2411,6 +2443,7 @@ function makeHiker(scene,blue=false) {
     sight.z=snack7?sip7*(act7.kind===1?.31:.62+.34*Math.cos(a7*39)):.13*effort*(1+Math.sin(clock*4))+.31*winded29*inhale29+.31*shock;
     lid.value=Math.max(lid.value,.27*duck30,.17*sip7,.11*winded29,wipeNow*.92,.84*shock,.53*lurch,.12*arrest27);
     if(player)player.poleSupport=0;
+    if(player?.hello35)neck.rotation.x-=.29*player.hello35
     neck.updateMatrix();
     body.updateMatrix();
     for(const L of limbs){
@@ -2442,6 +2475,8 @@ function makeHiker(scene,blue=false) {
         }
         wrist.y+=sway27*sampleWalk(handRow27+1)*.38;
         wrist.z-=sway27*sampleWalk(handRow27+2)*.19;
+        wrist.x+=s*.121*gravel35*(1-Math.max(0,s*lane31));
+        wrist.z-=.114*high35*(1-support23);
         wrist.z-=.049*braking27+.084*arrest27;
         wrist.x+=s*(.045*braking27+.066*arrest27);
         wrist.x+=s*(.12*reaction+.128*counter+.09*lurch+.068*catchWeight);
@@ -2452,6 +2487,8 @@ function makeHiker(scene,blue=false) {
         wrist.y-=.041*s*check25+.027*drag25;
         wrist.z+=.023*drag25;
         if(!L.supporting){
+          tip.x+=s*.106*gravel35*arc*(1-Math.max(0,s*lane31));
+          tip.y+=.095*high35*arc;
           wrist.z-=.084*stumble*arc;
           wrist.x+=s*.041*stumble*arc;
           const clearance=arc*counter;
@@ -2583,6 +2620,15 @@ function makeHiker(scene,blue=false) {
       L.lastTipWorld=tip.clone().applyQuaternion(rig.quaternion).add(rig.position);
       L.lastTip8=tip.clone();
       L.prevWrist=wrist.clone();
+      if(hand35){
+        const carry=s===player.packSide35
+        const lift=ease(clamp(pause35/.22,0,1))
+        const belt=V(s*.13,.395,-.16).applyMatrix4(body.matrix)
+        const hand=belt.lerp(carry?hand35:knee.clone().add(V(0,.12,-.04)),ease(clamp((pause35-.18)/.4,0,1)))
+        wrist.lerp(hand,lift).sub(shoulder).clampLength(.16,.577).add(shoulder)
+        const shaft=tip.clone().sub(wrist).lerp(V(s*.33,-.23,1),lift).setLength(shaftLength)
+        tip.copy(wrist).add(shaft)
+      }
       if(fit30>.001){
         const weight=fit30*(s===1?1:ease(clamp((strapTime30-.13)/.38,0,1)));
         const hand=V(s*.128,.402-.093*tug30-(s<0?.061:0),-.157-.027*tug30).applyMatrix4(body.matrix);
@@ -2765,6 +2811,7 @@ function makeWeather(scene,cam,sun,drops) {
   // giving the descent different conditions without introducing race RNG.
   const dawn26=new T.Color(0xffce9d),dusk26=new T.Color(0xaac3e4);
   const dawnFog26=new T.Color(0xe1d3bc),duskFog26=new T.Color(0x7892ab);
+  const honey35=new T.Color(0xffda9d), steam35=new T.Color(0xeee1c1);
   function rain(t){
     const bank=.47+.26*Math.sin(t*.012-.59)+.19*Math.sin(t*.027-.97)+.13*Math.cos(t*.0097-.28);
     const showers=.36*Math.sin(t*.049-.5)+.17*Math.cos(t*.104+1);
@@ -2790,19 +2837,32 @@ function makeWeather(scene,cam,sun,drops) {
     result.forecast28=event?event+' in '+(left>=60?Math.floor(left/60)+'m ':'')+(left%60)+'s':level?'Steady rain':'Dry ahead';
     checked=now;
   }
-  return function updateWeather(seconds,altitude=0,exposure=0){
+  // A moving break in the clouds crosses the creek. Its position depends
+  // only on hike time, station and outing, including after a chapter jump.
+  // Thin showers locally, preserving both thresholds used by the forecast.
+  function localRain(t,reach,offset){
+    const w=rain(t);
+    if(!reach||w<=.18)return w;
+    const gap=edge(Math.cos(.113*t+offset+.76*Math.sin(.051*t)),-.74,.89);
+    const margin=w>.68 ? .54*(w-.68) : .84*Math.min(w-.18,.68-w);
+    return w-reach*gap*margin;
+  }
+  return function updateWeather(seconds,altitude=0,exposure=0,distance=0,seed=0){
     const phase=seconds*.128;
-    const wet=rain(seconds), cloudCover=.31*rain(seconds+6)+.69*wet;
+    const reach=edge(distance,920,939)*(1-edge(distance,1301,1320));
+    const offset=.039*(distance-920)+Math.imul(seed,0x9e3779b1)*(Math.PI/2147483648);
+    const wet=localRain(seconds,reach,offset), cloudCover=.31*localRain(seconds+6,reach,offset)+.69*wet;
     forecast(seconds,wet);
-    const haze=.48*wet+.52*rain(seconds-7);
+    const haze=.48*wet+.52*localRain(seconds-7,reach,offset);
     // A short rain history gives deterministic ponding and stream response
     // after a chapter jump, resume or second race leg. No frame integrator.
-    const recent=rain(Math.max(0,seconds-11));
-    const storm=.28*wet+.33*recent+.24*rain(Math.max(0,seconds-24))+.15*rain(Math.max(0,seconds-41));
+    const recent=localRain(Math.max(0,seconds-11),reach,offset);
+    const storm=.28*wet+.33*recent+.24*localRain(Math.max(0,seconds-24),reach,offset)+.15*localRain(Math.max(0,seconds-41),reach,offset);
     result.runoff29=edge(storm,.11,.82);
     result.pools29=edge(.39*wet+.61*storm,.09,.91);
     result.precip29=edge(wet,.18,.26)*wet;
-    const gust=.5+.28*Math.sin(phase*7)+.16*Math.sin(phase*12+.7)+.06*Math.sin(phase*31);
+    const front=reach?reach*edge(Math.sin(.217*seconds+offset),-.65,.94):0;
+    const gust=.5+.28*Math.sin(phase*7)+.16*Math.sin(phase*12+.7)+.06*Math.sin(phase*31)+.22*front*wet;
     const minutes=(430+Math.floor(seconds/15))%1440;
     if(result.minute26!==minutes){
       result.minute26=minutes;
@@ -2819,7 +2879,6 @@ function makeWeather(scene,cam,sun,drops) {
     const roll=.5+.5*Math.sin(.078*seconds+.094*altitude+1.38*Math.sin(seconds*.037-.042*altitude));
     result.mist31=edge(roll,.16,.97)*edge(storm,.12,.88);
     fog.density=.033+.023*haze+.0018*gust+.003*shadow+cloudBank*(.011+.024*exposure)+.008*result.mist31*(1-exposure);
-    result.baseFog29=fog.density;
     fog.color.copy(mist).lerp(cloud,cloudCover).lerp(dawnFog26,gold*.32).lerp(duskFog26,shadow*.82);
     sun.color.copy(clearSun).lerp(stormSun,cloudCover).lerp(dawn26,gold*.71).lerp(dusk26,shadow*.84);
     sun.intensity=sunBase*(1.04-.49*cloudCover)*(.41+.59*daylight);
@@ -2831,6 +2890,19 @@ function makeWeather(scene,cam,sun,drops) {
     sun.intensity*=.95+.23*breaks
     sun.color.g*=1-.03*breaks;sun.color.b*=1-.09*breaks
     fog.color.r*=1+.038*breaks;fog.color.b*=1-.017*breaks
+    if(reach){
+      // Let the canopy's existing projected light and shafts reappear as
+      // the veil lifts. Retain cool skylight in the shadows below the trees.
+      const opening=edge(solar,-.18,.18)*(1-edge(cloudCover,.12,.76))*(.58*reach+.42*front);
+      const overcast=reach*edge(cloudCover,.38,.94);
+      const spray=1-edge(Math.min(Math.abs(distance-965),Math.abs(distance-1120)),4,25);
+      fog.density+=reach*spray*(.002+.006*result.runoff29)-.011*opening;
+      fog.color.lerp(steam35,.57*opening);
+      sun.color.lerp(honey35,.76*opening);
+      sun.intensity*=1+.68*opening-.16*overcast;
+      if(hemi)hemi.intensity*=1-.09*overcast-.045*opening;
+    }
+    result.baseFog29=fog.density;
     if(sky&&sky.isColor)sky.copy(fog.color);
     const wind=.026+(.045+.16*wet)*gust;
     const depthWind=.032*Math.sin(phase*5)*(.25+wet);
@@ -2858,7 +2930,7 @@ function basin29(noise,stone){
 function poolUnder29(x,z){
  const d=-z,u=x-path(z)
  if(deck25(d)||abs(u)>=1.46)return 0
- return weather.pools29*basin29(soil25(d>6000?-u:u,station25(d)),max(.81*talus25(d),3*stone25(u,d)))
+ return weather.pools29*basin29(soil25(d>6000?-u:u,station25(d)),max(.81*talus25(d),3*stone25(u,d),typeof cobble35==="function"?9*cobble35(d,u):0))
 }
 // Sample only the tiles that could contain a crown above this hiker.
 // Branch tips admit rain. The thick inner canopy shields more of it.
@@ -4225,6 +4297,7 @@ function bridges25(T,scene){
    }
    emit(b,cedar,high?'Overhanging cedar':'Fallen cedar',d-.4,d+.4)
   }
+  obstruction(997,false,1)
   if(typeof logs30!=='undefined'){
    for(const dir of [-1,1]){
     for(const d of logs30)obstruction(dir>0?d:10200-d,false,dir)
@@ -4966,6 +5039,11 @@ function ground(x,z){
   const w=smooth21(1.4,4.65,side)*smooth21(3.6,1.22,gap)*smooth21(23,17,abs(delta))
   value+=(level-value)*w
  }
+ if(s>=920&&s<=1320){
+  const shoulder=shoulder35(s,u)
+  if(shoulder)value+=shoulder*(h+.062*soil25(u,s)+.038*side-value)
+  value+=cobble35(s,u)
+ }
  return deck25.bank(x,z,value)
 }
 function walk(x,z){
@@ -4973,6 +5051,7 @@ function walk(x,z){
  return deck25(-z)&&abs(u)<1.55?grade(z)+.06:ground(x,z)
 }
 function wetAt(x,z){
+ if(abs(z+978)<4.5||abs(z+1202)<4.5)return cobble35(-z,x-path(z))<.035
  if(deck25(-z)||shore31(-z)&&x-path(z)<-2.98)return true
  const s=station25(-z),u=(x-path(z))*(z< -6000?-1:1)
  return sin(s*.66+.3*u)+.58*cos(u*2.57+s*.34)>(s>3350?1.01:1.22)
@@ -4980,12 +5059,21 @@ function wetAt(x,z){
 function support18(x,z){
  const u=x-path(z)
  const s=-z
- const mat=deck25(s)?'cedar':stone25(u,s)>.02||talus25(s)>.6||shore31(s)&&u< -1.5?'stone':cos(station25(s)*1.84+u*(s>6000?-.74:.74)+sin(station25(s)*.3)*1.42)>.973?'root':''
+ const mat=deck25(s)?'cedar':stone25(u,s)>.02||cobble35(s,u)>.035||talus25(s)>.6||shore31(s)&&u< -1.5?'stone':cos(station25(s)*1.84+u*(s>6000?-.74:.74)+sin(station25(s)*.3)*1.42)>.973?'root':''
  return mat?{surface:mat,ax:0,bx:0,az:0,bz:0,ay:0,by:0}:null
 }
 const routes={
- bounds(z){return deck25(-z)?[-1.3,1.3]:[-1.38-2.62*shore31(-z),1.38]},
+ bounds(z){
+  const spur=spur35(-z)
+  if(spur)return [-1.38+min(0,spur)*.73,1.38+max(0,spur)*.73]
+  return deck25(-z)?[-1.3,1.3]:[-1.38-2.62*shore31(-z),1.38]},
  at(x,z){
+  if(z<=-920&&z>=-1320){
+   const q=creek35(x,z)
+   if(q.kind==='rest'||q.rough===.12)return {label:'Forest duff',risk:.52,effort:.96}
+   if(q.kind==='step'&&q.rough<.5)return {label:'Firm rock',risk:.66,effort:1.04}
+   if(q.kind==='scree')return {label:'Loose talus',risk:1.32,effort:1.22}
+  }
   if(deck25(-z))return {label:'Wet timber',risk:.54,effort:1.04}
   const a=talus25(-z),u=(x-path(z))*(z< -6000?-1:1),t=station25(-z)
   if(shore31(-z)&&u< -1.5)return {label:'Lakeside ledge',risk:u< -2.98?1.21:.95,effort:1.09}
@@ -4996,6 +5084,51 @@ const routes={
 }
 function forestLight(x,y,z){return 1+.17*sin(.52*x-.32*z)*cos(z*.67)+.16*max(talus25(-z),water25(-z))}
 let seed=731;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+
+// The bridge and lower falls follow the route stations. These short tread
+// alternatives are gameplay features, not mapped trails or real directions.
+let outing35=0
+function seed35(){return outing35}
+function setOuting35(run){
+ const ms=parseInt(run,10)
+ outing35=game===2?22:(Number.isSafeInteger(ms)?Math.imul(ms^(ms>>>16),2654435761)>>>0:0)
+}
+function spur35(d){
+ if(d<1036||d>1275)return 0
+ if(d<1066)return -1.67*span25(d,1046,1056,10)
+ if(d<1132)return 2.12*span25(d,1113,1122,10)
+ return 1.68*span25(d,1255,1265,10)
+}
+function shoulder35(d,u){
+ const spur=spur35(d)
+ return spur&&u*spur>0?smooth21(1.15,1.45,abs(u))*(1-smooth21(.42,1.27,abs(u)-abs(spur))):0
+}
+// Staggered stepping stones through two shallow drainage runs.
+function cobble35(d,u){
+ if(d<973||d>1211)return 0
+ const k=d<1000?d-978:d-1202
+ if(abs(k)>4.5)return 0
+ const i=Math.round(k/.89),a=k-i*.89,b=u-.32*sin(i*2.87+1.7)
+ return (.135+.045*cos(i*1.9))*smooth21(1.15,.47,(a/.46)**2+(b/.54)**2)
+}
+function creek35(x,z){
+ const d=-z
+ if(d<920||d>1320)return null
+ const u=x-path(z),offset=spur35(d)
+ if(offset&&abs(u-offset)<.64&&abs(u)>1.05){
+  if(d>=1113&&d<=1122)return {rough:.09,rise:0,kind:'rest'}
+  return {rough:.12,rise:0,kind:'trail'}
+ }
+ if(abs(d-997)<.45&&u<1.04)return {rough:.93,rise:.245,kind:'log'}
+ const stone=stone25(u,d)
+ if(stone>.01)return {rough:.94,rise:min(.35,stone),kind:'step'}
+ if(abs(d-978)<4.5||abs(d-1202)<4.5){
+  const rise=cobble35(d,u)
+  return rise>.035?{rough:.36,rise,kind:'step'}:{rough:.91,rise:0,kind:'scree'}
+ }
+ if((abs(d-1051)<6||abs(d-1262)<5)&&abs(u)<1.09)return {rough:.86,rise:0,kind:'scree'}
+ return {rough:.14,rise:0,kind:'trail'}
+}
 
 ;
 function footing13(x,z,height,wet,route){
@@ -5689,6 +5822,7 @@ function world25(){
    if(op>.2&&(abs(u)>5.5||random()<.95)||lake>.12&&sign<0||deck25.streams.some(r=>abs(r[0]-s)<r[1]*1.7+2))continue
    const x=path(z)+u,y=ground(x,z),type=abs(u)>11?3:i<7?i%2:2
    const r=(type===0?.71:type===1?.41:.26)*(.68+.74*random()),scale=r/[.71,.41,.24,.31][type],h=.7+random()*.55,angle=random()*6.28
+   if(shoulder35(s,u)&&abs(u)<3.5+r)continue
    if(trees.some(q=>(q.x-x)**2+(q.z-z)**2<(q.r+r+1.07)**2))continue
    trees.push({x,z,r});const shade=(.75+random()*.82)*(.96+.11*cos(x*.68+s*.85))
    // Distant stands share a growing condition over several trees. Break
@@ -5727,7 +5861,13 @@ function world25(){
      const outer=k%2===0&&r>.39
      // Buttress folds broaden at the bole and break into smaller
      // roots following the bank, with cushions on the upper shoulder.
-     beam(roots,[x,y+r*(outer?1.23:.86),z],[X,top+.035,Z],r*(outer?.59:.38),shade)
+     if(s>=920&&s<=1320&&l>.48){
+      // Bury the taper where the bank drops beneath a buttress.
+      const mx=x+.62*(X-x),mz=z+.62*(Z-z),my=ground(mx,mz)
+      const width=r*(outer?.59:.38)
+      beam(roots,[x,y+r*(outer?1.23:.86),z],[mx,my+.16*width,mz],width,shade)
+      beam(roots,[mx,my+.16*width,mz],[X,top-.078,Z],width*.58,shade)
+     }else beam(roots,[x,y+r*(outer?1.23:.86),z],[X,top+.035,Z],r*(outer?.59:.38),shade)
      if(outer&&abs(X-path(Z))>1.74){
       put(moss,X,top+.05,Z,r*.45,r*.31,r*.55,a,.88,.07,-.14,0xb7cb77)
       const end=X+sign*.54
@@ -5760,7 +5900,7 @@ function world25(){
       for(let j=0;j<3;j++){
        point.fromBufferAttribute(verts,(i*73+j*41)%verts.count).applyMatrix4(plant.matrix)
        const floor=ground(point.x,point.z)
-       if(point.y>floor+.14)drips31.push({x:point.x,y:point.y,z:point.z,floor,seed:a+j*.313})
+       if(point.y>floor+.14)drips31.push({plant,x:point.x,y:point.y,z:point.z,floor,seed:a+j*.313})
       }
      }
     }else put(shrub,x,y-.07,z,w*.91,w,w*.91,a,.79+random()*.67)
@@ -5899,6 +6039,30 @@ function world25(){
     if(b.radius<2.5&&b.center.x<path(b.center.z)-1.38&&shore31(-b.center.z)>.01)models.splice(j,1)
    }
   }
+  if(upper>1035&&lo<1276){
+   // Keep both walking lines free and retain a narrow fern-covered
+   // island between them. Cull ground cover only on the new tread.
+   const cleared=new Set()
+   for(let i=models.length-1;i>=0;i--){
+    const item=models[i],e=item.matrix.elements,d=-e[14],u=e[12]-path(e[14])
+    const spur=spur35(d)
+    if(!spur||u*spur<=0||abs(u)>abs(spur)+1.22||abs(u)<1.04)continue
+    if(item.p===chips||item.p===rocks&&item.sphere.radius<.16)continue
+    cleared.add(item);models.splice(i,1)
+   }
+   for(let i=sprigs.length-1;i>=0;i--)if(cleared.has(sprigs[i]))sprigs.splice(i,1)
+   for(let i=drips31.length-1;i>=0;i--)if(cleared.has(drips31[i].plant))drips31.splice(i,1)
+   for(const at of [1051,1117,1262]){
+    for(let j=-5;j<=5;j++){
+     const d=at+j*.94
+     if(d<lo||d>=upper)continue
+     const z=-d,spur=spur35(d),x=path(z)+spur*.55
+     const r=.17+.13*cos(j*2.3)**2
+     put(moss,x,ground(x,z)-.03,z,r,r*.83,r*1.28,d,.81)
+     if(j%2===0)put(fronds[0],x,ground(x,z),z,.65,.61,.63,d,1.15)
+    }
+   }
+  }
   return {trees,models,lo,upper,sprigs,drips31}
  }
  const offsets=[-34,-24,-17,-13,-10,-8,-6,-5,-4,-3.5,-3,-2.6,-2.3,-2]
@@ -5938,8 +6102,9 @@ function world25(){
      const r=tree.r*1.89,ds=(tree.x-x)**2+(tree.z-z)**2
      if(ds<r*r*4)shadow*=.36+.64*smooth21(.14,1.87,ds/(r*r))
     }
-    const wear=smooth21(.47,.99,abs((d>6000?-u:u)-.16*sin(t*.47))+.13*noise)
-    const stone=max(rock*.81,stone25(u,d)*3)
+    const spur=spur35(d)
+    const wear=smooth21(.47,.99,min(abs((d>6000?-u:u)-.16*sin(t*.47)),abs(u-spur))+.13*noise)
+    const stone=max(rock*.81,stone25(u,d)*3,cobble35(d,u)*9)
     const k=shadow*(.94+.13*noise+.19*sin(.78*(d>6000?-x:x)+.41*t)*cos(.8*t))*(1-.03*wear)
     pos.push(x,h,z);uv.push(.45*(d>6000?-x:x),-.45*t)
     col.push(k*1.12,k*(.94+.11*wear),k*(.88+.13*wear));zones.push(wear,min(1,stone),wetAt(x,z)&&!deck25(d)?1:0)
@@ -6274,7 +6439,7 @@ function checkpoints23(){
     if(p.saturation18<0||p.saturation18>1)return
     if(![0,1,2].includes(p.layer26)||p.hydration26<0||p.hydration26>100||p.chill26<0||p.chill26>1)return
     if(!fields.every(f=>Number.isFinite(p[f])&&abs(p[f])<1e7)||!pair(p.items,v=>Number.isInteger(v)&&v>=0&&v<=4))return
-    if(p.origin25!==origin||!(p.rest21===0||restSites25.includes(p.rest21))||![0,1,2].includes(p.shoe25)||p.stepDist<0||p.stepDist>=.12||abs(p.speed)>6||abs(p.yawRate)>30||p.resting<0||p.resting>8||abs(p.stopLoad)>4||abs(p.downhill20)>4||abs(p.hurtSide)>1||abs(p.stumbleSide20)>1||abs(p.stumble20)>1||abs(p.stumbleClock20)>.46||abs(p.stumbleDelay20)>1.85||p.z< -LENGTH21||p.z>0)return
+    if(p.origin25!==origin||!(p.rest21===0||p.rest21===1117||restSites25.includes(p.rest21))||![0,1,2].includes(p.shoe25)||p.stepDist<0||p.stepDist>=.12||abs(p.speed)>6||abs(p.yawRate)>30||p.resting<0||p.resting>8||abs(p.stopLoad)>4||abs(p.downhill20)>4||abs(p.hurtSide)>1||abs(p.stumbleSide20)>1||abs(p.stumble20)>1||abs(p.stumbleClock20)>.46||abs(p.stumbleDelay20)>1.85||p.z< -LENGTH21||p.z>0)return
     const surface=walk(p.x,p.z)
     if(abs(surface-p.y)>2||abs(surface-p.stepY)>2)return
     const [l,r]=routes.bounds(p.z),d=p.x-path(p.z)
@@ -6285,7 +6450,7 @@ function checkpoints23(){
   }catch{}
  }
  const distance=group=>Math.floor(-Math.max(...group.map(p=>p.z)))
- const valid=()=>game!==2&&people.every(p=>p.health&&p.energy>0&&!p.busy&&!p.assist23&&!p.fall&&!p.slide&&!p.regroup&&!p.recover&&p.balance>.24)
+ const valid=()=>game!==2&&people.every(p=>p.health&&p.energy>0&&(!p.busy||p.unpack35>0)&&!p.assist23&&!p.fall&&!p.slide&&!p.regroup&&!p.recover&&p.balance>.24)
  let milestone=0,run=null,retryAfter=0
  let resuming=false,expected28,lastSafe28,nextSample28=0,lastWrite28=-1
  const records=new WeakMap()
@@ -6409,9 +6574,11 @@ function checkpoints23(){
    lastSafe28=null;lastWrite28=-1;nextSample28=0
    try{expected28=game===2?null:localStorage.getItem(slot(game))}catch{expected28=false}
   }
+  const stamp35=Date.now()
+  if(ready||next)setOuting35(stamp35)
   oldBegin(next);retryAfter=0
   if((ready||next)&&state==='play'&&!resuming)journal30.begin()
-  if(ready&&state==='play'){milestone=Math.floor(startStation25()/250);run=Date.now()+'-'+game;initial28=fingerprint()}
+  if(ready&&state==='play'){milestone=Math.floor(startStation25()/250);run=stamp35+'-'+game;initial28=fingerprint()}
  }
  el('go').onclick=()=>begin()
  finish=function(success){
@@ -6443,7 +6610,7 @@ function checkpoints23(){
   if(state!=='pack'||!v||!el('load').hidden)return
   mode=v.mode;resuming=true;try{begin()}finally{resuming=false}
   if(state!=='play')return
-  elapsed=v.elapsed;sheltered=v.sheltered;shared=v.shared;run=v.run
+  elapsed=v.elapsed;sheltered=v.sheltered;shared=v.shared;run=v.run;setOuting35(run)
   for(const p of people){
    const src=v.people[p.id]
    for(const f of fields)p[f]=src[f]
@@ -6647,7 +6814,7 @@ const lens31=(()=>{
   trailAudio.change('play')
  }
  function open(){
-  if(!tracking||state!=='play'||game===2||people.some(q=>q.slide||q.fall||q.busy||q.regroup||q.recover||q.assist23))return
+  if(!tracking||state!=='play'||game===2||people.some(q=>q.slide||q.fall||(q.busy&&q.unpack35!==1)||q.regroup||q.recover||q.assist23))return
   previous={position:cam.position.clone(),rotation:cam.quaternion.clone(),fov:cam.fov,rigs:rigNodes.map(o=>o.visible)}
   angle=Math.atan2(cam.position.x-x,cam.position.z-z)
   radius=clamp(Math.hypot(cam.position.x-x,cam.position.z-z),1.55,5)
@@ -6901,7 +7068,7 @@ function garment26(items){
 }
 function climate26(clock){
  const at=-z
- return updateWeather(clock,grade(z),max(talus25(at),water25(at)))
+ return updateWeather(clock,grade(z),max(talus25(at),water25(at)),at,seed35())
 }
 function exposure26(p,dt,distance,rush,load,ascent){
  if(p.arrived)return
@@ -7101,6 +7268,35 @@ function fieldCue28(p){
  if(restSites25.some(at=>at>p.rest21&&abs(at+p.z)<=5))return 'bench'
  return ''
 }
+// Both hikers take a pack break together. A movement input shoulders
+// the load again. Keep ordinary bracing, partner assists and supplies distinct.
+function packBreak35(){
+ if(game===2)return
+ if(people.some(p=>p.unpack35)){
+  for(const p of people)p.leave35=true
+  return
+ }
+ if(people.some(p=>p.z> -920||p.z< -1320||p.busy||p.slide||p.recover||p.fall||p.assist23||p.regroup||p.arrived||p.energy<=0||p.speed>.21||!p.health))return
+ for(const p of people){
+  p.unpack35=.001;p.leave35=false;p.breakTime35=0;p.busy=.12
+  p.packSide35=people.length>1?(p.x<people[1-p.id].x?-1:1):p.x>path(p.z)?-1:1
+  trailAudio.cue(p,'take')
+ }
+}
+function breakTick35(p,dt){
+ if(people.some(q=>controlSets[game===1?q.id:0].slice(0,5).some(code=>keys.has(code))))p.leave35=true
+ p.unpack35=clamp(p.unpack35+dt*(p.leave35?-1.07:.64),0,1)
+ if(!p.unpack35){p.busy=0;return}
+ p.busy=.12
+ if(p.unpack35<1)return
+ p.exertion=max(0,p.exertion-.32*dt)
+ p.balance=min(1,p.balance+.42*dt)
+ // Only the falls overlook restores food energy, once per hiker.
+ if(p.energy<p.cap&&p.rest21<1117&&creek35(p.x,p.z)?.kind==='rest'){
+  p.breakTime35+=dt
+  if(p.breakTime35>=4){p.rest21=1117;p.energy=min(p.cap,p.energy+12)}
+ }
+}
 function perform(p,kind,role,target=null){
  const duration=role==='eat'?(kind?1.55:1.65):1.4
  p.busy=duration
@@ -7169,6 +7365,7 @@ onkeydown=e=>{
  if(k==='KeyV')return cycleDisplay18()
  if((k==='KeyH'&&(state==='play'||state==='pause'))||(k==='MusicMix'&&state==='pause'))return preferences34(k)
  if(k==='KeyM')return trailAudio.toggle()
+ if((k==='KeyR'||k==='PadRest35')&&state==='play')return packBreak35()
  if(k==='KeyR'&&(state==='pause'||state==='done'))return reset()
  if(k==='Escape')return togglePause()
  if(state!=='play')return
@@ -7311,6 +7508,218 @@ for(const r of rigNodes)r.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.re
 // Use the fitted garment and equipment index masks before the first frame.
 optimize18(T,rigNodes)
 if(renderer.capabilities.isWebGL2&&renderer.capabilities.maxAttributes>=9)rig19(T,rigNodes)
+// A black-tailed doe. Axial sections are [station, radius up, radius across,
+// vertical offset]. Animate the sections into a single indexed draw. The
+// hooves track four separate samples of the trail rather than a flat plane.
+function doe35(T,scene){
+ const rest=[],rgb=[],idx=[],parts=[]
+ const {cos,sin,PI}=Math
+ const dun=0x956f50,dark=0x604636,cream=0xe3d5b8,black=0x241e1b
+ function skin(rows,tint,n=9,bib=false){
+  const part={start:rest.length,frame:new T.Object3D()}
+  for(let k=0;k<rows.length;k++){
+   const [x,y,z,offset=0]=rows[k],base=rest.length/3
+   for(let j=0;j<n;j++){
+    const a=2*PI*j/n,b=cos(a),c=new T.Color(tint)
+    if(bib&&b<-.54)c.lerp(new T.Color(cream),(-b-.54)*.92)
+    if(bib&&b>.42)c.lerp(new T.Color(dark),.4*(b-.42))
+    c.multiplyScalar(.89+.09*b+.042*cos(k*8+j*5))
+    rest.push(x,y*b+offset,z*sin(a));rgb.push(c.r,c.g,c.b)
+    if(k){const i=base+j,r=base+(j+1)%n;idx.push(i-n,r-n,i,r-n,r,i)}
+   }
+  }
+  part.end=rest.length;parts.push(part)
+  return part.frame
+ }
+ const torso=skin([[-.551,.01,.018,.033],[-.52,.115,.108,.035],[-.43,.189,.164,.018],[-.3,.19,.164,.003],[-.19,.193,.143,-.006],[.035,.227,.169,-.032],[.23,.229,.173,-.023],[.34,.21,.151,-.016],[.413,.13,.094,-.014],[.444,.013,.012]],dun,14,true)
+ const neck=skin([[-.07,.12,.121],[.052,.157,.133],[.19,.121,.1],[.35,.092,.076],[.47,.078,.066],[.508,.025,.034]],dun,11,true)
+ const skull=skin([[-.088,.03,.04],[-.047,.095,.077],[.023,.098,.077],[.085,.079,.062],[.158,.056,.047,-.014],[.24,.05,.046,-.012],[.256,.026,.025,-.012]],dun,12,true)
+ const tail=skin([[0,.026,.031],[.075,.044,.047],[.175,.025,.026],[.21,.002,.004]],dark,8,true)
+ const limbs=[]
+ function detail(parent,x,y,z,r,h,w,tint){
+  const m=skin([[-r,0,0],[-r*.6,.85*h,.85*w],[0,h,w],[r*.65,.81*h,.81*w],[r,0,0]],tint,8)
+  parent.add(m);m.position.set(x,y,z);return m
+ }
+ detail(skull,.239,.003,0,.035,.035,.049,black)
+ const ears=[]
+ for(const s of [-1,1]){
+  detail(skull,.058,.031,s*.066,.022,.015,.012,black)
+  detail(skull,.047,.053,s*.061,.034,.006,.01,cream)
+  const ear=skin([[0,.014,.028],[.07,.028,.05],[.139,.019,.036],[.195,.002,.002]],dark,8,true)
+  skull.add(ear);ear.position.set(-.036,.069,.04*s);ears.push(ear)
+  detail(ear,.092,-.019,0,.074,.009,.036,0xbca088)
+  for(const f of [-1,1]){
+   const thigh=skin([[0,.076,.063],[.28,.099,.071],[.66,.058,.04],[1,.031,.03]],dun)
+   const shin=skin([[0,.038,.027],[.15,.042,.032],[.7,.023,.02],[1,.026,.025]],dun)
+   const pastern=skin([[0,.03,.025],[.64,.017,.016],[1,.022,.02]],dark,7)
+   const hoof=skin([[-.028,.012,.02],[0,.033,.022],[.055,.027,.023,-.007],[.079,0,0,-.022]],black,7)
+   limbs.push({thigh,shin,pastern,hoof,s,f})
+  }
+ }
+ const g=new T.BufferGeometry()
+ const pos=new T.BufferAttribute(new Float32Array(rest),3).setUsage(T.DynamicDrawUsage)
+ g.setAttribute('position',pos);g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx)
+ const doe=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+ scene.add(doe);doe.visible=false;doe.name='Black-tailed doe';doe.receiveShadow=true
+ // A conforming contact patch uses the same feathered alpha as the boots.
+ const shade=new T.Mesh(new T.PlaneGeometry(1.55,.84,6,4),new T.MeshBasicMaterial({
+  map:makeHiker.contact35,transparent:true,depthWrite:false,opacity:.64,
+  polygonOffset:true,polygonOffsetFactor:-1
+ }))
+ const patch=shade.geometry.attributes.position
+ shade.rotation.x=-PI/2;doe.add(shade)
+ g.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),1.7)
+ const v=new T.Vector3()
+ function bone(b,x,y,z,u,w){
+  b.position.set(x,y,z);b.rotation.z=Math.atan2(w-y,u-x);b.scale.x=Math.hypot(w-y,u-x)
+ }
+ function pose(x,z,s,t,look,run,travel,step){
+  const walkCycle=step*2*PI,walkWeight=4*step*(1-step)*(1-run)
+  const y=walk(x,z),stride=travel*3.18,heave=run*(.093+.105*cos(stride))
+  const height=.775+.006*sin(3*t)+heave
+  doe.position.set(x,y,z);doe.rotation.y=s<0?PI:0
+  shade.visible=run<.95
+  if(shade.visible){
+   shade.material.opacity=.64*(1-run)
+   for(let i=0;i<patch.count;i++)patch.setZ(i,walk(x+s*patch.getX(i),z-s*patch.getY(i))-y+.015)
+   patch.needsUpdate=true
+  }
+  torso.position.y=height;torso.rotation.z=.09*run*sin(stride)
+  tail.position.set(-.493,height+.091,0);tail.rotation.z=4.3-.95*run+.16*sin(4*t)
+  const tilt=-.856+1.84*look-.45*run+.049*sin(t*4),turn=-s*(look-run)*1.12
+  neck.position.set(.293,height+.039,0);neck.rotation.set(0,turn*.27,tilt,'YXZ')
+  const reach=.461*cos(tilt)
+  skull.position.set(.293+reach*cos(turn*.27),height+.039+.461*sin(tilt),-reach*sin(turn*.27))
+  skull.rotation.set(0,turn,-1.12+.83*look+.064*cos(t*4),'YXZ')
+  for(let j=0;j<2;j++)ears[j].rotation.set(0,(1-j*2)*(.54+.3*sin(t*4+j)**12),1.2+.27*look+.2*run,'YXZ')
+  for(const {thigh,shin,pastern,hoof,s:side,f} of limbs){
+   const a=stride+(f===1?0:2.12)+side*.51,across=side*.107
+   const walkAngle=walkCycle+(f===side?0:PI)
+   const hip=f*.31,heel=hip+side*.063-.043+.303*run*sin(a)+.139*walkWeight*sin(walkAngle)
+   const floor=walk(x+s*heel,z+s*across)-y+.034+.072*walkWeight*Math.max(0,cos(walkAngle))+run*(.076+.123*Math.max(0,cos(a))+.13*Math.max(0,cos(stride)))
+   const hock=heel-.046*run-.017,fetlock=floor+.214-.04*run
+   const knee=hip*.64+heel*.36-.077*f+.063*run*sin(a+.7),top=height-.008
+   bone(thigh,hip,top,across,knee,top-.282)
+   bone(shin,knee,top-.282,across,hock,fetlock)
+   bone(pastern,hock,fetlock,across,heel,floor)
+   hoof.position.set(heel,floor,across);hoof.rotation.z=-.35*run
+  }
+  for(const {start,end,frame} of parts){
+   if(!frame.parent)frame.updateMatrixWorld()
+   for(let i=start;i<end;i+=3)v.fromArray(rest,i).applyMatrix4(frame.matrixWorld).toArray(pos.array,i)
+  }
+  g.computeVertexNormals();pos.needsUpdate=true
+ }
+ return {doe,pose}
+}
+
+// One downhill walker shares the pose solver but has a private state and
+// lichen-green shell. It never enters the player array, save slots or scores.
+function encounters35(T,scene,seed){
+ const {doe,pose}=doe35(T,scene),walker=new T.Group()
+ walker.name='Returning hiker';walker.visible=false;scene.add(walker)
+ const stride=makeHiker(walker,true,true)
+ optimize18(T,[walker])
+ if(renderer.capabilities.isWebGL2&&renderer.capabilities.maxAttributes>=9)rig19(T,[walker])
+ walker.traverse(o=>{
+  if(!o.isMesh)return
+  if(!o.material.transparent)o.renderOrder=-1
+  const a=o.geometry.attributes,c=a.color,p=a.rainPanel
+  if(c&&p)for(let i=0;i<p.count;i++)if(p.getX(i)>.94){
+   const l=c.getY(i);c.setXYZ(i,.89*l,1.05*l,.38*l)
+  }
+ })
+ const ease=a=>a<0?0:a>1?1:a*a*(3-2*a)
+ let lastPose=-1,lastDeer=-1
+ let previous=-1,last=0,first,second,passing,alert,fled,end,station,offset,person,direction,lane
+ function reset(n){
+  lastPose=lastDeer=-1
+  seed=n
+  let bits=Math.imul((n|0)^0x93ac7,2654435761)>>>0
+  first=936+bits%6;second=1281+(bits>>>6)%13
+  direction=(bits&128)?1:-1
+  passing=bits&512?1198:1032
+  alert=fled=station=null;end=false;offset=lane=direction*.36
+  person={items:[1,1],id:2,layer26:0,shoe25:0}
+ }
+ reset(seed)
+ return (d,t,people,n=seed)=>{
+  if(t<last||seed!==n)reset(n)
+  const dt=Math.min(.09,Math.max(0,t-last));last=t
+  doe.visible=walker.visible=false
+  if(d<920||d>1320||!people.length)return
+  const at=d<1120?first:second
+  if(previous!==at){previous=at;alert=fled=null}
+  const dist=at-d
+  if(dist<34&&dist> -17&&(fled===null||t-fled<2.6)){
+   const speed=Math.max(...people.map(q=>q.speed||0))
+   if(alert===null&&dist<12+1.8*speed)alert=t
+   if(fled===null&&dist<5.6+1.7*speed)fled=t
+   const u=fled===null?0:t-fled,run=ease(u/.45),travel=4.75*u*ease(u/.71)
+   const s=at===first?direction:-direction,z=-at-.42*travel
+   // Edge out of the sword ferns into the opening before bolting.
+   const step=alert===null?0:ease((t-alert)/1.65)
+   const x=path(z)+s*(travel-.9+.72*step)
+   const look=Math.max(alert===null?0:ease((t-alert)/.53),run)
+   doe.visible=true
+   // Distant grazing is subpixel at trail speed. Keep the alert, run
+   // and nearby leg motion at the full presentation rate.
+   if(dist<16||fled!==null||t-lastDeer>=.032){
+    pose(x,z,s,t,look,run,travel,step);lastDeer=t
+   }
+  }
+  if(end||passing-d>40)return
+  if(station===null){
+   station=passing
+   if(d>station-5){end=true;return}
+  }
+  if(d-station>24){end=true;return}
+  const near=Math.abs(station-d)
+  // Keep clear of the cedar crossing if the party stops to take pictures.
+  const speed=(1.15-.29*ease((4-near)/3))*ease((station-passing+32)/2)
+  station-=dt*speed
+  const z=-station
+  // Choose the open shoulder before we meet. Retain that choice unless
+  // the party cuts across. If both shoulders are occupied, use the gap.
+  const clearance=u=>{
+   let margin=3
+   for(const q of people)margin=Math.min(margin,Math.abs(u-(q.x-path(q.z))))
+   return margin
+  }
+  if(near>8)lane=.36*direction
+  else if(near>2.4){
+   const active=Math.abs(lane)<.39||clearance(lane)<.54
+   if(active){
+    let best=-1
+    for(const u of [direction*1.11,-direction*1.11,0]){
+     const score=Math.min(.78,clearance(u))-.05*Math.abs(u-offset)
+     if(score>best){best=score;lane=u}
+    }
+   }
+  }
+  // A last moment sidestep stays on the same side of the other hiker.
+  let target=lane
+  for(const q of people){
+   const dz=Math.abs(z-q.z)
+   if(dz>1.35)continue
+   const qx=q.x-path(q.z)
+   if(Math.abs(target-qx)<.62)target=qx+Math.sign(offset-qx||direction)*.62
+  }
+  offset+=Math.max(-dt*1.2,Math.min(dt*1.2,Math.max(-1.65,Math.min(1.65,target))-offset))
+  const x=path(z)+offset,angle=Math.PI+Math.atan2(path(z+.4)-path(z-.4),.8)
+  person.partner31=people[0];person.elapsed=t
+  // A passing nod, timed by distance rather than repeated on idle.
+  person.hello35=ease((7-near)/1.6)*(1-ease((5.4-near)/1.6))*(station>d?1:0)
+  walker.visible=true
+  if(near<14||t-lastPose>=.032){
+   const elapsedPose=lastPose<0?dt:Math.min(.09,t-lastPose)
+   stride(x,walk(x,z),z,angle,(passing-station)*Math.PI/.67,speed,0,walk,elapsedPose,false,.2,null,-1,0,null,true,person)
+   lastPose=t
+  }
+ }
+}
+
+const visitors35=encounters35(T,scene,0)
 function setRigs(){
  rigNodes[0].visible=state==='pack'||leg===0
  rigNodes[1].visible=state!=='pack'&&(game===1||leg===1)
@@ -7474,10 +7883,50 @@ function breathe23(p,dt,dist,lift,load,roughness,hurry,brace,climbing,route,canR
   if(p.resting>.72)p.exertion=max(0,p.exertion-dt*.185)
  }else p.resting=0
 }
+// The creek stretch has distinct approaches and landings. A boot on ordinary
+// tread restores equilibrium. Momentum only becomes costly at a bad plant.
+function footing35(p,x,z,yaw,locked){
+ if(z> -920||z< -1320||typeof creek35!=='function')return null
+ const here=creek35(x,z)
+ if(!here)return null
+ const ahead=creek35(x-.58*sin(yaw),z-.58*cos(yaw))||here
+ const rise=max(here.rise,ahead.rise)
+ const loose=max(here.kind==='scree'?here.rough:0,ahead.kind==='scree'?ahead.rough:0)
+ const ledge=ledge22(x,z)
+ const face=ledge?1-smooth21(ledge.r,ledge.r+.63,Math.hypot(x-ledge.x,z-ledge.z)):0
+ // Pressure underfoot and anticipation are separate. Looking at a high
+ // step should never debit balance before the hiker actually reaches it.
+ const height=max(face,clamp(rise/.28,0,1))
+ p.stepUp35=locked||p.slide||p.assist23?0:height
+ p.scree35=locked||p.slide||p.assist23?0:loose
+ return here
+}
+function crossing35(p,balance,section,dist,velocity,film,danger,toe,strain,difficulty,load,bank,turn){
+ const hazard=section.rough,pace=clamp((velocity-1.4)/.87,0,1.35)
+ const exposed=hazard*hazard
+ const slide=section.kind==='scree',bark=section.kind==='log'
+ // A running plant on wet bark sheds more balance in one step than
+ // careful footwork across a whole patch of loose gravel.
+ const rush=pace*(.15+.27*film+(bark?.47:0)+.17*max(0,bank))
+ const cut=pace*abs(turn)*.036
+ const weakness=(1-p.health/100)*.11+.075*p.exertion+.09*max(0,1-p.energy/32)
+ const footing=exposed*(.016+.63*weakness+section.rise*.04+rush+cut)
+ const stress=(dist*footing+danger*(.05+.18*hazard)*(.64+.36*pace)+toe*.44)*strain*difficulty.risk*(1+.5*load)
+ const steady=(.19-.12*pace)*(1-.78*hazard)
+ const next=clamp(balance+dist*steady-stress,0,1)
+ // Pea gravel gives under load. The downhill foot checks the slide
+ // before an actual loss of control. Do not loop a stumble each stride.
+ if(next<.68&&balance>=.68&&!p.stumbleDelay20&&hazard>.5&&slide){
+  p.stumbleClock20=.46;p.stumbleSide20=bank>0?1:-1;p.stumbleDelay20=3.5
+  trailAudio.cue(p,'scuff')
+ }
+ return next
+}
 function move(p,dt){
  let {x,y,z,yaw,phase,speed,balance,fall}=p
  const buttons=controlSets[game===1?p.id:0],key=i=>+keys.has(buttons[i])
  p.elapsed=elapsed;
+ if(p.unpack35){breakTick35(p,dt);balance=p.balance}
  if(p.shelter){p.energy=min(p.cap,p.energy+min(dt,p.busy)*3);if(p.busy<=dt)p.shelter=false}
  p.busy=max(0,p.busy-dt)
  if(p.action){
@@ -7504,10 +7953,18 @@ function move(p,dt){
   p.footAge=.09
  }
  const foot=p.footing
+ const section35=footing35(p,x,z,yaw,locked)
+ if(!section35)p.stepUp35=p.scree35=p.guard35=0
+ // After a slide, shorten the stride over the rest of this obstacle.
+ // Restore sprinting once both boots are back on firm tread.
+ if(p.guard35){
+  if(section35.rough<.3)p.guard35=max(0,p.guard35-speed*dt)
+  if(p.guard35)rush=0
+ }
  // The low tip of the cedar has a walk-around lane. On descent the same
  // tip is on the opposite side. Probe before the sole contacts the crown.
  const d31=station25(-z),u31=(x-path(z))*(z< -6000?-1:1)
- let log31=0
+ let log31=section35?.kind==='log'?(1-smooth21(.8,1.24,u31))*(1-smooth21(.19,.52,abs(997-d31))):0
  for(const d of logs30)if(abs(d-d31)<.52){
   log31=(1-smooth21(.8,1.24,u31))*(1-smooth21(.19,.52,abs(d-d31)))
   break
@@ -7518,22 +7975,24 @@ function move(p,dt){
  const film34=max(weather.precip29||0,.78*(weather.runoff29||0))
  const exposed34=foot.label==='Rock'||foot.label==='Exposed root'
  const loss34=max(0,film34*(exposed34?.16:foot.label==='Packed soil'?.035:0)-.21*(p.pool29||0))
- const grip=max(.18,foot.grip-.38*slick31-loss34)
+ const grit35=section35?.kind==='scree'?(.09+.12*film34)*section35.rough:0
+ const grip=max(.18,foot.grip-.38*slick31-loss34-grit35)
  p.grip31=grip;p.cedar31=log31>.1
  const stress26=.034*p.saturation18*(p.layer26===2?1:.45)+.14*clamp((25-p.hydration26)/25,0,1)+.16*clamp((p.chill26-.35)/.65,0,1)
  const descent=clamp(-foot.descent*cos(yaw)-foot.cross*sin(yaw),-.8,.8)
  const support=clamp(p.poleSupport||0,0,1)
  const rock=ledge22(x,z)
  const radius=rock?Math.hypot(x-rock.x,z-rock.z):Infinity
- const climbing=rock&&radius<rock.r+.12&&brace
- p.scramble23=!!(brace&&radius<1.55&&!fall&&!p.busy)
+ const climbing=rock&&radius<rock.r+.12&&(brace||!!section35)
+ p.scramble23=!!((brace||section35)&&radius<1.55&&!fall&&!p.busy)
  const assisted=p.assist23?.role==='reach'&&p.assist23.kind==='climb'
  const tread=route.risk<1
  // Short, deliberate steps with the loaded leg on a ledge. Treaded
  // surfaces bypass this penalty even when there is a large riser.
  const roughness=tread?0:clamp((abs(foot.cross)+abs(descent)-.2)*.53+(1-grip)*.34,0,1)
  const placement=climbing?(assisted?.84:.52):1-roughness*(brace?.19:.1)-.35*loss34
- const strideFactor20=stride20(p,dt,descent,load,grip,injury,brace,locked)*placement
+ const approach35=climbing?1:1-(rush?.075:.21)*p.stepUp35-.12*p.scree35
+ const strideFactor20=stride20(p,dt,descent,load,grip,injury,brace,locked)*placement*approach35
  const target=m?(1-stress26)*foot.pace25*strideFactor20*((brace||p.recover>.42)?.84:p.slide?1.08:p.recover?1.47:rush&&fatigue<.6?2.54:1.47)*(1-.23*load)*(1-.36*fatigue)*(1-.52*injury)/route.effort:0
  // Turn with a planted support leg. A reversal sheds travel speed
  // before the hiker accelerates along the new heading.
@@ -7577,7 +8036,13 @@ function move(p,dt){
  const stepZ=dz*forward+sin(a)*drift+cos(a)*downhill
  const stride=Math.hypot(stepX,stepZ)
  let nz=clamp(z+stepZ,p.slide?-LENGTH21+.001:-LENGTH21,0),waiting=false
- if(teammate&&abs(nz-teammate.z)>1.52){waiting=true;nz=clamp(nz,teammate.z-1.52,teammate.z+1.52)}
+ if(teammate){
+  // Close ranks on the approach. Never pull a stationary or straggling
+  // hiker forwards if the partner was already farther away.
+  const close=section35&&[978,997,1051,1202,1262].some(d=>abs(z+d)<10)
+  const gap=close?max(.72,abs(z-teammate.z)):1.52
+  if(abs(nz-teammate.z)>gap){waiting=true;nz=clamp(nz,teammate.z-gap,teammate.z+gap)}
+ }
  const bounds=routes.bounds(nz)
  let nx=clamp(x+stepX,path(nz)+bounds[0],path(nz)+bounds[1])
  if(teammate&&!teammate.arrived&&Math.hypot(nx-teammate.x,nz-teammate.z)<.48&&Math.hypot(nx-teammate.x,nz-teammate.z)<Math.hypot(x-teammate.x,z-teammate.z)){
@@ -7602,7 +8067,7 @@ function move(p,dt){
  // A straight approach stops against the stone. With a lateral input,
  // permit a tangent step so a stopped hiker can skirt the face. If the
  // brace is released on top, allow an exit without entering deeper.
- if(rock&&!brace&&stride&&radius<rock.r+stride&&Math.hypot(nx-rock.x,nz-rock.z)<min(radius,rock.r)){
+ if(rock&&!brace&&!section35&&stride&&radius<rock.r+stride&&Math.hypot(nx-rock.x,nz-rock.z)<min(radius,rock.r)){
   nx=x;nz=z
   if(s&&radius>1e-5){
    // Follow the tangent even when switching sides from a dead stop on
@@ -7649,7 +8114,9 @@ function move(p,dt){
    if(!brace&&!p.slide&&!p.recover){
     const toe20=toeCatch20(p,lip20,speed,phase,loose,down,injury,fatigue,support,load)
     const strain20=1+stress26+injury*(.21+.41*down)+.15*fatigue+.09*p.exertion*loose
-    balance=clamp(balance+dist*.037-(danger*strain20+toe20)*route.risk*weather.risk*difficulty.risk*(1+.62*load),0,1)
+    if(section35){
+     balance=crossing35(p,balance,section35,dist,max(entry,speed),film34,danger,toe20,strain20,difficulty,load,descent,p.yawRate)
+    }else balance=clamp(balance+dist*.037-(danger*strain20+toe20)*route.risk*weather.risk*difficulty.risk*(1+.62*load),0,1)
     if(toe20&&balance>.24)trailAudio.cue(p,"scuff")
     if(balance<=.24&&nz> -LENGTH21){
      const offset=nx-path(nz),lane=routes.bounds(nz)
@@ -7663,8 +8130,10 @@ function move(p,dt){
      p.fallSide=p.slide*(cos(yaw+a)<0?-1:1)
      // The recovery window sheds speed and can carry us off the log.
      // Remember the cause, but apply damage only after a missed catch.
+     if(section35)p.guard35=1.2
      p.slipImpact34=min(6,4*hurry+5*slick31)
-     p.fallKind=descent>.22||stopping&&descent>.04?'back':abs(force)>.36?'side':impact>.025||entry>2.04?'trip':'knee'
+     p.fallKind=section35?.kind==='log'?'trip':section35?.kind==='scree'?(descent>.09?'back':'side'):section35?.kind==='step'?'knee':
+      descent>.22||stopping&&descent>.04?'back':abs(force)>.36?'side':impact>.025||entry>2.04?'trip':'knee'
      p.unlock=elapsed
     }
    }
@@ -7767,6 +8236,10 @@ function view(dt){
  const fordView=(game===1?.65:1)*smooth21(950,958,station25(-z))*(1-smooth21(970,978,station25(-z)))*clamp(1-abs(pitch)*1.4-abs(look),0,1)
  const vista25=(.53*water25(-z)+(!reduceMotion28&&state==="play"?.29*span25(-z,4198,4204,14):0)+(.31*talus25(-z)-.51*(span25(station25(-z),1111,1122,8)+span25(station25(-z),2016,2027,8)))*(z< -6000?-1:1))*clamp(1-abs(pitch)*1.3-abs(look),0,1)
  
+ const atRest35=reduceMotion28?0:(player?.unpack35||0)*clamp(1-abs(look)*2-abs(pitch)*3,0,1)
+ // Lift the view on approach so both lines are visible over the pack.
+ const forks35=state==='play'&&!reduceMotion28?
+  (span25(-z,1041,1050,7)+span25(-z,1251,1261,7)+.58*span25(-z,972,979,5)+.58*span25(-z,1196,1203,5))*clamp(1-abs(pitch)*3-abs(look)*2,0,1):0
  const angle=heading+look+.08+vista25*.71-.43*fordView,up=max(0,pitch),down=max(0,-pitch)
  const sx=sin(angle),cz=cos(angle)
  // Follow the lower center of mass during a fall, without changing the
@@ -7780,7 +8253,7 @@ function view(dt){
  // manual framing and disable the reveal under reduced motion.
  const reveal31=state==='play'&&!reduceMotion28?span25(-z,4198,4204,14)*clamp(1-abs(look)*2-abs(pitch)*3,0,1):0
  const opening30=state==='play'&&!reduceMotion28?journal30.opening:0
- distance+=opening30*1.12+.57*reveal31
+ distance+=atRest35*.36+opening30*1.12+.57*reveal31
  if(game===1&&state==='play')distance+=max(0,abs(people[0].x-people[1].x)-1.8)*.58
  for(const tree of pages.trees(z)){
   const X=tree.x-x,Z=tree.z-z,along=X*sx+Z*cz
@@ -7791,10 +8264,10 @@ function view(dt){
  camRadius=tracking?min(distance,camRadius+dt*3.4):distance
  let cx=x+sx*camRadius,zz=z+cz*camRadius
  let cy=max(walk(cx,zz)+.46,grade(z)+1.81+fordView*1.08+down*(game===1?1.67:1.24)-min(1,up)*1.37)
- cam.position.lerp(eye20.set(cx,cy+.39*opening30+.36*reveal31,zz),tracking?1-exp(-dt*21):1)
+ cam.position.lerp(eye20.set(cx,cy+.67*forks35-.32*atRest35+.39*opening30+.36*reveal31,zz),tracking?1-exp(-dt*21):1)
  tracking=true
  cam.rotation.order='YXZ'
- cam.rotation.set(-.275+.22*abs(vista25)-.21*follow-.197*fordView+pitch*.95+(game===1?.077*min(1,down*3):0)-(1-min(1,camRadius/2.84))*.28,angle+vista25*.46-(state==='pack'?.32:game===1?.035:.374-.151*follow-.38*fordView),0)
+ cam.rotation.set(-.275+.22*abs(vista25)-.21*follow-.197*fordView-.148*forks35+pitch*.95+(game===1?.077*min(1,down*3):0)-(1-min(1,camRadius/2.84))*.28,angle+vista25*.46-(state==='pack'?.32:game===1?.035:.374-.151*follow-.38*fordView-.136*atRest35-.138*forks35),0)
 }
 // Preserve physical device ownership while translating to shared game controls.
 const assignedPad25=[false,false]
@@ -7852,7 +8325,7 @@ function pads25(){
    }
    axis(0,j?'KeyJ':'KeyA',j?'KeyL':'KeyD');axis(1,j?'KeyI':'KeyW',j?'KeyK':'KeyS')
    axis(2,'ArrowLeft','ArrowRight');axis(3,'ArrowUp','ArrowDown')
-   const map=[j?'KeyN':'KeyZ','KeyC',j?'Digit8':'Digit1',j?'Digit9':'Digit2',j?'KeyY':'KeyQ',j?'KeyP':'KeyE',j?'KeyU':'Space',j?'KeyO':'ShiftLeft',null,null,'KeyF','KeyG','KeyT','KeyM',j?'Digit6':'Digit3',j?'Digit7':'Digit4']
+   const map=[j?'KeyN':'KeyZ','KeyC',j?'Digit8':'Digit1',j?'Digit9':'Digit2',j?'KeyY':'KeyQ',j?'KeyP':'KeyE',j?'KeyU':'Space',j?'KeyO':'ShiftLeft','PadRest35',null,'KeyF','KeyG','KeyT','KeyM',j?'Digit6':'Digit3',j?'Digit7':'Digit4']
    for(let i=0;i<map.length;i++)if(map[i]&&([0,6,7].includes(i)?active(i):press(i)))next.add(map[i])
   }
   if(state!=='play'||before!==state||turn!==leg)next.clear()
@@ -7893,7 +8366,7 @@ let timeBank=0;function tick(now){pollPad25()
  trailAudio.update(cam.rotation.y,x,z,(weather.precip29||0)*rainSound29()**2)
 
  scene.fog.density=weather.baseFog29*(1-.58*Math.max(talus25(-z),water25(-z)))
- flock27(-z,elapsed);high25(-z,x,y,elapsed);crossings(-z,elapsed,state==='pack'?0:weather.runoff29)
+ visitors35(state==="play"||state==="pause"?-z:0,elapsed,people,seed35());flock27(-z,elapsed);high25(-z,x,y,elapsed);crossings(-z,elapsed,state==='pack'?0:weather.runoff29)
  const gustTime=state==='pack'?t:elapsed;drops.position.set(x,y-2,z);drops.userData.drift.y=(gustTime*7)%11
  for(const q of people){
   coat26(q.id,state==="pack"?layers26[chosen]:q.layer26)
@@ -8022,7 +8495,7 @@ if(document.documentElement&&document.querySelector('#packFill27')){
    preferences34()
    pauseTravel33(distance)
    setText('conditions28',weather.clock26+'  ·  '+Math.round(weather.temp26)+' °C  ·  '+weather.forecast28)
-   put('cameraHelp31',(game===2?'':'Photo mode　 X　 ·　 ')+'Quick shot　 B'+(game===1?'　 ·　 Point　 5 / 0':''))
+   put('cameraHelp31',(game!==2&&-z>=920&&-z<=1320?'Rest　 R / View　 ·　 ':'')+(game===2?'':'Photo mode　 X　 ·　 ')+'Quick shot　 B'+(game===1?'　 ·　 Point　 5 / 0':''))
    put('vitals27',people.map(p=>`<div><b style="color:${p.id?'#92d5f3':'#ffc780'}">${game?names[p.id]:modes[mode].name}</b><br>${p.health}% health · ${Math.ceil(p.energy)}/${p.cap} energy<br>${Math.ceil(p.hydration26)}% water · ${condition26(p)}${p.health<100?'<br>'+(p.hurtSide>0?'Right':'Left')+' leg · −'+Math.round(.52*(100-p.health))+'% pace':''}</div>`).join(''))
    put('team27',game!==1?'':'<hr>'+[['Blue moves','I J K L'],['Hurry / safe walk','O / U'],['Balance left / right','Y / P'],['Eat / drink','8 / 9'],['Pass food / water','3 / 4　·　6 / 7'],['Assist','Z / N'],['Swap kit / shelter','F / G'],['Use shelter','T']].map(v=>row(...v)).join(''))
    setText('auto27',game===2?'Races start fresh.':'Pause or close to save your last steady step. Trail checkpoints every 250 m require enough supplies.')

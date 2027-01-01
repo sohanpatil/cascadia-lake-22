@@ -498,6 +498,7 @@ function bridges25(T,scene){
    }
    emit(b,cedar,high?'Overhanging cedar':'Fallen cedar',d-.4,d+.4)
   }
+  obstruction(997,false,1)
   if(typeof logs30!=='undefined'){
    for(const dir of [-1,1]){
     for(const d of logs30)obstruction(dir>0?d:10200-d,false,dir)

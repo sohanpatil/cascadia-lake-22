@@ -124,6 +124,11 @@ function ground(x,z){
   const w=smooth21(1.4,4.65,side)*smooth21(3.6,1.22,gap)*smooth21(23,17,abs(delta))
   value+=(level-value)*w
  }
+ if(s>=920&&s<=1320){
+  const shoulder=shoulder35(s,u)
+  if(shoulder)value+=shoulder*(h+.062*soil25(u,s)+.038*side-value)
+  value+=cobble35(s,u)
+ }
  return deck25.bank(x,z,value)
 }
 function walk(x,z){
@@ -131,6 +136,7 @@ function walk(x,z){
  return deck25(-z)&&abs(u)<1.55?grade(z)+.06:ground(x,z)
 }
 function wetAt(x,z){
+ if(abs(z+978)<4.5||abs(z+1202)<4.5)return cobble35(-z,x-path(z))<.035
  if(deck25(-z)||shore31(-z)&&x-path(z)<-2.98)return true
  const s=station25(-z),u=(x-path(z))*(z< -6000?-1:1)
  return sin(s*.66+.3*u)+.58*cos(u*2.57+s*.34)>(s>3350?1.01:1.22)
@@ -138,12 +144,21 @@ function wetAt(x,z){
 function support18(x,z){
  const u=x-path(z)
  const s=-z
- const mat=deck25(s)?'cedar':stone25(u,s)>.02||talus25(s)>.6||shore31(s)&&u< -1.5?'stone':cos(station25(s)*1.84+u*(s>6000?-.74:.74)+sin(station25(s)*.3)*1.42)>.973?'root':''
+ const mat=deck25(s)?'cedar':stone25(u,s)>.02||cobble35(s,u)>.035||talus25(s)>.6||shore31(s)&&u< -1.5?'stone':cos(station25(s)*1.84+u*(s>6000?-.74:.74)+sin(station25(s)*.3)*1.42)>.973?'root':''
  return mat?{surface:mat,ax:0,bx:0,az:0,bz:0,ay:0,by:0}:null
 }
 const routes={
- bounds(z){return deck25(-z)?[-1.3,1.3]:[-1.38-2.62*shore31(-z),1.38]},
+ bounds(z){
+  const spur=spur35(-z)
+  if(spur)return [-1.38+min(0,spur)*.73,1.38+max(0,spur)*.73]
+  return deck25(-z)?[-1.3,1.3]:[-1.38-2.62*shore31(-z),1.38]},
  at(x,z){
+  if(z<=-920&&z>=-1320){
+   const q=creek35(x,z)
+   if(q.kind==='rest'||q.rough===.12)return {label:'Forest duff',risk:.52,effort:.96}
+   if(q.kind==='step'&&q.rough<.5)return {label:'Firm rock',risk:.66,effort:1.04}
+   if(q.kind==='scree')return {label:'Loose talus',risk:1.32,effort:1.22}
+  }
   if(deck25(-z))return {label:'Wet timber',risk:.54,effort:1.04}
   const a=talus25(-z),u=(x-path(z))*(z< -6000?-1:1),t=station25(-z)
   if(shore31(-z)&&u< -1.5)return {label:'Lakeside ledge',risk:u< -2.98?1.21:.95,effort:1.09}

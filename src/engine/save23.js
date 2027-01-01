@@ -24,7 +24,7 @@ function checkpoints23(){
   }catch{}
  }
  const distance=group=>Math.floor(-Math.max(...group.map(p=>p.z)))
- const valid=()=>game!==2&&people.every(p=>p.health&&p.energy>0&&!p.busy&&!p.assist23&&!p.fall&&!p.slide&&!p.regroup&&!p.recover&&p.balance>.24)
+ const valid=()=>game!==2&&people.every(p=>p.health&&p.energy>0&&(!p.busy||p.unpack35>0)&&!p.assist23&&!p.fall&&!p.slide&&!p.regroup&&!p.recover&&p.balance>.24)
  let milestone=0,run=null,retryAfter=0
  let resuming=false,expected28,lastSafe28,nextSample28=0,lastWrite28=-1
  const records=new WeakMap()
@@ -148,9 +148,11 @@ function checkpoints23(){
    lastSafe28=null;lastWrite28=-1;nextSample28=0
    try{expected28=game===2?null:localStorage.getItem(slot(game))}catch{expected28=false}
   }
+  const stamp35=Date.now()
+  if(ready||next)setOuting35(stamp35)
   oldBegin(next);retryAfter=0
   if((ready||next)&&state==='play'&&!resuming)journal30.begin()
-  if(ready&&state==='play'){milestone=0;run=Date.now()+'-'+game;initial28=fingerprint()}
+  if(ready&&state==='play'){milestone=0;run=stamp35+'-'+game;initial28=fingerprint()}
  }
  el('go').onclick=()=>begin()
  finish=function(success){
@@ -182,7 +184,7 @@ function checkpoints23(){
   if(state!=='pack'||!v||!el('load').hidden)return
   mode=v.mode;resuming=true;try{begin()}finally{resuming=false}
   if(state!=='play')return
-  elapsed=v.elapsed;sheltered=v.sheltered;shared=v.shared;run=v.run
+  elapsed=v.elapsed;sheltered=v.sheltered;shared=v.shared;run=v.run;setOuting35(run)
   for(const p of people){
    const src=v.people[p.id]
    for(const f of fields)p[f]=src[f]

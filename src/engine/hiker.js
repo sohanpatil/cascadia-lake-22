@@ -1,5 +1,5 @@
 // All dimensions are in meters. Each rigid part is one vertex-colored batch.
-function makeHiker(scene,blue=false) {
+function makeHiker(scene,blue=false,visitor35=false) {
   const T=THREE, V=(...a)=>new T.Vector3(...a), pi=Math.PI, up=V(0,1,0);
   const person=roster17[+blue],shell=person.shell,seam=person.seam,pant=person.pants, dark=0x191a1b, pack=0x35393d,
     tape=0x987653, trim=0x252729, rubber=0x1b1918, hide=person.boot, silver=0xc4c4bc;
@@ -18,7 +18,7 @@ function makeHiker(scene,blue=false) {
     const grain=Math.min(255,tone+8*pucker-31*Math.max(0,pucker-1.24));
     fabric.set([grain,grain,grain,255],4*i);
   }
-  const cloth=new T.DataTexture(fabric,192,192);
+  const cloth=visitor35?makeHiker.weave35:(makeHiker.weave35=new T.DataTexture(fabric,192,192));
   cloth.wrapS=cloth.wrapT=T.RepeatWrapping;
   cloth.generateMipmaps=true;cloth.minFilter=T.LinearMipmapLinearFilter;
   cloth.magFilter=T.LinearFilter;cloth.needsUpdate=true;
@@ -537,7 +537,7 @@ function makeHiker(scene,blue=false) {
   // Soft occlusion under the contact points.
   const rgba=new Uint8Array(32*32*4);
   for(let i=0;i<1024;i++)rgba[i*4+3]=Math.round(242*Math.max(0,1-((i%32-15.5)**2+((i>>5)-15.5)**2)/246)**2);
-  const tex=new T.DataTexture(rgba,32,32);tex.magFilter=T.LinearFilter;tex.needsUpdate=true;
+  const tex=visitor35?makeHiker.contact35:(makeHiker.contact35=new T.DataTexture(rgba,32,32));tex.magFilter=T.LinearFilter;tex.needsUpdate=true;
   for(let L of limbs){
     L.shadow=new T.Mesh(new T.PlaneGeometry(.42,.65),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
     L.shadow.rotation.x=-pi/2;rig.add(L.shadow);
@@ -545,7 +545,7 @@ function makeHiker(scene,blue=false) {
   let tumble=null;
   // Only the giving hiker owns the packet in flight. Both rigs publish
   // glove anchors in the hiking world's coordinate system.
-  const hands7=makeHiker.transferHands??=[{},{}], own7=hands7[+blue], peer7=hands7[+!blue];
+  const hands7=visitor35?[{},{}]:(makeHiker.transferHands??=[{},{}]), own7=hands7[+blue], peer7=hands7[+!blue];
   const supplies7=[];
   function storeProp7(){
     const prop=finish();prop.visible=false;prop.castShadow=false;
@@ -662,7 +662,7 @@ function makeHiker(scene,blue=false) {
     let branch30=0,log30=0;
     if(player&&typeof logs30!=='undefined'&&typeof branches30!=='undefined'){
       const station=z< -6000?10200+z:-z;
-      for(const d of logs30)if(Math.abs(d-station)<2.1){
+      for(const d of (z< -994&&z> -1000?[997]:logs30))if(Math.abs(d-station)<2.1){
         const floor30=ground,center=z< -6000?d-10200:-d;
         const across=z< -6000?-1:1;
         const base31=typeof path==='function'?path(center):x;
@@ -718,7 +718,7 @@ function makeHiker(scene,blue=false) {
     const reset=switched||!lastPos||rig.position.distanceToSquared(lastPos)>.55**2||phase<lastPhase;
     // Per-rig inertial channels in local space. The analytic critically
     // damped response remains bounded across frame times and sudden stops.
-    const gait=reset?(pelvis.userData.gait=new Float64Array(96)):pelvis.userData.gait;
+    const gait=reset?(pelvis.userData.gait=new Float64Array(100)):pelvis.userData.gait;
     const follow=(i,target,rate)=>{
       const error=gait[i]-target,velocity=gait[i+1];
       const delta=(velocity+rate*error)*dt,decay=Math.exp(-rate*dt);
@@ -832,6 +832,12 @@ function makeHiker(scene,blue=false) {
       ?ease(clamp(((player?.resting||0)-2.8)/2.1,0,1))*(1-duck30):0;
     const watch30=follow(82,survey30,7);
     const restSide30=watch30*Math.sin(.52*clock+(blue?2.1:0));
+    // Lead with the eyes before the loaded leg arrives. On a high step
+    // fold over that leg. Across sliding gravel shorten both strides and
+    // widen the pole sweep instead, preserving the planted tips.
+    const approach35=walkingPose&&!sliding&&!player?.assist23&&speed>.035;
+    const high35=follow(96,approach35?player?.stepUp35||0:0,19);
+    const gravel35=follow(98,approach35?player?.scree35||0:0,14);
     const wear=player?.energy==null?effort:1-clamp(player.energy/Math.max(1,player.cap||100),0,1);
     tired+=(clamp(wear*wear+.46*breathLoad23,0,1)-tired)*(reset?1:damp(4));
     // An exhausted hiker takes shorter steps and spends more of each
@@ -971,7 +977,7 @@ function makeHiker(scene,blue=false) {
     // Shorten the next step on a climb without changing horizontal speed.
     pace+=(speed-pace)*damp(9);
     const climb=clamp(slope/.35,0,1);
-    const desiredLead=clamp(.229-.034*drag25-.018*rough25+.009*(shoe===1)-.017*breathLoad23+.078*pace-.039*climb-.024*braceAmount-.022*effort-.018*limp-.026*descent-.04*stopBend,.178,.338);
+    const desiredLead=clamp(.229-.049*high35-.059*gravel35-.034*drag25-.018*rough25+.009*(shoe===1)-.017*breathLoad23+.078*pace-.039*climb-.024*braceAmount-.022*effort-.018*limp-.026*descent-.04*stopBend,.178,.338);
     const setStride=(support,remainder)=>{
       lead=desiredLead;
       stride=clamp(lead-toLocal(support.start.p).z+remainder,.27,.697);
@@ -1327,7 +1333,7 @@ function makeHiker(scene,blue=false) {
       // The captured toe drops during early swing and rises for heel strike.
       // Add the measured lift only where it exceeds the clearance solution.
       const extra26=Math.max(0,.78*arc26-arc*.081);
-      const lift=movingFoot?arc*step.height*(1+.075*Math.cos(pi*t))+.42*extra26*stride26:0;
+      const lift=movingFoot?arc*(step.height+.053*high35)*(1+.075*Math.cos(pi*t))+.42*extra26*stride26:0;
       const roll=movingFoot?((-.212+.036*drag25+.043*rough25)*Math.sin(2*pi*t)*sine*(1-.72*stride26)
         +toe26*stride26*.50*ease(clamp(t/.31,0,1))*ease(clamp((1-t)/.154,0,1)))*clamp(a.p.distanceTo(b.p)/.68,.24,1):0;
       let floorY=local.y;
@@ -1473,7 +1479,7 @@ function makeHiker(scene,blue=false) {
     // Damp the absolute hip level so a moving ground reference does not shake the torso.
     // Look up the face of a scramble while the trailing foot still carries
     // the hiker. Test both sides and refuse narrow or unstable ledges.
-    const seeking23=walkingPose&&braced&&!sliding&&!recovering&&!helper23&&
+    const seeking23=walkingPose&&(braced||high35>.43)&&!sliding&&!recovering&&!helper23&&
       (player?.scramble23||slope>.17)&&Math.abs(turn)<.47&&speed>.04;
     search23-=dt;
     if(seeking23&&!purchase23&&search23<=0){
@@ -1507,7 +1513,7 @@ function makeHiker(scene,blue=false) {
       +blend*(.47*sampleWalk(1)-.009*(arc-.5))
       -.015*Math.abs(bankTurn)-.012*protect-.008*hitch;
     const compressionSlide=.076*skid+.039*lurch+.072*braceStop+.082*catchWeight+.047*stumble;
-    const wanted=y+Math.min(natural-.215*duck30-.018*fit30-bend23-.045*linking23-.031*rest23-compressionSlide-.067*stopBend-.036*descent-.014*tired,heightLimit);
+    const wanted=y+Math.min(natural-.042*gravel35-.033*high35*(1-.66*arc)-.215*duck30-.018*fit30-bend23-.045*linking23-.031*rest23-compressionSlide-.067*stopBend-.036*descent-.014*tired,heightLimit);
     hipHeight+=(wanted-hipHeight)*(reset?1:damp(12.5));
     if(!falling){const cap=y+heightLimit+.019+.018*Math.abs(turn)+.015*(1-moving); hipHeight-=Math.max(0,hipHeight-cap)*damp(19);}
     // On the far side of the log the free foot drops faster than the
@@ -1552,6 +1558,10 @@ function makeHiker(scene,blue=false) {
     pelvis.position.x+=struck*(.018*rebound23-.042*driveUp23);
     pelvis.position.y+=.026*rebound23-.032*driveUp23;
     if(support23)pelvis.position.x+=.036*support23*purchase23.s;
+    const pause35=player?.unpack35||0
+    const squat35=ease(clamp((pause35-.28)/.72,0,1))
+    pelvis.position.y-=.413*squat35
+    pelvis.position.z+=.107*squat35
     pelvis.position.y-=.129*squat31+.022*Math.abs(listen31);
     pelvis.position.x-=.026*lane31;
     pelvis.rotation.set(.025*drive,-twist*.67-.083*shoulderLead-.071*pivotLead,.051*transfer+.038*hurt*passing-.019*guarding);
@@ -1579,6 +1589,8 @@ function makeHiker(scene,blue=false) {
     body.rotation.y+=.178*stagger+.095*skidSide*lurch+.18*catchSide*catchWeight;
     body.rotation.x+=.071*braking27+.086*(settle27-arrest27);
     body.rotation.z-=.041*braking27*transfer;
+    body.rotation.x-=.123*high35*(1-support23)+.043*gravel35;
+    body.rotation.z+=.066*gravel35*transfer;
     body.rotation.x-=.079*skid+.245*foreLoad+.097*braceStop+.126*catchWeight+.153*stumble;
     if(falling){
       const pushUp=Math.sin(pi*ramp(.548,.901));
@@ -1598,6 +1610,8 @@ function makeHiker(scene,blue=false) {
       pelvis.rotation.y+=struck*.116*down;
       if(lateralFall)pelvis.rotation.z-=struck*.44*down;
     }
+    body.rotation.x-=.33*squat35
+    if(pause35)body.rotation.y-=player.packSide35*.33*Math.sin(pause35*pi)
     body.rotation.x+=.072*rebound23-.117*driveUp23-.217*rest23+.023*breathLoad23*breath;
     body.rotation.z+=.047*struck*driveUp23;
     body.rotation.x-=.409*duck30+.081*log30+.081*fit30-.063*watch30;
@@ -1653,6 +1667,7 @@ function makeHiker(scene,blue=false) {
     neck.rotation.y+=.4*restSide30-.104*fit30+.952*listen31+.51*angle31*point31;
     neck.rotation.x+=.133*point31-.056*Math.abs(listen31);
     // Mount the pack to the shoulders, with compression on heel strike.
+    neck.rotation.x-=.092*high35+.133*gravel35;
     neck.rotation.x-=.081*skid+.11*catchWeight+.053*stumble;
     neck.rotation.y-=.128*stagger;
     neck.rotation.x-=.072*rest23+.088*support23-.04*driveUp23;
@@ -1731,6 +1746,23 @@ function makeHiker(scene,blue=false) {
       bag.rotation.x-=.134*shock;
       bag.rotation.z+=.088*catchArm*struck;
     }
+    // Unload the straps, pivot the pack clear of the hip, then settle
+    // the bottom on the terrain. Reverse the same arc on departure.
+    let hand35=null
+    if(pause35>0){
+      const side=player.packSide35,free=ease(clamp((pause35-.18)/.51,0,1))
+      const drop=ease(clamp((pause35-.46)/.54,0,1))
+      const movingBag=body.quaternion.clone().invert()
+      const packY=floor(.54*side,.04)+.058
+      const center=V(.54*side,packY,.04).sub(body.position).applyQuaternion(movingBag)
+      const q=movingBag.multiply(new T.Quaternion().setFromAxisAngle(up,side*1.38))
+      center.sub(V(0,0,.265).applyQuaternion(q))
+      bag.position.lerp(center,drop)
+      bag.position.x+=side*.42*free*(1-drop)
+      bag.position.y+=.061*Math.sin(free*Math.PI)
+      bag.quaternion.slerp(q,free)
+      hand35=V(0,.565,.203).applyQuaternion(bag.quaternion).add(bag.position).applyQuaternion(body.quaternion).add(body.position)
+    }
     const act7=action&&action.t>=0&&action.t<1?action:null;
     for(const prop of supplies7)prop.visible=false;
     const a7=act7?act7.t:0, snack7=act7?.role==='eat', give7=act7?.role==='give';
@@ -1798,6 +1830,7 @@ function makeHiker(scene,blue=false) {
     sight.z=snack7?sip7*(act7.kind===1?.31:.62+.34*Math.cos(a7*39)):.13*effort*(1+Math.sin(clock*4))+.31*winded29*inhale29+.31*shock;
     lid.value=Math.max(lid.value,.27*duck30,.17*sip7,.11*winded29,wipeNow*.92,.84*shock,.53*lurch,.12*arrest27);
     if(player)player.poleSupport=0;
+    if(player?.hello35)neck.rotation.x-=.29*player.hello35
     neck.updateMatrix();
     body.updateMatrix();
     for(const L of limbs){
@@ -1829,6 +1862,8 @@ function makeHiker(scene,blue=false) {
         }
         wrist.y+=sway27*sampleWalk(handRow27+1)*.38;
         wrist.z-=sway27*sampleWalk(handRow27+2)*.19;
+        wrist.x+=s*.121*gravel35*(1-Math.max(0,s*lane31));
+        wrist.z-=.114*high35*(1-support23);
         wrist.z-=.049*braking27+.084*arrest27;
         wrist.x+=s*(.045*braking27+.066*arrest27);
         wrist.x+=s*(.12*reaction+.128*counter+.09*lurch+.068*catchWeight);
@@ -1839,6 +1874,8 @@ function makeHiker(scene,blue=false) {
         wrist.y-=.041*s*check25+.027*drag25;
         wrist.z+=.023*drag25;
         if(!L.supporting){
+          tip.x+=s*.106*gravel35*arc*(1-Math.max(0,s*lane31));
+          tip.y+=.095*high35*arc;
           wrist.z-=.084*stumble*arc;
           wrist.x+=s*.041*stumble*arc;
           const clearance=arc*counter;
@@ -1970,6 +2007,15 @@ function makeHiker(scene,blue=false) {
       L.lastTipWorld=tip.clone().applyQuaternion(rig.quaternion).add(rig.position);
       L.lastTip8=tip.clone();
       L.prevWrist=wrist.clone();
+      if(hand35){
+        const carry=s===player.packSide35
+        const lift=ease(clamp(pause35/.22,0,1))
+        const belt=V(s*.13,.395,-.16).applyMatrix4(body.matrix)
+        const hand=belt.lerp(carry?hand35:knee.clone().add(V(0,.12,-.04)),ease(clamp((pause35-.18)/.4,0,1)))
+        wrist.lerp(hand,lift).sub(shoulder).clampLength(.16,.577).add(shoulder)
+        const shaft=tip.clone().sub(wrist).lerp(V(s*.33,-.23,1),lift).setLength(shaftLength)
+        tip.copy(wrist).add(shaft)
+      }
       if(fit30>.001){
         const weight=fit30*(s===1?1:ease(clamp((strapTime30-.13)/.38,0,1)));
         const hand=V(s*.128,.402-.093*tug30-(s<0?.061:0),-.157-.027*tug30).applyMatrix4(body.matrix);

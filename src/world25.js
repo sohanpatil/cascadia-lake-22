@@ -170,6 +170,7 @@ function world25(){
    if(op>.2&&(abs(u)>5.5||random()<.95)||lake>.12&&sign<0||deck25.streams.some(r=>abs(r[0]-s)<r[1]*1.7+2))continue
    const x=path(z)+u,y=ground(x,z),type=abs(u)>11?3:i<7?i%2:2
    const r=(type===0?.71:type===1?.41:.26)*(.68+.74*random()),scale=r/[.71,.41,.24,.31][type],h=.7+random()*.55,angle=random()*6.28
+   if(shoulder35(s,u)&&abs(u)<3.5+r)continue
    if(trees.some(q=>(q.x-x)**2+(q.z-z)**2<(q.r+r+1.07)**2))continue
    trees.push({x,z,r});const shade=(.75+random()*.82)*(.96+.11*cos(x*.68+s*.85))
    // Distant stands share a growing condition over several trees. Break
@@ -208,7 +209,13 @@ function world25(){
      const outer=k%2===0&&r>.39
      // Buttress folds broaden at the bole and break into smaller
      // roots following the bank, with cushions on the upper shoulder.
-     beam(roots,[x,y+r*(outer?1.23:.86),z],[X,top+.035,Z],r*(outer?.59:.38),shade)
+     if(s>=920&&s<=1320&&l>.48){
+      // Bury the taper where the bank drops beneath a buttress.
+      const mx=x+.62*(X-x),mz=z+.62*(Z-z),my=ground(mx,mz)
+      const width=r*(outer?.59:.38)
+      beam(roots,[x,y+r*(outer?1.23:.86),z],[mx,my+.16*width,mz],width,shade)
+      beam(roots,[mx,my+.16*width,mz],[X,top-.078,Z],width*.58,shade)
+     }else beam(roots,[x,y+r*(outer?1.23:.86),z],[X,top+.035,Z],r*(outer?.59:.38),shade)
      if(outer&&abs(X-path(Z))>1.74){
       put(moss,X,top+.05,Z,r*.45,r*.31,r*.55,a,.88,.07,-.14,0xb7cb77)
       const end=X+sign*.54
@@ -241,7 +248,7 @@ function world25(){
       for(let j=0;j<3;j++){
        point.fromBufferAttribute(verts,(i*73+j*41)%verts.count).applyMatrix4(plant.matrix)
        const floor=ground(point.x,point.z)
-       if(point.y>floor+.14)drips31.push({x:point.x,y:point.y,z:point.z,floor,seed:a+j*.313})
+       if(point.y>floor+.14)drips31.push({plant,x:point.x,y:point.y,z:point.z,floor,seed:a+j*.313})
       }
      }
     }else put(shrub,x,y-.07,z,w*.91,w,w*.91,a,.79+random()*.67)
@@ -380,6 +387,30 @@ function world25(){
     if(b.radius<2.5&&b.center.x<path(b.center.z)-1.38&&shore31(-b.center.z)>.01)models.splice(j,1)
    }
   }
+  if(upper>1035&&lo<1276){
+   // Keep both walking lines free and retain a narrow fern-covered
+   // island between them. Cull ground cover only on the new tread.
+   const cleared=new Set()
+   for(let i=models.length-1;i>=0;i--){
+    const item=models[i],e=item.matrix.elements,d=-e[14],u=e[12]-path(e[14])
+    const spur=spur35(d)
+    if(!spur||u*spur<=0||abs(u)>abs(spur)+1.22||abs(u)<1.04)continue
+    if(item.p===chips||item.p===rocks&&item.sphere.radius<.16)continue
+    cleared.add(item);models.splice(i,1)
+   }
+   for(let i=sprigs.length-1;i>=0;i--)if(cleared.has(sprigs[i]))sprigs.splice(i,1)
+   for(let i=drips31.length-1;i>=0;i--)if(cleared.has(drips31[i].plant))drips31.splice(i,1)
+   for(const at of [1051,1117,1262]){
+    for(let j=-5;j<=5;j++){
+     const d=at+j*.94
+     if(d<lo||d>=upper)continue
+     const z=-d,spur=spur35(d),x=path(z)+spur*.55
+     const r=.17+.13*cos(j*2.3)**2
+     put(moss,x,ground(x,z)-.03,z,r,r*.83,r*1.28,d,.81)
+     if(j%2===0)put(fronds[0],x,ground(x,z),z,.65,.61,.63,d,1.15)
+    }
+   }
+  }
   return {trees,models,lo,upper,sprigs,drips31}
  }
  const offsets=[-34,-24,-17,-13,-10,-8,-6,-5,-4,-3.5,-3,-2.6,-2.3,-2]
@@ -419,8 +450,9 @@ function world25(){
      const r=tree.r*1.89,ds=(tree.x-x)**2+(tree.z-z)**2
      if(ds<r*r*4)shadow*=.36+.64*smooth21(.14,1.87,ds/(r*r))
     }
-    const wear=smooth21(.47,.99,abs((d>6000?-u:u)-.16*sin(t*.47))+.13*noise)
-    const stone=max(rock*.81,stone25(u,d)*3)
+    const spur=spur35(d)
+    const wear=smooth21(.47,.99,min(abs((d>6000?-u:u)-.16*sin(t*.47)),abs(u-spur))+.13*noise)
+    const stone=max(rock*.81,stone25(u,d)*3,cobble35(d,u)*9)
     const k=shadow*(.94+.13*noise+.19*sin(.78*(d>6000?-x:x)+.41*t)*cos(.8*t))*(1-.03*wear)
     pos.push(x,h,z);uv.push(.45*(d>6000?-x:x),-.45*t)
     col.push(k*1.12,k*(.94+.11*wear),k*(.88+.13*wear));zones.push(wear,min(1,stone),wetAt(x,z)&&!deck25(d)?1:0)

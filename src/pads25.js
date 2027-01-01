@@ -54,7 +54,7 @@ function pads25(){
    }
    axis(0,j?'KeyJ':'KeyA',j?'KeyL':'KeyD');axis(1,j?'KeyI':'KeyW',j?'KeyK':'KeyS')
    axis(2,'ArrowLeft','ArrowRight');axis(3,'ArrowUp','ArrowDown')
-   const map=[j?'KeyN':'KeyZ','KeyC',j?'Digit8':'Digit1',j?'Digit9':'Digit2',j?'KeyY':'KeyQ',j?'KeyP':'KeyE',j?'KeyU':'Space',j?'KeyO':'ShiftLeft',null,null,'KeyF','KeyG','KeyT','KeyM',j?'Digit6':'Digit3',j?'Digit7':'Digit4']
+   const map=[j?'KeyN':'KeyZ','KeyC',j?'Digit8':'Digit1',j?'Digit9':'Digit2',j?'KeyY':'KeyQ',j?'KeyP':'KeyE',j?'KeyU':'Space',j?'KeyO':'ShiftLeft','PadRest35',null,'KeyF','KeyG','KeyT','KeyM',j?'Digit6':'Digit3',j?'Digit7':'Digit4']
    for(let i=0;i<map.length;i++)if(map[i]&&([0,6,7].includes(i)?active(i):press(i)))next.add(map[i])
   }
   if(state!=='play'||before!==state||turn!==leg)next.clear()

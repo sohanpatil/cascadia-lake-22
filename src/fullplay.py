@@ -45,9 +45,9 @@ function ledge22(x,z){
  if(ledge&&abs(z-ledge.z)<4.6)return ledge
 }""")
     s=save.replace("const fields=['shoe25'","const fields=['origin25','rest21','shoe25'").replace("'trek25-'+g","'lake22-full25-'+g+'-'+startStation25()")
-    s=s.replace("if(![0,1,2].includes(p.shoe25)","if(p.origin25!==origin||!(p.rest21===0||restSites25.includes(p.rest21))||![0,1,2].includes(p.shoe25)")
+    s=s.replace("if(![0,1,2].includes(p.shoe25)","if(p.origin25!==origin||!(p.rest21===0||p.rest21===1117||restSites25.includes(p.rest21))||![0,1,2].includes(p.shoe25)")
     s=s.replace("const p={items:q.items,rest21:!!q.rest21}","const p={items:q.items}").replace(";p.rest21=!!src.rest21","")
-    s=s.replace("milestone=0;run=Date.now()", "milestone=Math.floor(startStation25()/250);run=Date.now()").replace("distance(people)/50","distance(people)/250")
+    s=s.replace("milestone=0;run=stamp35", "milestone=Math.floor(startStation25()/250);run=stamp35").replace("distance(people)/50","distance(people)/250")
     s=s.replace("m<6&&valid()","m*250<LENGTH21&&valid()").replace("m*50+","m*250+").replace("50 m checkpoint","250 m checkpoint").replace("every 50 m","every 250 m")
     s=s.replace("*.53*modes[mode].cost","*.014*modes[mode].cost")
     s=s.replace("weather=updateWeather(elapsed);tracking=false","""x=people.reduce((acc,p)=>acc+p.x,0)/people.length

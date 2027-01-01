@@ -18,7 +18,7 @@ const lens31=(()=>{
   trailAudio.change('play')
  }
  function open(){
-  if(!tracking||state!=='play'||game===2||people.some(q=>q.slide||q.fall||q.busy||q.regroup||q.recover||q.assist23))return
+  if(!tracking||state!=='play'||game===2||people.some(q=>q.slide||q.fall||(q.busy&&q.unpack35!==1)||q.regroup||q.recover||q.assist23))return
   previous={position:cam.position.clone(),rotation:cam.quaternion.clone(),fov:cam.fov,rigs:rigNodes.map(o=>o.visible)}
   angle=Math.atan2(cam.position.x-x,cam.position.z-z)
   radius=clamp(Math.hypot(cam.position.x-x,cam.position.z-z),1.55,5)

@@ -5,6 +5,19 @@ Climb through the forest, circle the lake counterclockwise and follow the creek 
 
 Open [Trailward.html](../outputs/Trailward.html) in desktop Chrome to play offline, or launch the locally built Mac app. Each edition keeps its own saves.
 
+## Walk the creek
+
+Choose **Twentytwo Creek · 920 m** in Solo or Expedition. The next 400 m take you across the bridge and past the lower falls. You can keep walking after 1,320 m.
+
+- Walk up quietly for a closer look at the deer. Sprinting sends it into cover sooner.
+- Follow the stones through the wet channels. At the fallen cedar, step over the trunk or pass its low end on the right.
+- Look for a second strip of worn earth around the two rock shelves. Your hiker will scramble over the middle, but the side paths cost less effort. A sudden turn on loose gravel can send a running hiker sideways.
+- At the falls, take the right spur. Stop, press **R** or **View** on a standard controller and let your hiker set down the pack. Resting here for four seconds can restore up to 12 energy once per hiker. Try **X** to frame a photograph. Either hiker can move to end a shared break.
+
+You can also set the pack down elsewhere in this stretch to recover balance and catch your breath. Pack breaks are disabled in Race. When you continue a saved outing the weather follows the same pattern and you begin with your pack on.
+
+The stepping stones, forks and overlook are designed for play. Use a real trail map for hiking.
+
 ## Keep a hiking journal
 
 Press **B** on the trail to photograph the current view without the HUD. Each outing has room for three shots. The shutter leaves time and movement running. Open **Journal** at the trailhead to revisit a picture, browse older hikes or delete an entry. Deletion keeps the playable save.

@@ -40,6 +40,9 @@ if Path('survival26.py').exists():
 main=main.replace('const updateWeather=makeWeather',get('coat26.js')+'\nconst updateWeather=makeWeather').replace('  const rainNow=','  coat26(q.id,state==="pack"?layers26[chosen]:q.layer26)\n  const rainNow=')
 main=main.replace('Math.round((burden(bag)-1)*100)', 'Math.round((burden(bag)-1)*100+1e-8)')
 main=main.replace('const gl=renderer.getContext()',get('living27.js')+'\nconst flock27=ravens27(T,scene);const gl=renderer.getContext()').replace(' high25(-z,x,y,elapsed);',' flock27(-z,elapsed);high25(-z,x,y,elapsed);')
+main=main.replace('updateWeather(clock,grade(z),max(talus25(at),water25(at)))','updateWeather(clock,grade(z),max(talus25(at),water25(at)),at,seed35())')
+main=main.replace('rig19(T,rigNodes)','rig19(T,rigNodes)\n'+get('encounters35.js')+'\nconst visitors35=encounters35(T,scene,0)')
+main=main.replace(' flock27(-z,elapsed);',' visitors35(state==="play"||state==="pause"?-z:0,elapsed,people,seed35());flock27(-z,elapsed);')
 import web27
 main,save,head=web27.modify(main,save,head)
 # Race renders can run faster than the fixed simulation. Keep an
@@ -58,7 +61,7 @@ head=head.replace('<section id="ui" hidden>', '<div id="lens31" hidden></div><di
 head=head.replace('<div id="stats">','<img id="cover30" alt="Last trail photograph" hidden><div id="recap30"></div><div id="stats">').replace('<div id="vitals27">','<small id="cameraHelp31"></small><div id="vitals27">')
 main=main.replace('last=now;frames++','last=now;frames++;if(lens31.active){lens31.frame(dt);requestAnimationFrame(tick);return}')
 chart=get('chart25.js') if Path('chart25.js').exists() else 'function showChart21(){}'
-files=['/*'+get('engine/license')+'*/']+[src(n) for n in 'three maps scanmaps scangeo ferns packmodel skin11 anatomy17 pattern17 character17 hiker weather fx15 sound15 distance15 optimize18 rig19 terrain20 feet25'.split()]+['const journey25='+get('route25.json'),get('bridges25.js'),get('alpine25.js'),get('land25.js'),src('traction13')[src('traction13').index('function footing13'):],lib,get('world25.js'),chart,save,main]
+files=['/*'+get('engine/license')+'*/']+[src(n) for n in 'three maps scanmaps scangeo ferns packmodel skin11 anatomy17 pattern17 character17 hiker weather fx15 sound15 distance15 optimize18 rig19 terrain20 feet25'.split()]+['const journey25='+get('route25.json'),get('bridges25.js'),get('alpine25.js'),get('land25.js')+'\n'+get('creek35.js'),src('traction13')[src('traction13').index('function footing13'):],lib,get('world25.js'),chart,save,main]
 for i,f in enumerate(files):
  if 'function update(angle,x,z,wet)' in f:
   files[i]=f.replace('const d=Math.abs(path(z)+5.7-x),water=.055+.21/(1+.069*d*d)', """const lake=water25(-z),side=z< -6000||lake>.15?-1:1

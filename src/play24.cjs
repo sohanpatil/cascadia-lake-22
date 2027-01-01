@@ -129,7 +129,7 @@ try{
    if(['Tab','KeyV'].includes(code))continue
    if(e[0]==='-'){events([],[code]);continue}
    if(live.action(code,s.state))continue
-   if(code==='KeyR'){if((s.state==='pause'||s.state==='done')&&status().state===s.state){process.exitCode=28;break playLoop}continue}
+   if(code==='KeyR'&&s.state!=='play'){if((s.state==='pause'||s.state==='done')&&status().state===s.state){process.exitCode=28;break playLoop}continue}
    events([code],[])
   }
   const dt=(auto||smoke)?1/60:Math.max(.001,Math.min(.085,(now-last)/1000))

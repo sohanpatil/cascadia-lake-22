@@ -31,6 +31,7 @@ function makeWeather(scene,cam,sun,drops) {
   // giving the descent different conditions without introducing race RNG.
   const dawn26=new T.Color(0xffce9d),dusk26=new T.Color(0xaac3e4);
   const dawnFog26=new T.Color(0xe1d3bc),duskFog26=new T.Color(0x7892ab);
+  const honey35=new T.Color(0xffda9d), steam35=new T.Color(0xeee1c1);
   function rain(t){
     const bank=.47+.26*Math.sin(t*.012-.59)+.19*Math.sin(t*.027-.97)+.13*Math.cos(t*.0097-.28);
     const showers=.36*Math.sin(t*.049-.5)+.17*Math.cos(t*.104+1);
@@ -56,19 +57,32 @@ function makeWeather(scene,cam,sun,drops) {
     result.forecast28=event?event+' in '+(left>=60?Math.floor(left/60)+'m ':'')+(left%60)+'s':level?'Steady rain':'Dry ahead';
     checked=now;
   }
-  return function updateWeather(seconds,altitude=0,exposure=0){
+  // A moving break in the clouds crosses the creek. Its position depends
+  // only on hike time, station and outing, including after a chapter jump.
+  // Thin showers locally, preserving both thresholds used by the forecast.
+  function localRain(t,reach,offset){
+    const w=rain(t);
+    if(!reach||w<=.18)return w;
+    const gap=edge(Math.cos(.113*t+offset+.76*Math.sin(.051*t)),-.74,.89);
+    const margin=w>.68 ? .54*(w-.68) : .84*Math.min(w-.18,.68-w);
+    return w-reach*gap*margin;
+  }
+  return function updateWeather(seconds,altitude=0,exposure=0,distance=0,seed=0){
     const phase=seconds*.128;
-    const wet=rain(seconds), cloudCover=.31*rain(seconds+6)+.69*wet;
+    const reach=edge(distance,920,939)*(1-edge(distance,1301,1320));
+    const offset=.039*(distance-920)+Math.imul(seed,0x9e3779b1)*(Math.PI/2147483648);
+    const wet=localRain(seconds,reach,offset), cloudCover=.31*localRain(seconds+6,reach,offset)+.69*wet;
     forecast(seconds,wet);
-    const haze=.48*wet+.52*rain(seconds-7);
+    const haze=.48*wet+.52*localRain(seconds-7,reach,offset);
     // A short rain history gives deterministic ponding and stream response
     // after a chapter jump, resume or second race leg. No frame integrator.
-    const recent=rain(Math.max(0,seconds-11));
-    const storm=.28*wet+.33*recent+.24*rain(Math.max(0,seconds-24))+.15*rain(Math.max(0,seconds-41));
+    const recent=localRain(Math.max(0,seconds-11),reach,offset);
+    const storm=.28*wet+.33*recent+.24*localRain(Math.max(0,seconds-24),reach,offset)+.15*localRain(Math.max(0,seconds-41),reach,offset);
     result.runoff29=edge(storm,.11,.82);
     result.pools29=edge(.39*wet+.61*storm,.09,.91);
     result.precip29=edge(wet,.18,.26)*wet;
-    const gust=.5+.28*Math.sin(phase*7)+.16*Math.sin(phase*12+.7)+.06*Math.sin(phase*31);
+    const front=reach?reach*edge(Math.sin(.217*seconds+offset),-.65,.94):0;
+    const gust=.5+.28*Math.sin(phase*7)+.16*Math.sin(phase*12+.7)+.06*Math.sin(phase*31)+.22*front*wet;
     const minutes=(430+Math.floor(seconds/15))%1440;
     if(result.minute26!==minutes){
       result.minute26=minutes;
@@ -85,7 +99,6 @@ function makeWeather(scene,cam,sun,drops) {
     const roll=.5+.5*Math.sin(.078*seconds+.094*altitude+1.38*Math.sin(seconds*.037-.042*altitude));
     result.mist31=edge(roll,.16,.97)*edge(storm,.12,.88);
     fog.density=.033+.023*haze+.0018*gust+.003*shadow+cloudBank*(.011+.024*exposure)+.008*result.mist31*(1-exposure);
-    result.baseFog29=fog.density;
     fog.color.copy(mist).lerp(cloud,cloudCover).lerp(dawnFog26,gold*.32).lerp(duskFog26,shadow*.82);
     sun.color.copy(clearSun).lerp(stormSun,cloudCover).lerp(dawn26,gold*.71).lerp(dusk26,shadow*.84);
     sun.intensity=sunBase*(1.04-.49*cloudCover)*(.41+.59*daylight);
@@ -97,6 +110,19 @@ function makeWeather(scene,cam,sun,drops) {
     sun.intensity*=.95+.23*breaks
     sun.color.g*=1-.03*breaks;sun.color.b*=1-.09*breaks
     fog.color.r*=1+.038*breaks;fog.color.b*=1-.017*breaks
+    if(reach){
+      // Let the canopy's existing projected light and shafts reappear as
+      // the veil lifts. Retain cool skylight in the shadows below the trees.
+      const opening=edge(solar,-.18,.18)*(1-edge(cloudCover,.12,.76))*(.58*reach+.42*front);
+      const overcast=reach*edge(cloudCover,.38,.94);
+      const spray=1-edge(Math.min(Math.abs(distance-965),Math.abs(distance-1120)),4,25);
+      fog.density+=reach*spray*(.002+.006*result.runoff29)-.011*opening;
+      fog.color.lerp(steam35,.57*opening);
+      sun.color.lerp(honey35,.76*opening);
+      sun.intensity*=1+.68*opening-.16*overcast;
+      if(hemi)hemi.intensity*=1-.09*overcast-.045*opening;
+    }
+    result.baseFog29=fog.density;
     if(sky&&sky.isColor)sky.copy(fog.color);
     const wind=.026+(.045+.16*wet)*gust;
     const depthWind=.032*Math.sin(phase*5)*(.25+wet);
@@ -124,7 +150,7 @@ function basin29(noise,stone){
 function poolUnder29(x,z){
  const d=-z,u=x-path(z)
  if(deck25(d)||abs(u)>=1.46)return 0
- return weather.pools29*basin29(soil25(d>6000?-u:u,station25(d)),max(.81*talus25(d),3*stone25(u,d)))
+ return weather.pools29*basin29(soil25(d>6000?-u:u,station25(d)),max(.81*talus25(d),3*stone25(u,d),typeof cobble35==="function"?9*cobble35(d,u):0))
 }
 // Sample only the tiles that could contain a crown above this hiker.
 // Branch tips admit rain. The thick inner canopy shields more of it.

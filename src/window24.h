@@ -264,7 +264,7 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
    }
   }else if(paused){
    label25(@"CONTROLS",367,74,w-393,11,0xf3bc82,NSFontWeightBold);
-   label25(@"WASD move    Shift hurry    Space brace\nQ / E balance    1 / 2 eat or drink",367,96,w-391,12,0xe9f3e8,NSFontWeightMedium,0,39);
+   label25(number25(a[@"d"])>=920&&number25(a[@"d"])<=1320&&game!=2?@"WASD walk    Shift hurry    Space brace\nR / View rest   Q / E lean   1 / 2 supplies":@"WASD move    Shift hurry    Space brace\nQ / E balance    1 / 2 eat or drink",367,96,w-391,12,0xe9f3e8,NSFontWeightMedium,0,39);
    label25(duo?@"Blue   IJKL move    O hurry    U brace\nY / P balance    8 / 9 eat or drink\nZ / N assist    3 / 4 and 6 / 7 pass supplies\nF / G swap gear    T shelter":@"Arrows look    C recenter    + / − view\nAt a seat, stop on the left for four seconds.\nRelease movement after a fall, then walk\nagain. Rest to catch your breath.",367,139,w-391,12,0xc6d9d0,NSFontWeightMedium,0,68);
    label25(@"GAMEPAD",367,214,w-393,11,0xf3bc82,NSFontWeightBold);
    label25(@"Sticks move / look    LT brace    RT hurry\nLB / RB balance    X / Y eat or drink\nA assist    B recenter    Menu pause\n← → pass    ↑ shelter    ↓ mute    L3 / R3 gear",367,231,w-391,11,0xe9f3e8,NSFontWeightMedium,0,64);
@@ -455,7 +455,7 @@ static void pads25(NSMutableArray *edges){
  for(int i=0;i<(duo?2:1);i++){
   GCExtendedGamepad *pad=slot25[i].extendedGamepad;if(!pad)continue;
   auto bind=[&](BOOL down,NSString *key){if(down)[now addObject:key];};
-  const unsigned buttons=(pad.buttonA.pressed?1u:0u)|(pad.buttonX.pressed?2u:0u)|(pad.buttonMenu.pressed?4u:0u);
+  const unsigned buttons=(pad.buttonA.pressed?1u:0u)|(pad.buttonX.pressed?2u:0u)|(pad.buttonMenu.pressed?4u:0u)|(pad.buttonOptions.pressed?8u:0u);
   unsigned press=latch25[i].poll(buttons);
   // Context-changing buttons fire on their physical press only.
   if(!done)bind(press&4,@"Escape");
@@ -465,6 +465,7 @@ static void pads25(NSMutableArray *edges){
    continue;
   }
   if(press&4)continue;
+  bind(press&8,@"PadRest35");
   auto axis=[&](float v,NSString *neg,NSString *pos){
    bind(v<([padKeys25 containsObject:neg]?-.28:-.42),neg);
    bind(v>([padKeys25 containsObject:pos]?.28:.42),pos);
