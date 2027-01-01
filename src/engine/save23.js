@@ -1,4 +1,6 @@
 // One local slot per noncompetitive mode. A race is always played continuously.
+function canSeek33(){return !!checkpoints23.canSeek33?.()}
+function seek33(d){return checkpoints23.seek33?.(d)??false}
 function checkpoints23(){
  const fields=['shoe25','x','z','yaw','phase','balance','health','cap','energy','exertion','resting','assists','slips','catches','peakLoad','hurtSide','downhill20','stepDist','stopLoad','speed','yawRate','stepY','stumbleClock20','stumbleDelay20','stumble20','stumbleSide20','y']
  const slot=g=>'trek25-'+g
@@ -6,6 +8,7 @@ function checkpoints23(){
   try{
    const save=JSON.parse(candidate??localStorage.getItem(slot(g)))
    if(!save||save.version!==23||save.game!==g||![0,1].includes(g)||![0,1,2].includes(save.mode)||!Number.isFinite(save.elapsed)||save.elapsed<0||save.elapsed>1e7||typeof save.run!=="string"||typeof save.sheltered!=='boolean')return
+   if(save.journal30?.from33!==undefined&&!journal30.validTrip33(save.journal30))return
    const pair=(v,fn)=>Array.isArray(v)&&v.length===2&&v.every(fn)
    if(!pair(save.shared,k=>[-1,0,1].includes(k))||!Array.isArray(save.people)||save.people.length!==g+1)return
    for(const p of save.people){
@@ -81,6 +84,41 @@ function checkpoints23(){
   return encode28()
  }
  function save(){return write28(encode28())}
+ checkpoints23.canSeek33=()=>state==='pause'&&!!run&&valid()&&!people.some(p=>p.arrived)
+ checkpoints23.seek33=d=>{
+  if(!canSeek33()||!Number.isInteger(d)||d<0||d>=LENGTH21||d===distance(people))return false
+  const pose=encode28()
+  if(!pose)return false
+  const data=JSON.parse(pose),Z=-d,X=path(Z),[lo,hi]=routes.bounds(Z)
+  const next=people.map((q,i)=>{
+   const row=data.people[i],p=newPlayer(i)
+   // Keep gear, injury, weather exposure and resources. Recreate only
+   // the short-lived motion state so no plant or step spans the jump.
+   for(const f of fields)p[f]=row[f]
+   p.items=q.items;p.bias=packBias(p.items);p.elapsed=elapsed
+   Object.assign(p,{x:X+clamp(game?(i?.49:-.49):0,lo,hi),z:Z,yaw:-Math.atan2(path(Z-2)-path(Z+2),4),
+    phase:0,speed:0,yawRate:0,stepDist:0,stopLoad:0,downhill20:0,stumble20:0,stumbleClock20:0,stumbleDelay20:0,stumbleSide20:0})
+   p.y=p.stepY=walk(p.x,Z)
+   for(const f of fields)row[f]=p[f]
+   return p
+  })
+  data.journal30=journal30.plan33(d)
+  const encoded=JSON.stringify(data)
+  // Commit before changing the scene. A stale tab or failed write leaves
+  // the original hikers, journal and camera untouched.
+  if(!read(game,encoded)||!write28(encoded)){
+   setText('saved23','Couldn’t save. Check storage or another open hike.')
+   return false
+  }
+  journal30.move33(data.journal30)
+  people=next;player=people[0];milestone=Math.floor(d/250)
+  nextSample28=elapsed+.5;retryAfter=0
+  x=X;z=Z;y=people.reduce((s,q)=>s+q.y,0)/people.length
+  clearTracks();footIndex=0;timeBank=0;tracking=false;look=pitch=0;drag=false
+  weather=climate26(elapsed);selectRange();needRedraw=true
+  show('play');last=performance.now()
+  return true
+ }
  // Keep a safe pose in memory between durable checkpoints. A close during
  // a fall or a transfer must never serialize half of the interaction.
  checkpoints23.flush28=()=>{

@@ -1,6 +1,86 @@
   // Assemble reusable tree families from Trailward's cedar branch generator.
   const variants=[]
+  // Keep the central twig fixed and roll the two sprays independently.
+  // The incoming strips have two vertices per row and restart at v=0.
+  // Build this once per plant family, in the same instance and atlas.
+  function foldSprays33(b){
+   const {p,uv,c}=b,shrub=b===bush
+   const dst={p:[],uv:[],c:[],i:[]}
+   const point=i=>new THREE.Vector3().fromArray(p,3*i)
+   const emit=(pt,u,v,r,g,blue)=>{
+    const id=dst.p.length/3
+    dst.p.push(pt.x,pt.y,pt.z);dst.uv.push(u,v);dst.c.push(r,g,blue)
+    return id
+   }
+   for(let base=0;base<uv.length/2;){
+    let end=base+2
+    while(end<uv.length/2&&uv[2*end+1]!==0)end+=2
+    const phase=base*1.739
+    const center=i=>point(i).lerp(point(i+1),.5)
+    const root=center(base),tip=center(end-2)
+    const axis=tip.clone().sub(root).normalize()
+    const across=point(base+1).sub(point(base)).normalize()
+    const down=new THREE.Vector3().crossVectors(axis,across).normalize()
+    if(down.y>0)down.negate()
+    // Fold the exposed salal leaders and lower cedar sprays. Narrow
+    // secondary twigs bank in place, keeping the distant crown cheap.
+    const fold=shrub?sin(phase)>.12:root.y<10&&(root.y<1||
+     (end-base===6&&point(base).distanceTo(point(base+1))>.46))
+    for(let i=base;i<end;i+=2){
+     const offset=dst.p.length/3,v=uv[2*i+1],mid=center(i)
+     if(i>base){
+      if(fold){quad(dst,offset-3,offset);quad(dst,offset-2,offset+1)}
+      else quad(dst,offset-2,offset)
+     }
+     for(let side=0;side<=1;side++){
+      const j=i+side,q=point(j)
+      let light=1
+      if(fold){
+       const theta=(shrub?.58:.44)+.28*sin(phase+3.8*v+side*2.3)
+       const length=q.distanceTo(mid)
+       q.lerp(mid,1-cos(theta)).addScaledVector(down,length*sin(theta))
+       light=.91-.14*sin(theta)+.09*cos(phase+side*3+v*5)
+      }else{
+       // Vary the two ends of each narrow twig in opposite directions.
+       // This gives the silhouette depth without another row of vertices.
+       const bank=(side?1:-1)*(.15*sin(phase)+(.58+.22*cos(phase))*(v-.5))
+       const length=q.distanceTo(mid)
+       q.lerp(mid,1-cos(bank)).addScaledVector(down,length*sin(bank))
+       light=.96-.23*bank
+      }
+      emit(q,uv[2*j],v,c[3*j]*light,c[3*j+1]*light,c[3*j+2]*light)
+      if(fold&&!side)emit(mid,.5,v,...[0,1,2].map(k=>.53*(c[3*i+k]+c[3*i+3+k])))
+     }
+    }
+    if(shrub&&fold){
+     // The isolated leaf at (192,125) in the 384×640 salal atlas.
+     // A terminal pair grows at a different angle from the lower leaves.
+     // Give each blade its own raised midrib, drooping tip and shaded side.
+     const width=point(end-2).distanceTo(tip)
+     const glow=c[3*(end-1)]
+     for(const direction of [-1,1]){
+      const length=width*(.61+.18*sin(phase+direction))
+      const start=tip.clone().lerp(center(end-4),direction>0?.06:.23)
+      const out=axis.clone().multiplyScalar(.74).addScaledVector(across,direction*.5)
+       .addScaledVector(down,direction*(.64+.23*cos(phase))).normalize()
+      const wing=new THREE.Vector3().crossVectors(axis,out).normalize()
+      const at=(t,s,h,u,v,k)=>emit(start.clone().addScaledVector(out,length*t)
+       .addScaledVector(wing,length*s).addScaledVector(down,length*h),
+       u/384,v/640,glow*k*.94,glow*k,glow*k*.89)
+      const stem=at(0,0,0,193,125,.71)
+      const vein=at(.51,0,-.1,251,128,1.12)
+      const left=at(.51,-.28,-.035,251,94,.81)
+      const right=at(.51,.28,.056,251,164,.91)
+      const apex=at(1,0,.07,313,131,1.03)
+      dst.i.push(stem,left,vein,stem,vein,right,left,apex,vein,vein,apex,right)
+     }
+    }
+    base=end
+   }
+   Object.assign(b,dst)
+  }
   function geom(b){
+   if(b===needles||b===bush)foldSprays33(b)
    const g=new THREE.BufferGeometry()
    for(const [k,v,n] of [['position',b.p,3],['uv',b.uv,2],['color',b.c,3]])g.setAttribute(k,new THREE.Float32BufferAttribute(v,n))
    if(b===wood)for(let k=0;k<b.i.length;k+=3){const i=b.i[k+1];b.i[k+1]=b.i[k+2];b.i[k+2]=i}

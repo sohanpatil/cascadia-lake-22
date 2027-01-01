@@ -45,7 +45,7 @@ function showChart21(id,distance=0){
  <g fill="none" stroke="#fff" stroke-width="1.4" visibility="hidden"><circle r="7"/><circle r="6"/></g></svg>
  <output style="display:block;font-variant-numeric:tabular-nums;color:#f0e6d1"></output>
  <input type="range" min="0" max="${len}" step="1" value="${Math.round(station)}" aria-label="Explore distance in game metres" style="width:100%;margin:6px 0;accent-color:#ecb774">
- <div style="font-size:11px;line-height:1.35">Orange shows progress. Gold dots mark major bends. Blue marks the lake loop. 80 m contours · USFS route · USGS 3DEP · Game scale only.</div></details>`
+ <div style="font-size:11px;line-height:1.35">Orange marks your trail position. Gold dots mark major bends. Blue marks the lake loop. 80 m contours · USFS route · USGS 3DEP · Game scale only.</div></details>`
  const svg=host.querySelector('svg'),marker=svg.querySelector('g[visibility]'),slider=host.querySelector('input'),label=host.querySelector('output')
  function inspect(d){
   const p=sample(d)
@@ -65,20 +65,32 @@ function showChart21(id,distance=0){
   marker.children[1].setAttribute('cx',U(p));marker.children[1].setAttribute('cy',V(p))
  }
  slider.oninput=()=>inspect(+slider.value)
- svg.onclick=e=>{
+ let profile33=false,return33=false
+ function aim33(e){
   const rect=svg.getBoundingClientRect(),x=350*(e.clientX-rect.left)/rect.width,y=220*(e.clientY-rect.top)/rect.height
   let d=0,err=Infinity
-  if(y>=143)d=Math.round(clamp((x-37)*len/298))
+  if(e.type!=='pointermove'){
+   profile33=y>=143;return33=+slider.value>=end
+  }
+  if(profile33)d=Math.round(clamp((x-37)*len/298))
   else{
    for(const p of map){
     const delta=(x-X(p))**2+(y-Y(p))**2
     if(delta<err){d=p[0];err=delta}
    }
    for(const k of [0,965,2415,out,5200])if(Math.hypot(x-X(sample(k)),y-Y(sample(k)))<5){d=k;break}
-   if(d<=out&&+slider.value>=end)d=len-d
+   if(d<=out&&return33)d=len-d
   }
-  slider.value=d;inspect(d)
+  slider.value=d;slider.dispatchEvent(new Event('input',{bubbles:true}))
  }
+ if(id==='pauseRoute'){
+  svg.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return
+   svg.setPointerCapture(e.pointerId);aim33(e)
+  }
+  svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))aim33(e)}
+  svg.onpointerup=e=>{if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}
+ }else svg.onclick=aim33
  host.onkeydown=e=>{if(e.key===' '||e.key==='Enter'||e.key.startsWith('Arrow'))e.stopPropagation()}
  inspect(+slider.value)
 }

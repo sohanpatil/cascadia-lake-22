@@ -31,6 +31,8 @@ node tests/scenery30.cjs
 node tests/forest31.cjs
 node tests/lake31.cjs
 node tests/game31.cjs
+node tests/seek33.cjs
+node tests/leaves33.cjs
 node engine/partner31.cjs
 python3 bindcheck24.py
 node bridgecheck25.cjs
@@ -45,8 +47,11 @@ mkdir -p results
 node tests/interface.cjs
 node tests/library.cjs
 node tests/album30.cjs
+node tests/rail33.cjs
+node tests/seek33.cjs --render
 node tests/visibility.cjs
 node tests/photo30.cjs
+clang++ -std=c++17 -O2 -fobjc-arc -I"$(dirname "$(which node)")/../include/node" tests/seek33.mm -o results/appkitSeek33 -framework Foundation -framework Metal -framework QuartzCore -framework AppKit -framework AudioToolbox -framework GameController && results/appkitSeek33
 clang -fobjc-arc tests/journal30.m -framework Cocoa -o results/journal30 && results/journal30
 node persistence25.cjs
 clang -fobjc-arc tests/saves.m -framework Cocoa -o results/saves && results/saves

@@ -12,6 +12,16 @@ static NSDictionary *journalEntry30(NSData *data){
  for(NSString *key in @[@"origin",@"distance",@"gain",@"seconds",@"rain",@"date",@"falls",@"rescues"]){
   if(!finite28(e[key])||[e[key] doubleValue]<0||[e[key] doubleValue]>([key isEqual:@"date"]?1e14:1e8))return nil;
  }
+ if(e[@"sections33"]){
+  NSArray *parts=e[@"sections33"];
+  if(![parts isKindOfClass:NSArray.class]||parts.count>5100)return nil;
+  double end=-1;
+  for(NSArray *pair in parts){
+   if(![pair isKindOfClass:NSArray.class]||pair.count!=2||!finite28(pair[0])||!finite28(pair[1])||
+      [pair[0] doubleValue]<0||[pair[0] doubleValue]<=end||[pair[1] doubleValue]<=[pair[0] doubleValue]||[pair[1] doubleValue]>10200)return nil;
+   end=[pair[1] doubleValue];
+  }
+ }
  if([e[@"origin"] doubleValue]+[e[@"distance"] doubleValue]>10200||
     ![e[@"party"] isKindOfClass:NSString.class]||[e[@"party"] length]>100||
     ![e[@"complete"] isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)e[@"complete"])!=CFBooleanGetTypeID()||
@@ -133,7 +143,7 @@ static NSImage *photo30(NSDictionary *p){
  NSString *when=[NSDateFormatter localizedStringFromDate:stamp dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle];
  word27(when,NSMakeRect(609,447,320,30),14,YES,sun27,NO);
  word27(@"Lake 22",NSMakeRect(606,393,320,55),39,YES,white27,NO);
- word27([NSString stringWithFormat:@"%@    ·    %@",entry[@"party"],[entry[@"complete"] boolValue]?@"Complete":@"Photo notes"],NSMakeRect(609,363,317,34),16,YES,pale27,NO);
+ word27([NSString stringWithFormat:@"%@    ·    %@",entry[@"party"],entry[@"sections33"]?@"Sections":[entry[@"complete"] boolValue]?@"Complete":@"Photo notes"],NSMakeRect(609,363,317,34),16,YES,pale27,NO);
  double start=[entry[@"origin"] doubleValue],d=[entry[@"distance"] doubleValue];
  NSInteger t=[entry[@"seconds"] integerValue];
  NSArray *facts=@[[NSString stringWithFormat:@"%.2f km",d/1000.],[NSString stringWithFormat:@"+%@ m",entry[@"gain"]],
@@ -154,8 +164,11 @@ static NSImage *photo30(NSDictionary *p){
   if(i)[line lineToPoint:pt];else [line moveToPoint:pt];
  }
  stroke27(line,2,0x465e57);
- [NSGraphicsContext saveGraphicsState];NSRectClip(NSMakeRect(43+525*start/10200.,32,525*d/10200.,70));
- stroke27(line,2.4,sun27);[NSGraphicsContext restoreGraphicsState];
+ for(NSArray *part in entry[@"sections33"]?:@[@[@(start),@(start+d)]]){
+  double a=[part[0] doubleValue],b=[part[1] doubleValue];
+  [NSGraphicsContext saveGraphicsState];NSRectClip(NSMakeRect(43+525*a/10200.,32,525*(b-a)/10200.,70));
+  stroke27(line,2.4,sun27);[NSGraphicsContext restoreGraphicsState];
+ }
  if(photos.count){
   double point=[locations[photoIndex] doubleValue]/100.;
   NSInteger j=MIN(101,(NSInteger)point);

@@ -9,6 +9,14 @@ const ui=require('./ui25.cjs'),opts=ui.options(process.argv)
 if(!process.argv.some(a=>['--check','--tour','--no-window'].includes(a)))g.storage25=require('./storage25.cjs')(process.env.CASCADIA_SAVES)
 const game=require('./dom24.cjs')(g),live=ui.bind(game,opts)
 const camera30=game.eval('()=>journal30.pending')
+const move33=game.eval(`meters=>{
+ if(state!=='pause'||game===2)return false
+ if(meters===Math.floor(-Math.max(...people.map(q=>q.z))))return false
+ el('saved23').textContent=''
+ if(seek33(meters))return true
+ if(!el('saved23').textContent)el('saved23').textContent='Regain your footing or check your save.'
+ return false
+}`)
 const develop30=game.eval('jpeg=>journal30.take(jpeg)')
 function step(dt,mode=-1){
  g.reset24();game.step(dt)
@@ -109,6 +117,13 @@ try{
   }else for(const e of input.split(',')){
    if(!e)continue
    if(e==='blur'){if(s.state==='play')game.eval('onblur()');continue}
+   if(e[0]==='!'){
+    if(s.state==='pause'&&/^!\d{1,5}$/.test(e)&&Number(e.slice(1))<10200){
+     if(move33(Number(e.slice(1))))last=performance.now()
+     refreshHud=-1
+    }
+    break
+   }
    if(e[0]==='@'){turn26(...e.slice(1).split(':').map(Number));continue}
    const code=e.slice(1)
    if(['Tab','KeyV'].includes(code))continue

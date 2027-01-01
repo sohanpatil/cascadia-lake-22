@@ -323,7 +323,7 @@ if(document.documentElement&&document.querySelector('#packFill27')){
   if(locker.open)locker.close()
   if(next==='pause'){
    const distance=-Math.max(...people.map(p=>p.z))
-   el('pauseFill27').style.width=100*distance/LENGTH21+'%'
+   pauseTravel33(distance)
    setText('conditions28',weather.clock26+'  ·  '+Math.round(weather.temp26)+' °C  ·  '+weather.forecast28)
    put('cameraHelp31',(game===2?'':'Photo mode　 X　 ·　 ')+'Quick shot　 B'+(game===1?'　 ·　 Point　 5 / 0':''))
    put('vitals27',people.map(p=>`<div><b style="color:${p.id?'#92d5f3':'#ffc780'}">${game?names[p.id]:modes[mode].name}</b><br>${p.health}% health · ${Math.ceil(p.energy)}/${p.cap} energy<br>${Math.ceil(p.hydration26)}% water · ${condition26(p)}${p.health<100?'<br>'+(p.hurtSide>0?'Right':'Left')+' leg · −'+Math.round(.52*(100-p.health))+'% pace':''}</div>`).join(''))

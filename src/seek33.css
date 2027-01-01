@@ -1,0 +1,12 @@
+#pause .rail27{position:relative;margin:22px 9px 16px}
+#rail33{position:absolute;appearance:none;left:-9px;top:-15px;width:calc(100% + 18px);height:34px;margin:0;padding:0;background:transparent;cursor:grab;touch-action:none}
+#rail33:active{cursor:grabbing}
+#rail33::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border:3px solid #193532;background:var(--amber);border-radius:100%;box-shadow:0 0 0 1px #fdd398,0 2px 10px #0008}
+#rail33::-moz-range-thumb{width:14px;height:14px;border-radius:100%;background:var(--amber);border:2px solid #193532}
+#where33{display:block;font-size:14px;color:#ffe1b4;line-height:1.55;font-variant-numeric:tabular-nums}
+#confirm33[hidden]{visibility:hidden}
+#confirm33{display:flex!important;align-items:center;gap:12px;margin:8px 0}
+#confirm33 button{width:auto;min-width:86px;padding:9px 16px;font-size:14px;line-height:1.2;margin:0;border-radius:18px}
+#move33{color:#152b25;background:var(--amber)}
+#cancel33{color:#ffefd8;background:#0a211f99}
+#pauseRoute svg{touch-action:none}

@@ -219,6 +219,18 @@ button{transition:background .14s,color .14s}
 #delete28{color:#ffb8a0}
 #keep28{background:var(--amber);color:var(--night)}
 @media(max-width:480px){#library28{padding:14px}.slot28{gap:4px}.slot28 .resume28{padding:10px}.slot28 b{font-size:14px}}
+#pause .rail27{position:relative;margin:22px 9px 16px}
+#rail33{position:absolute;appearance:none;left:-9px;top:-15px;width:calc(100% + 18px);height:34px;margin:0;padding:0;background:transparent;cursor:grab;touch-action:none}
+#rail33:active{cursor:grabbing}
+#rail33::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border:3px solid #193532;background:var(--amber);border-radius:100%;box-shadow:0 0 0 1px #fdd398,0 2px 10px #0008}
+#rail33::-moz-range-thumb{width:14px;height:14px;border-radius:100%;background:var(--amber);border:2px solid #193532}
+#where33{display:block;font-size:14px;color:#ffe1b4;line-height:1.55;font-variant-numeric:tabular-nums}
+#confirm33[hidden]{visibility:hidden}
+#confirm33{display:flex!important;align-items:center;gap:12px;margin:8px 0}
+#confirm33 button{width:auto;min-width:86px;padding:9px 16px;font-size:14px;line-height:1.2;margin:0;border-radius:18px}
+#move33{color:#152b25;background:var(--amber)}
+#cancel33{color:#ffefd8;background:#0a211f99}
+#pauseRoute svg{touch-action:none}
 #start #openJournal30,#album30 button{font:600 14px system-ui;background:#fff1;color:#ffce93;border:0;border-radius:9px;padding:8px 12px;margin:0;width:auto}
 #start #openJournal30{font-size:13px;margin-left:auto}
 #album30 button:hover,#album30 button[aria-pressed=true],#start #openJournal30:hover{background:#ffce93;color:#102820}
@@ -285,7 +297,8 @@ button{transition:background .14s,color .14s}
 </dialog>
 <section id="pause" hidden><aside class="aside27"><div class="eyebrow"><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 20 13 3l5 7 4-5 11 15H1ZM8 10l5 1 2-4M12 20l6-10 7 10"/></svg>Trailward</div>
 
-        <div class="base27"><div class="range27">Lake 22　 /　 Washington</div><h1>Catch Twenty-Two</h1><div class="rail27"><i id="pauseFill27"></i></div><div id="pauseRoute"></div></div></aside><div class="panel">
+        <div class="base27"><div class="range27">Lake 22　 /　 Washington</div><h1>Catch Twenty-Two</h1><div class="rail27"><i id="pauseFill27"></i><input id="rail33" type="range" min="0" max="10199" step="1" aria-label="Move along Lake 22"></div>
+<div id="travel33"><output id="where33" for="rail33"></output><div id="confirm33" hidden><button id="move33"></button><button id="cancel33">Cancel</button></div></div><div id="pauseRoute"></div></div></aside><div class="panel">
     <h2>Paused</h2><div class="sub" id="conditions28"></div><small id="cameraHelp31"></small><div id="vitals27"></div><button class="main" id="resume">Resume　 Esc</button>
     <button id="save23">Save hike</button><div id="saved23" role="status"></div>
     <details class="fold27" id="controls27"><summary><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M2 5h20v14H2zM5 9h1M10 9h1M15 9h1M18 9h1M6 14h12"/></svg>Controls</summary><div class="stat">Move along trail <span>W A S D</span></div><div class="stat">Hurry / safe walk <span>Shift / Space</span></div><div class="stat">Balance left / right <span>Q / E</span></div><div class="stat">Eat / drink <span>1 / 2</span></div><div class="stat">Look around <span>Drag or arrows</span></div>
@@ -5289,7 +5302,87 @@ function plantLibrary25(scene,ground,path,finish=300) {
   }
   // Assemble reusable tree families from Trailward's cedar branch generator.
   const variants=[]
+  // Keep the central twig fixed and roll the two sprays independently.
+  // The incoming strips have two vertices per row and restart at v=0.
+  // Build this once per plant family, in the same instance and atlas.
+  function foldSprays33(b){
+   const {p,uv,c}=b,shrub=b===bush
+   const dst={p:[],uv:[],c:[],i:[]}
+   const point=i=>new THREE.Vector3().fromArray(p,3*i)
+   const emit=(pt,u,v,r,g,blue)=>{
+    const id=dst.p.length/3
+    dst.p.push(pt.x,pt.y,pt.z);dst.uv.push(u,v);dst.c.push(r,g,blue)
+    return id
+   }
+   for(let base=0;base<uv.length/2;){
+    let end=base+2
+    while(end<uv.length/2&&uv[2*end+1]!==0)end+=2
+    const phase=base*1.739
+    const center=i=>point(i).lerp(point(i+1),.5)
+    const root=center(base),tip=center(end-2)
+    const axis=tip.clone().sub(root).normalize()
+    const across=point(base+1).sub(point(base)).normalize()
+    const down=new THREE.Vector3().crossVectors(axis,across).normalize()
+    if(down.y>0)down.negate()
+    // Fold the exposed salal leaders and lower cedar sprays. Narrow
+    // secondary twigs bank in place, keeping the distant crown cheap.
+    const fold=shrub?sin(phase)>.12:root.y<10&&(root.y<1||
+     (end-base===6&&point(base).distanceTo(point(base+1))>.46))
+    for(let i=base;i<end;i+=2){
+     const offset=dst.p.length/3,v=uv[2*i+1],mid=center(i)
+     if(i>base){
+      if(fold){quad(dst,offset-3,offset);quad(dst,offset-2,offset+1)}
+      else quad(dst,offset-2,offset)
+     }
+     for(let side=0;side<=1;side++){
+      const j=i+side,q=point(j)
+      let light=1
+      if(fold){
+       const theta=(shrub?.58:.44)+.28*sin(phase+3.8*v+side*2.3)
+       const length=q.distanceTo(mid)
+       q.lerp(mid,1-cos(theta)).addScaledVector(down,length*sin(theta))
+       light=.91-.14*sin(theta)+.09*cos(phase+side*3+v*5)
+      }else{
+       // Vary the two ends of each narrow twig in opposite directions.
+       // This gives the silhouette depth without another row of vertices.
+       const bank=(side?1:-1)*(.15*sin(phase)+(.58+.22*cos(phase))*(v-.5))
+       const length=q.distanceTo(mid)
+       q.lerp(mid,1-cos(bank)).addScaledVector(down,length*sin(bank))
+       light=.96-.23*bank
+      }
+      emit(q,uv[2*j],v,c[3*j]*light,c[3*j+1]*light,c[3*j+2]*light)
+      if(fold&&!side)emit(mid,.5,v,...[0,1,2].map(k=>.53*(c[3*i+k]+c[3*i+3+k])))
+     }
+    }
+    if(shrub&&fold){
+     // The isolated leaf at (192,125) in the 384×640 salal atlas.
+     // A terminal pair grows at a different angle from the lower leaves.
+     // Give each blade its own raised midrib, drooping tip and shaded side.
+     const width=point(end-2).distanceTo(tip)
+     const glow=c[3*(end-1)]
+     for(const direction of [-1,1]){
+      const length=width*(.61+.18*sin(phase+direction))
+      const start=tip.clone().lerp(center(end-4),direction>0?.06:.23)
+      const out=axis.clone().multiplyScalar(.74).addScaledVector(across,direction*.5)
+       .addScaledVector(down,direction*(.64+.23*cos(phase))).normalize()
+      const wing=new THREE.Vector3().crossVectors(axis,out).normalize()
+      const at=(t,s,h,u,v,k)=>emit(start.clone().addScaledVector(out,length*t)
+       .addScaledVector(wing,length*s).addScaledVector(down,length*h),
+       u/384,v/640,glow*k*.94,glow*k,glow*k*.89)
+      const stem=at(0,0,0,193,125,.71)
+      const vein=at(.51,0,-.1,251,128,1.12)
+      const left=at(.51,-.28,-.035,251,94,.81)
+      const right=at(.51,.28,.056,251,164,.91)
+      const apex=at(1,0,.07,313,131,1.03)
+      dst.i.push(stem,left,vein,stem,vein,right,left,apex,vein,vein,apex,right)
+     }
+    }
+    base=end
+   }
+   Object.assign(b,dst)
+  }
   function geom(b){
+   if(b===needles||b===bush)foldSprays33(b)
    const g=new THREE.BufferGeometry()
    for(const [k,v,n] of [['position',b.p,3],['uv',b.uv,2],['color',b.c,3]])g.setAttribute(k,new THREE.Float32BufferAttribute(v,n))
    if(b===wood)for(let k=0;k<b.i.length;k+=3){const i=b.i[k+1];b.i[k+1]=b.i[k+2];b.i[k+2]=i}
@@ -5485,10 +5578,15 @@ function world25(){
   return [g,new T.MeshStandardMaterial({map,normalMap:loader.load(scanMaps[i][1]),roughness:.75})]
  })
  const all=[],treeList=[],active=new Map(),master=new T.Object3D(),tint=new T.Color()
+ // Alpha selects MSAA samples. Keep the resolved canvas opaque so the
+ // edges of nearby leaves do not flash pale in the journal or in motion.
+ function maskLeaf33(){gl.colorMask(true,true,true,false)}
+ function restoreLeaf33(){gl.colorMask(true,true,true,true)}
  function pool(g,m,n,reach){
   const obj=new T.InstancedMesh(g,m,n)
   obj.count=0;obj.frustumCulled=false;obj.instanceMatrix.setUsage(T.DynamicDrawUsage)
   if(m.alphaTest)obj.renderOrder=2
+  if(m.alphaToCoverage){obj.onBeforeRender=maskLeaf33;obj.onAfterRender=restoreLeaf33}
   // The closed cedar rings in floraEnd25 have outward winding. Their
   // hidden inside wall used to run the full bark shader a second time.
   if(m.isMeshLambertMaterial&&m.normalMap)m.side=T.FrontSide
@@ -5619,7 +5717,7 @@ function world25(){
    }else if(i<292){
     if(random()<t*.84)continue
     if(i<195){
-     const k=abs(u)<3.3?i%4:2+i%2
+     const k=abs(u)<2.48?i%2:abs(u)<3.3?i%4:2+i%2
      const f=w*(abs(u)<3.8?1.93:1.68)
      put(fronds[k],x,y-.05,z,f,f,f,a,.98+random()*.66,.13*sin(a),.12*cos(a),0xd0e7ac)
      // Wet drops form at terminal leaflets of nearby fern clumps.
@@ -5669,7 +5767,7 @@ function world25(){
    put(j%4?moss:rocks,x,y-.07,z,r,r*.72,r*1.08,a,shade,.15*sin(a),.22*cos(a),0xc3d9a2)
    if(j%2||r<.33){
     const f=.75+random()*.95
-    put(fronds[j%4],x,y+r*.4,z,f,f*.85,f,a+.6,1.16+random()*.39,.12,.13*s,0xc6e9ad)
+    put(fronds[u<2.48?j%2:j%4],x,y+r*.4,z,f,f*.85,f,a+.6,1.16+random()*.39,.12,.13*s,0xc6e9ad)
    }
   }
   for(let j=0;j<15;j++){
@@ -6054,7 +6152,7 @@ function showChart21(id,distance=0){
  <g fill="none" stroke="#fff" stroke-width="1.4" visibility="hidden"><circle r="7"/><circle r="6"/></g></svg>
  <output style="display:block;font-variant-numeric:tabular-nums;color:#f0e6d1"></output>
  <input type="range" min="0" max="${len}" step="1" value="${Math.round(station)}" aria-label="Explore distance in game metres" style="width:100%;margin:6px 0;accent-color:#ecb774">
- <div style="font-size:11px;line-height:1.35">Orange shows progress. Gold dots mark major bends. Blue marks the lake loop. 80 m contours · USFS route · USGS 3DEP · Game scale only.</div></details>`
+ <div style="font-size:11px;line-height:1.35">Orange marks your trail position. Gold dots mark major bends. Blue marks the lake loop. 80 m contours · USFS route · USGS 3DEP · Game scale only.</div></details>`
  const svg=host.querySelector('svg'),marker=svg.querySelector('g[visibility]'),slider=host.querySelector('input'),label=host.querySelector('output')
  function inspect(d){
   const p=sample(d)
@@ -6074,26 +6172,40 @@ function showChart21(id,distance=0){
   marker.children[1].setAttribute('cx',U(p));marker.children[1].setAttribute('cy',V(p))
  }
  slider.oninput=()=>inspect(+slider.value)
- svg.onclick=e=>{
+ let profile33=false,return33=false
+ function aim33(e){
   const rect=svg.getBoundingClientRect(),x=350*(e.clientX-rect.left)/rect.width,y=220*(e.clientY-rect.top)/rect.height
   let d=0,err=Infinity
-  if(y>=143)d=Math.round(clamp((x-37)*len/298))
+  if(e.type!=='pointermove'){
+   profile33=y>=143;return33=+slider.value>=end
+  }
+  if(profile33)d=Math.round(clamp((x-37)*len/298))
   else{
    for(const p of map){
     const delta=(x-X(p))**2+(y-Y(p))**2
     if(delta<err){d=p[0];err=delta}
    }
    for(const k of [0,965,2415,out,5200])if(Math.hypot(x-X(sample(k)),y-Y(sample(k)))<5){d=k;break}
-   if(d<=out&&+slider.value>=end)d=len-d
+   if(d<=out&&return33)d=len-d
   }
-  slider.value=d;inspect(d)
+  slider.value=d;slider.dispatchEvent(new Event('input',{bubbles:true}))
  }
+ if(id==='pauseRoute'){
+  svg.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return
+   svg.setPointerCapture(e.pointerId);aim33(e)
+  }
+  svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))aim33(e)}
+  svg.onpointerup=e=>{if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}
+ }else svg.onclick=aim33
  host.onkeydown=e=>{if(e.key===' '||e.key==='Enter'||e.key.startsWith('Arrow'))e.stopPropagation()}
  inspect(+slider.value)
 }
 
 ;
 // One local slot per noncompetitive mode. A race is always played continuously.
+function canSeek33(){return !!checkpoints23.canSeek33?.()}
+function seek33(d){return checkpoints23.seek33?.(d)??false}
 function checkpoints23(){
  const fields=['saturation18','layer26','hydration26','chill26','origin25','rest21','shoe25','x','z','yaw','phase','balance','health','cap','energy','exertion','resting','assists','slips','catches','peakLoad','hurtSide','downhill20','stepDist','stopLoad','speed','yawRate','stepY','stumbleClock20','stumbleDelay20','stumble20','stumbleSide20','y']
  const slot=g=>'lake22-full25-'+g+'-'+startStation25()
@@ -6101,6 +6213,7 @@ function checkpoints23(){
   try{
    const save=JSON.parse(candidate??localStorage.getItem(slot(g)))
    if(!save||save.version!==23||save.game!==g||![0,1].includes(g)||![0,1,2].includes(save.mode)||!Number.isFinite(save.elapsed)||save.elapsed<0||save.elapsed>1e7||typeof save.run!=="string"||typeof save.sheltered!=='boolean')return
+   if(save.journal30?.from33!==undefined&&!journal30.validTrip33(save.journal30))return
    const pair=(v,fn)=>Array.isArray(v)&&v.length===2&&v.every(fn)
    if(!pair(save.shared,k=>[-1,0,1].includes(k))||!Array.isArray(save.people)||save.people.length!==g+1)return
    let oldTrace
@@ -6199,6 +6312,41 @@ function checkpoints23(){
   return encode28()
  }
  function save(){return write28(encode28())}
+ checkpoints23.canSeek33=()=>state==='pause'&&!!run&&valid()&&!people.some(p=>p.arrived)
+ checkpoints23.seek33=d=>{
+  if(!canSeek33()||!Number.isInteger(d)||d<0||d>=LENGTH21||d===distance(people))return false
+  const pose=encode28()
+  if(!pose)return false
+  const data=JSON.parse(pose),Z=-d,X=path(Z),[lo,hi]=routes.bounds(Z)
+  const next=people.map((q,i)=>{
+   const row=data.people[i],p=newPlayer(i)
+   // Keep gear, injury, weather exposure and resources. Recreate only
+   // the short-lived motion state so no plant or step spans the jump.
+   for(const f of fields)p[f]=row[f]
+   p.items=q.items;p.bias=packBias(p.items);p.elapsed=elapsed
+   Object.assign(p,{x:X+clamp(game?(i?.49:-.49):0,lo,hi),z:Z,yaw:-Math.atan2(path(Z-2)-path(Z+2),4),
+    phase:0,speed:0,yawRate:0,stepDist:0,stopLoad:0,downhill20:0,stumble20:0,stumbleClock20:0,stumbleDelay20:0,stumbleSide20:0})
+   p.y=p.stepY=walk(p.x,Z)
+   for(const f of fields)row[f]=p[f]
+   return p
+  })
+  data.journal30=journal30.plan33(d)
+  const encoded=JSON.stringify(data)
+  // Commit before changing the scene. A stale tab or failed write leaves
+  // the original hikers, journal and camera untouched.
+  if(!read(game,encoded)||!write28(encoded)){
+   setText('saved23','Couldn’t save. Check storage or another open hike.')
+   return false
+  }
+  journal30.move33(data.journal30)
+  people=next;player=people[0];milestone=Math.floor(d/250)
+  nextSample28=elapsed+.5;retryAfter=0
+  x=X;z=Z;y=people.reduce((s,q)=>s+q.y,0)/people.length
+  clearTracks();footIndex=0;timeBank=0;tracking=false;look=pitch=0;drag=false
+  weather=climate26(elapsed);selectRange();needRedraw=true
+  show('play');last=performance.now()
+  return true
+ }
  // Keep a safe pose in memory between durable checkpoints. A close during
  // a fall or a transfer must never serialize half of the interaction.
  checkpoints23.flush28=()=>{
@@ -6318,41 +6466,60 @@ const journal30=(()=>{
  const keyPattern=/^journal30-\d{1,16}-\d{1,10}$/
  const browser=typeof document.getElementById('album30')?.showModal==='function'
  let key,expected,photos=[],rain=0,pending=false,feedback='',until=0,recap='',arrival=0
+ // Intervals are half-open and coalesced. Replaying a section cannot
+ // claim the same ascent twice or award a landmark skipped in the map.
+ let from33=null,seen33=[]
+ const station33=n=>Number.isInteger(n)&&n>=0&&n<=10200
+ const validRanges33=a=>Array.isArray(a)&&a.length<=5100&&a.every((r,i)=>Array.isArray(r)&&r.length===2&&r.every(station33)&&r[0]<r[1]&&(!i||r[0]>a[i-1][1]))
+ const validTrip33=s=>station33(s.from33)&&s.from33<10200&&validRanges33(s.seen33)
+ function covered33(){
+  const ranges=[],end=Math.floor(progress())
+  for(const [a,b] of [...seen33,[from33??player.origin25,end]].sort((a,b)=>a[0]-b[0])){
+   if(b<=a)continue
+   const tail=ranges[ranges.length-1]
+   if(tail&&tail[1]>=a)tail[1]=Math.max(b,tail[1])
+   else ranges.push([a,b])
+  }
+  return ranges
+ }
+ const metres33=ranges=>ranges.reduce((n,[a,b])=>n+b-a,0)
  const imageOK=p=>p&&Number.isFinite(p.at)&&p.at>=0&&p.at<=10200&&typeof p.image==='string'&&p.image.length<450000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(p.image)
  function decode(raw){
   try{
    const r=JSON.parse(raw)
-   if(r&&[r.date,r.origin,r.distance,r.gain,r.seconds,r.rain,r.falls,r.rescues].every(n=>Number.isFinite(n)&&n>=0)&&
+   if(r&&(r.sections33===undefined||validRanges33(r.sections33))&&[r.date,r.origin,r.distance,r.gain,r.seconds,r.rain,r.falls,r.rescues].every(n=>Number.isFinite(n)&&n>=0)&&
     r.origin+r.distance<=10200&&typeof r.party==='string'&&typeof r.complete==='boolean'&&Array.isArray(r.moments)&&r.moments.every(m=>typeof m==='string')&&
     Array.isArray(r.photos)&&r.photos.length<=3&&r.photos.every(imageOK))return r
   }catch{}
  }
  function begin(saved){
   if(browser)el("snap30").hidden=true
+  from33=null;seen33=[]
+  if(saved&&validTrip33(saved)){from33=saved.from33;seen33=saved.seen33}
   photos=[];rain=until=0;pending=false;feedback=recap='';arrival=saved?0:1
   key='journal30-'+Date.now()+'-'+Math.floor(Math.random()*1e9);expected=null
   if(saved&&typeof saved.key==='string'&&keyPattern.test(saved.key)){
    if(Number.isFinite(saved.rain))rain=clamp(saved.rain,0,elapsed)
    try{
     const raw=localStorage.getItem(saved.key),r=decode(raw)
-    if(r&&!r.complete&&r.origin===player.origin25&&r.party===party()){
+    if(r&&!r.complete&&(r.slot33??r.origin)===player.origin25&&r.party===party()){
      key=saved.key;expected=raw;photos=r.photos
     }
    }catch{}
   }
  }
  const party=()=>game===1?'Orange + Blue':game===2?(leg?'Blue':'Orange')+' · Race':'Orange'
- const progress=()=>clamp(-Math.max(...people.map(p=>p.z)),player.origin25,10200)
+ const progress=()=>clamp(-Math.max(...people.map(p=>p.z)),0,10200)
  function record(complete){
-  const end=Math.floor(progress()),origin=player.origin25
+  const sections=covered33(),origin=Math.min(player.origin25,sections[0]?.[0]??10200)
   let gain=0
-  for(let d=origin;d<end;d+=5)gain+=Math.max(0,grade(-Math.min(end,d+5))-grade(-d))
+  for(const [start,end] of sections)for(let d=start;d<end;d+=5)gain+=Math.max(0,grade(-Math.min(end,d+5))-grade(-d))
   const falls=people.reduce((s,p)=>s+p.slips,0),rescues=people.reduce((s,p)=>s+p.assists,0)
-  const moments=journey25.landmarks.filter(([at])=>at>=origin&&at<=end&&[965,1120,3325,4200,5200,6000,9235].includes(at)).map(a=>a[1])
+  const moments=journey25.landmarks.filter(([at])=>sections.some(([a,b])=>at>=a&&at<=b)&&[965,1120,3325,4200,5200,6000,9235].includes(at)).map(a=>a[1])
   if(people.some(p=>p.rest21))moments.push('Trailside rest')
   if(rescues)moments.push('Partner rescue')
   if(sheltered)moments.push('Shared shelter')
-  return {date:Date.now(),origin,distance:end-origin,gain:Math.round(gain),seconds:Math.round(elapsed),party:party(),falls,rescues,rain:Math.round(rain),moments,photos,complete}
+  return {date:Date.now(),origin,distance:metres33(sections),...(from33===null?{}:{slot33:player.origin25,sections33:sections}),gain:Math.round(gain),seconds:Math.round(elapsed),party:party(),falls,rescues,rain:Math.round(rain),moments,photos,complete}
  }
  function persist(r){
   try{
@@ -6419,7 +6586,10 @@ const journal30=(()=>{
   pending=true
  }
  return {begin,finish,snap,advance,render,take,decode,keyPattern,cancel(){pending=false},
-  checkpoint:()=>({key,rain}),get pending(){return pending},
+  validTrip33,metres33:()=>metres33(covered33()),get moved33(){return from33!==null},
+  plan33:d=>({key,rain,from33:d,seen33:covered33()}),
+  move33:s=>{from33=s.from33;seen33=s.seen33;arrival=0;pending=false;feedback='';if(browser)el('snap30').hidden=true},
+  checkpoint:()=>({key,rain,...(from33===null?{}:{from33,seen33})}),get pending(){return pending},
   get feedback(){return feedback},get recap(){return recap},
   get opening(){return arrival*(1-smooth21(0,2.8,elapsed))}}
 })()
@@ -6840,10 +7010,10 @@ function finish(success){
  el('next').hidden=game!==2||leg===1
  setText('summary',modes[mode].name+'　·　Lake 22')
  const cause=people.some(q=>!q.health)?'Injury ended the hike':'Out of energy'
- let title=success?(game===1?'Both hikers made it':'Hike complete'):cause
+ let title=success?(journal30.moved33?'Back at the trailhead':game===1?'Both hikers made it':'Hike complete'):cause
  let stats=row('Time',clockString(elapsed))
  for(const q of people){
-  stats+=(game?'<h3>'+names[q.id]+'</h3>':'')+row('Trail covered',Math.max(0,Math.floor(-q.z-q.origin25))+' / '+(LENGTH21-q.origin25)+' m')+row('Recoveries',q.catches)+(game===1?row('Partner saves',q.assists):'')+row('Falls · health',q.slips+'　·　'+q.health+'%')+row('Energy',Math.ceil(q.energy)+' / '+q.cap)+row('Food / water left',q.items.join(' / '))+row(layerNames26[q.layer26],condition26(q)+' · '+Math.ceil(q.hydration26)+'% hydration')
+  stats+=(game?'<h3>'+names[q.id]+'</h3>':'')+row('Trail covered',(journal30.moved33?journal30.metres33():Math.max(0,Math.floor(-q.z-q.origin25))+' / '+(LENGTH21-q.origin25))+' m')+row('Recoveries',q.catches)+(game===1?row('Partner saves',q.assists):'')+row('Falls · health',q.slips+'　·　'+q.health+'%')+row('Energy',Math.ceil(q.energy)+' / '+q.cap)+row('Food / water left',q.items.join(' / '))+row(layerNames26[q.layer26],condition26(q)+' · '+Math.ceil(q.hydration26)+'% hydration')
  }
  if(game===2){
   let points=v=>isFinite(v)?(v/60).toFixed(2)+' s':'DNF'
@@ -7779,7 +7949,7 @@ if(document.documentElement&&document.querySelector('#packFill27')){
   if(locker.open)locker.close()
   if(next==='pause'){
    const distance=-Math.max(...people.map(p=>p.z))
-   el('pauseFill27').style.width=100*distance/LENGTH21+'%'
+   pauseTravel33(distance)
    setText('conditions28',weather.clock26+'  ·  '+Math.round(weather.temp26)+' °C  ·  '+weather.forecast28)
    put('cameraHelp31',(game===2?'':'Photo mode　 X　 ·　 ')+'Quick shot　 B'+(game===1?'　 ·　 Point　 5 / 0':''))
    put('vitals27',people.map(p=>`<div><b style="color:${p.id?'#92d5f3':'#ffc780'}">${game?names[p.id]:modes[mode].name}</b><br>${p.health}% health · ${Math.ceil(p.energy)}/${p.cap} energy<br>${Math.ceil(p.hydration26)}% water · ${condition26(p)}${p.health<100?'<br>'+(p.hurtSide>0?'Right':'Left')+' leg · −'+Math.round(.52*(100-p.health))+'% pace':''}</div>`).join(''))
@@ -8035,16 +8205,16 @@ if(typeof document.getElementById('album30')?.showModal==='function'){
    r.photos.forEach((p,i)=>button(roll,(i+1)+'　·　'+p.at+' m',()=>pick(i)))
    pick(0)
   }
-  node(book,'p',(r.distance/1000).toFixed(2)+' km　 ↑ '+r.gain+' m　 '+clockString(r.seconds)+'　 '+(r.complete?'Finished':'On the trail'))
+  node(book,'p',(r.distance/1000).toFixed(2)+' km　 ↑ '+r.gain+' m　 '+clockString(r.seconds)+'　 '+(r.sections33?'Sections':r.complete?'Finished':'On the trail'))
   const graph=node(book,'canvas')
   graph.width=1100;graph.height=94
-  graph.setAttribute('aria-label','Route from '+r.origin+' m to '+(r.origin+r.distance)+' m')
+  graph.setAttribute('aria-label',r.sections33?'Sections walked':'Route from '+r.origin+' m to '+(r.origin+r.distance)+' m')
   const ctx=graph.getContext('2d')
   ctx.beginPath()
   for(const [d,lon,lat,h] of journey25.points)ctx.lineTo(d/10200*1100,89-(h-300)*.14)
   ctx.lineTo(1100,94);ctx.lineTo(0,94);ctx.closePath()
   ctx.fillStyle='#49605a';ctx.fill();ctx.clip()
-  ctx.fillStyle='#fdc283';ctx.fillRect(r.origin/10200*1100,0,r.distance/10200*1100,94)
+  ctx.fillStyle='#fdc283';for(const [a,b] of r.sections33??[[r.origin,r.origin+r.distance]])ctx.fillRect(a/10200*1100,0,(b-a)/10200*1100,94)
   node(book,'small','Rain '+clockString(r.rain)+'　 Falls '+r.falls+'　 Rescues '+r.rescues)
   if(r.moments.length)node(book,'p',r.moments.join('  ·  '),'notes30')
   const foot=node(book,'div',undefined,'top30')
@@ -8064,6 +8234,52 @@ if(typeof document.getElementById('album30')?.showModal==='function'){
  el('openJournal30').onclick=()=>{
   index=0;book.showModal();draw(read()?'':'Local journal storage unavailable.')
  }
+}
+
+;// The main rail and the detailed map share one pending destination.
+// Preview never changes simulation state or writes a checkpoint.
+function pauseTravel33(distance){
+ const box=el('travel33'),slider=el('rail33'),fill=el('pauseFill27')
+ const map=el('pauseRoute'),detail=map.querySelector('input')
+ const start=Math.floor(distance),ready=canSeek33()
+ const buttons=el('confirm33'),move=el('move33'),label=el('where33')
+ box.hidden=game===2
+ slider.disabled=!ready
+ slider.hidden=!ready
+ move.textContent=game===1?'Move together':'Move here'
+ function preview(value){
+  const d=clamp(value,0,LENGTH21-1),pending=ready&&d!==start
+  fill.style.width=100*(pending?d:distance)/LENGTH21+'%'
+  slider.value=d
+  if(detail){detail.value=d;detail.oninput()}
+  buttons.hidden=!pending
+  let name='Trailhead'
+  for(const [at,title] of journey25.landmarks)if(d>=at)name=title
+  label.textContent=pending?name+'　·　'+d.toLocaleString('en-US')+' m':ready?'Drag to move along the trail':'Regain your footing to move'
+  slider.setAttribute('aria-valuetext',name+' '+d+' m')
+ }
+ let held=false,cancelled=false
+ const area=el('pause').querySelector('.aside27')
+ area.onpointerdown=()=>{held=true;cancelled=false}
+ area.onpointerup=area.onpointercancel=()=>{held=false;cancelled=false}
+ slider.oninput=()=>preview(cancelled?start:+slider.value)
+ if(detail)map.oninput=()=>{if(ready)preview(cancelled?start:+detail.value)}
+ el('cancel33').onclick=()=>{cancelled=held;preview(start)}
+ move.onclick=()=>{
+  if(!buttons.hidden&&!seek33(+slider.value))label.textContent=el('saved23').textContent||'Unable to move'
+ }
+ slider.onkeydown=e=>{
+  if(e.key==='Enter'&&!buttons.hidden&&!held){e.preventDefault();move.click()}
+ }
+ preview(start)
+ if(detail)detail.onkeydown=slider.onkeydown
+}
+if(document.documentElement&&document.querySelector('#rail33')){
+ document.addEventListener('keydown',e=>{
+  if(state==='pause'&&e.code==='Escape'&&!el('confirm33').hidden){
+   e.preventDefault();e.stopPropagation();el('cancel33').click()
+  }
+ },true)
 }
 
 </script>

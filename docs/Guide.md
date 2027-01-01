@@ -97,6 +97,12 @@ Runners trade rock grip for speed. Sandals make wet crossings harder. The rain s
 
 **Sharing supplies** usually requires both hikers to slow down and come within 2 m. If one hiker runs out of energy, their partner can pass food or water from farther away. A packed shelter gives the team one shared recovery break.
 
+## Move along the trail
+
+Pause with **Esc** while you have steady footing. Drag the dot on the progress bar, pick a point on the map or drag across the elevation profile. The profile separates the uphill and downhill legs where they overlap on the map. Try **4,218 m** for the lake or **5,265 m** for the rock shelf.
+
+Choose **Move here** to go there or **Cancel** to stay where you are. In Expedition both hikers move together. Confirming updates the same save, keeping your pack, injuries, energy, weather and hike clock. Your journal highlights only sections walked and counts each section once. Races keep the route locked.
+
 ## Save and continue
 
 Solo and Expedition attempt a checkpoint every 250 m when footing is steady and supplies are sufficient. Pausing or closing saves your last steady position. If you close mid-slip or while handing over supplies, you may pick up a few steps earlier. **Save hike** also works while paused.

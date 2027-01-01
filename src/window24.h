@@ -73,7 +73,38 @@ static NSPoint mapPoint25(double d,bool elevation){
  if(elevation)return NSMakePoint(60+d*.026,257-(at(2)-325)*.145);
  return NSMakePoint(at(0),at(1));
 }
-static void drawMap25(double d,double hover){
+// The elevation profile and the distance bar are both linear in metres.
+// The plan view doubles back. Choose the nearest branch to the last marker
+// when the outbound and return legs share a stretch of trail.
+enum class Track33 { none, line, profile, route };
+static NSInteger station33(double d){return (NSInteger)lround(fmin(10199.,fmax(0.,d)));}
+static NSInteger route33(NSPoint q,NSInteger last,BOOL captured){
+ double closest=captured?INFINITY:121.,spot=-1;
+ for(int i=0;i<510;i++){
+  double x=map25[i][0],y=map25[i][1],dx=map25[i+1][0]-x,dy=map25[i+1][1]-y;
+  double t=fmin(1.,fmax(0.,((q.x-x)*dx+(q.y-y)*dy)/fmax(.000001,dx*dx+dy*dy)));
+  double a=x+t*dx-q.x,b=y+t*dy-q.y,s=(i+t)*20.;
+  double dist=a*a+b*b;
+  if(dist<closest-.000001||(spot>=0&&fabs(dist-closest)<.000001&&fabs(s-last)<fabs(spot-last))){
+   closest=dist;spot=s;
+  }
+ }
+ return spot<0?-1:station33(spot);
+}
+static NSInteger marker33(NSPoint p,NSInteger last,Track33 &track){
+ if(track==Track33::none){
+  if(NSPointInRect(p,rect25(21,295,322,29)))track=Track33::line;
+  else if(NSPointInRect(p,rect25(49,187,287,79)))track=Track33::profile;
+  else if(NSPointInRect(p,rect25(124,82,101,105))){
+   NSInteger m=route33(p,last,NO);
+   if(m>=0)track=Track33::route;
+   return m;
+  }else return -1;
+ }
+ if(track==Track33::route)return route33(p,last,YES);
+ return station33(track==Track33::line?(p.x-32)*34:(p.x-60)/.026);
+}
+static void drawMap25(double d,double hover,BOOL movable){
  fill25(24,74,319,216,10,0x071717);
  for(int j=0;j<4;j++){
   stroke25(NSMakePoint(43+j*91,94),NSMakePoint(43+j*91,180),0x223a37);
@@ -96,12 +127,14 @@ static void drawMap25(double d,double hover){
   NSPoint here=mapPoint25(d,h);
   fill25(here.x-5,here.y-5,10,10,5,0xffb269);
   if(hover>=0){
-   NSPoint mark=mapPoint25(hover,h);fill25(mark.x-3,mark.y-3,6,6,3,0xffffff);
+   NSPoint mark=mapPoint25(hover,h);
+   fill25(mark.x-6,mark.y-6,12,12,6,0x071717);
+   fill25(mark.x-4,mark.y-4,8,8,4,0xf2f8e8);
   }
  }
- fill25(creek.x-3,creek.y-3,6,6,3,0x85d2f3);
+ if(hover<0||fabs(hover-4200)>190)fill25(creek.x-3,creek.y-3,6,6,3,0x85d2f3);
  double spot=hover<0?d:hover;
- NSString *caption=[NSString stringWithFormat:@"%@    %.0f m    /    %.0f m elevation",hover<0?@"Position":@"Preview",spot,325+(257-mapPoint25(spot,true).y)/.145];
+ NSString *caption=[NSString stringWithFormat:@"%@    %.0f m    /    %.0f m elevation",hover>=0?@"Preview":movable?@"Drag to move":@"Position",spot,325+(257-mapPoint25(spot,true).y)/.145];
  label25(caption,27,265,308,12,0xe5d6bb,NSFontWeightSemibold,1);
 }
 
@@ -116,6 +149,9 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
 @interface FieldPanel25 : NSView
 @property(nonatomic) NSInteger part;
 @property(nonatomic) NSInteger hover;
+@property(nonatomic) NSInteger destination33;
+@property(nonatomic) Track33 drag33;
+@property(nonatomic) NSPoint grip33;
 @property(nonatomic,strong) NSDictionary *data;
 @end
 @implementation FieldPanel25
@@ -163,9 +199,31 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
   NSInteger game=(NSInteger)number25(a[@"game"]);BOOL duo=game==1;
   label25(paused?@"Trail break":[a[@"summary"] length]?a[@"summary"]:[a[@"finished"] boolValue]?@"Hike complete":@"Hike ended",24,16,w-48,24,0xffefda,NSFontWeightBold);
   label25([NSString stringWithFormat:@"LAKE 22     /     %@ m     /     %@       %@",a[@"d"],a[@"time"],a[@"conditions"]],25,49,w-50,11,0xa5d9c9,NSFontWeightBold);
-  drawMap25(number25(a[@"d"]),self.hover);
-  bar25(32,307,300,number25(a[@"d"])/10200.,0xffb36a);
-  if(paused&&!help27){
+  BOOL movable=paused&&!help27&&game!=2&&[a[@"canSeek"] boolValue];
+  BOOL selecting=movable&&self.destination33>=0;
+  double position=number25(a[@"d"]),preview=selecting?self.destination33:self.hover;
+  drawMap25(position,preview,movable);
+  bar25(32,307,300,position/10200.,0xffb36a);
+  if(movable){
+   fill25(26+position/34.,303.5,12,12,6,0xffb36a);
+   if(preview>=0){
+    CGFloat x=32+preview/34.;
+    fill25(x-9,300.5,18,18,9,0x071717);
+    fill25(x-6,303.5,12,12,6,0xf2f8e8);
+   }
+  }
+  if(selecting){
+   label25(duo?@"MOVE TOGETHER":@"TRAIL POSITION",367,81,w-393,11,0x9fc7bb,NSFontWeightBold);
+   label25([NSString stringWithFormat:@"%ld m",(long)self.destination33],365,102,w-391,29,0xffefda,NSFontWeightBold);
+   label25(@"Updates this hike’s saved position.",367,151,w-393,13,0xc6d9d0);
+   for(int k=0;k<2;k++){
+    CGFloat y=221+49*k;unsigned fg=k?0xdbe7db:0x132b28;
+    fill25(367,y,w-393,41,8,k?0x1a3131:0xffbf78);
+    glyph27(k?@"xmark":@"location.fill",382,y+11,18,fg);
+    label25(k?@"Cancel":@"Move here",413,y+9,153,16,fg,NSFontWeightSemibold);
+    label25(k?@"Esc":@"Return",w-123,y+10,79,14,fg,NSFontWeightMedium,2);
+   }
+  }else if(paused&&!help27){
    NSArray *actions=@[@"Resume",game==2?@"Timed run":[a[@"save"] boolValue]?@"Save hike":@"Save unavailable",@"Controls",[a[@"mute"] boolValue]?@"Sound off":@"Sound on",@"Trailhead"];
    NSArray *keycaps=@[@"Esc",game==2?@"":@"S",@"?",@"M",@"R"];
    NSArray *icons=@[@"play.fill",@"flag.fill",@"gamecontroller.fill",@"speaker.wave.2.fill",@"arrow.counterclockwise"];
@@ -187,7 +245,9 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
    label25(@"HIKE LOG",365,76,w-390,11,0xf3bc82,NSFontWeightBold);
    label25(a[@"log"],365,100,w-390,13,0xe9f3e8,NSFontWeightMedium,0,190);
   }
-  label25(a[@"msg"],22,323,w-44,12,0xffce9d,NSFontWeightSemibold,1);
+  if(selecting)label25(@"←   10 m   →",24,323,319,12,0xa5d9c9,NSFontWeightMedium,1);
+  else if([a[@"msg"] length])label25(a[@"msg"],22,323,w-44,12,0xffce9d,NSFontWeightSemibold,1);
+  else if(paused&&game!=2&&!help27&&!movable)label25(@"Regain your footing to move",24,323,319,12,0xa5d9c9,NSFontWeightMedium,1);
   fill25(24,h-54,w-48,1,0,0x3e5351);
   BOOL next=game==2&&number25(a[@"leg"])==0;
   label25(paused?(help27?@"The dot follows your weight. Counter the lean or brace.     •     ?    Back":a[@"vitals"]):next?@"Pass the controls to Blue      •      Return or pad A to start":@"R or pad X   Trailhead      •      ⌘ W close",14,h-35,w-28,13,0xdbebe1,NSFontWeightSemibold,1);
@@ -202,7 +262,7 @@ static void mount25(NSView *stage){
  CGFloat bw=MIN(281.,(w-54)/2),mw=MIN(w-40.,714.);
  NSRect frame[]={rect25((w-398)/2,h-83,398,66),rect25(16,16,bw,82),rect25(w-16-bw,16,bw,82),rect25((w-448)/2,h-163,448,70),rect25((w-mw)/2,(h-407)/2,mw,407)};
  for(int i=0;i<5;i++){
-  FieldPanel25 *p=[[FieldPanel25 alloc]initWithFrame:frame[i]];p.part=i;p.hover=-1;p.hidden=YES;
+  FieldPanel25 *p=[[FieldPanel25 alloc]initWithFrame:frame[i]];p.part=i;p.hover=p.destination33=-1;p.hidden=YES;
   p.wantsLayer=YES;p.layerContentsRedrawPolicy=NSViewLayerContentsRedrawOnSetNeedsDisplay;
   [stage addSubview:p];panels25[i]=p;
  }
@@ -212,8 +272,14 @@ static void updatePanel25(int i,NSDictionary *data){
  if(visible&&![p.data isEqual:data]){p.data=data;[p setNeedsDisplay:YES];}
  if(p.hidden==visible)p.hidden=!visible;
 }
+static void clearSeek33(FieldPanel25 *panel){
+ if(panel.destination33>=0||panel.hover>=0)[panel setNeedsDisplay:YES];
+ panel.destination33=panel.hover=-1;panel.drag33=Track33::none;
+}
 static void updateHUD25(NSDictionary *a){
  NSString *state=str25(a[@"state"]);phase25=state;mode25=(NSInteger)number25(a[@"game"]);
+ BOOL canSeek=[state isEqual:@"pause"]&&mode25!=2&&[a[@"canSeek33"] boolValue];
+ if(!canSeek)clearSeek33(panels25[4]);
  if([state isEqual:@"play"]&&[a[@"hide"] boolValue]){
   for(int i=0;i<5;i++)updatePanel25(i,nil);
   return;
@@ -256,7 +322,7 @@ static void updateHUD25(NSDictionary *a){
   NSString *ranking=leg==0?[NSString stringWithFormat:@"Orange    %@",score(a[@"raceScore"])]:[NSString stringWithFormat:@"Orange    %@       Blue    %@",score(a[@"firstScore"]),score(a[@"raceScore"])];
   log=[NSString stringWithFormat:@"%@\nIncludes five seconds per fall.\n\n%@",ranking,stats[0]];
  }
- updatePanel25(4,@{@"conditions":str25(a[@"conditions28"]),@"d":dist,@"time":time,@"vitals":[vitals componentsJoinedByString:@"     "],@"save":a[@"canSave27"]?:@NO,@"mute":a[@"muted27"]?:@NO,@"state":state,@"game":@(mode25),@"summary":str25(a[@"summary"]),@"msg":msg,@"log":log,@"finished":a[@"finished"]?:@NO,@"leg":@(leg)});
+ updatePanel25(4,@{@"canSeek":@(canSeek),@"conditions":str25(a[@"conditions28"]),@"d":dist,@"time":time,@"vitals":[vitals componentsJoinedByString:@"     "],@"save":a[@"canSave27"]?:@NO,@"mute":a[@"muted27"]?:@NO,@"state":state,@"game":@(mode25),@"summary":str25(a[@"summary"]),@"msg":msg,@"log":log,@"finished":a[@"finished"]?:@NO,@"leg":@(leg)});
 }
 static void hudInput25(napi_env env,napi_value v){
  size_t n=0;
@@ -267,10 +333,67 @@ static void hudInput25(napi_env env,napi_value v){
  if([packet isKindOfClass:NSDictionary.class])updateHUD25(packet);
 }
 static void hover25(){
- FieldPanel25 *view=panels25[4];if(view.hidden)return;
+ FieldPanel25 *view=panels25[4];if(view.hidden||view.destination33>=0)return;
  NSPoint q=[view convertPoint:hikeWindow24.mouseLocationOutsideOfEventStream fromView:nil];
- NSInteger d=(q.x>=60&&q.x<=326&&q.y>=188&&q.y<=263)?MIN(10200L,lround((q.x-60)/.026)):-1;
+ Track33 track=Track33::none;
+ NSInteger d=[view.data[@"canSeek"] boolValue]&&!help27?marker33(q,number25(view.data[@"d"]),track):
+  (q.x>=60&&q.x<=326&&q.y>=188&&q.y<=263)?MIN(10200L,lround((q.x-60)/.026)):-1;
  if(view.hover!=d){view.hover=d;[view setNeedsDisplay:YES];}
+}
+
+// The cursor only changes the preview. Confirming emits a single ordered
+// command into the same event stream as walking and pausing.
+static BOOL seekEvent33(FieldPanel25 *panel,NSEvent *e,NSMutableArray *edges){
+ // A second click on Cancel would otherwise land on Trailhead, which
+ // occupies the same row after the confirmation buttons disappear.
+ if(e.type==NSEventTypeLeftMouseDown&&e.clickCount>1&&NSPointInRect([panel convertPoint:e.locationInWindow fromView:nil],panel.bounds))return YES;
+ if(help27||![panel.data[@"canSeek"] boolValue])return NO;
+ BOOL editing=panel.destination33>=0;
+ NSInteger origin=number25(panel.data[@"d"]),last=editing?panel.destination33:origin;
+ auto preview=[&](NSInteger d){
+  panel.destination33=d==origin?-1:d;
+  [panel setNeedsDisplay:YES];
+ };
+ auto finish=[&](BOOL confirm){
+  if(confirm&&editing&&panel.drag33==Track33::none)
+   [edges addObject:[NSString stringWithFormat:@"!%ld",(long)panel.destination33]];
+  clearSeek33(panel);
+ };
+ if(e.type==NSEventTypeKeyDown&&!(e.modifierFlags&(NSEventModifierFlagCommand|NSEventModifierFlagControl|NSEventModifierFlagOption))){
+  if(e.keyCode==123||e.keyCode==124){
+   if(panel.drag33==Track33::none){
+    preview(station33(last+(e.keyCode==123?-10:10)));
+   }
+   return YES;
+  }
+  if(!editing)return NO;
+  if(!e.isARepeat){
+   if(e.keyCode==53)finish(NO);
+   if((e.keyCode==36||e.keyCode==76)&&panel.drag33==Track33::none)finish(YES);
+  }
+  return YES;
+ }
+ if(e.type!=NSEventTypeLeftMouseDown&&e.type!=NSEventTypeLeftMouseDragged&&e.type!=NSEventTypeLeftMouseUp)return NO;
+ NSPoint pt=[panel convertPoint:e.locationInWindow fromView:nil];
+ Track33 track=e.type==NSEventTypeLeftMouseDown?Track33::none:panel.drag33;
+ if(e.type!=NSEventTypeLeftMouseDown&&track==Track33::none)return NO;
+ NSInteger d=marker33(pt,last,track);
+ if(d>=0){
+  // Grabbing an off-centre pixel of the marker should not move the
+  // hikers 34 m for each pixel of cursor rounding.
+  if(e.type==NSEventTypeLeftMouseDown){
+   NSPoint dot=track==Track33::line?NSMakePoint(32+last/34.,309.5):mapPoint25(last,track==Track33::profile);
+   panel.grip33=hypot(pt.x-dot.x,pt.y-dot.y)<=7?pt:NSMakePoint(-100,-100);
+  }
+  if(hypot(pt.x-panel.grip33.x,pt.y-panel.grip33.y)<1.)d=last;
+  else panel.grip33=NSMakePoint(-100,-100);
+  panel.drag33=e.type==NSEventTypeLeftMouseUp?Track33::none:track;
+  preview(d);return YES;
+ }
+ if(!editing||!NSPointInRect(pt,panel.bounds))return NO;
+ if(NSPointInRect(pt,rect25(367,221,panel.bounds.size.width-393,41)))finish(YES);
+ if(NSPointInRect(pt,rect25(367,270,panel.bounds.size.width-393,41)))finish(NO);
+ return YES;
 }
 
 // Merge the two independent input sources without releasing a held key twice.
@@ -440,6 +563,7 @@ METHOD(events24)
  while((e=[NSApp nextEventMatchingMask:NSEventMaskAny untilDate:NSDate.distantPast inMode:NSDefaultRunLoopMode dequeue:YES])){
   if([phase25 isEqual:@"pause"]){
    FieldPanel25 *panel=panels25[4];
+   if(seekEvent33(panel,e,edges))continue;
    if(e.type==NSEventTypeKeyDown&&e.keyCode==44&&!e.isARepeat){help27=!help27;[panel setNeedsDisplay:YES];continue;}
    if(e.type==NSEventTypeLeftMouseDown&&NSPointInRect([panel convertPoint:e.locationInWindow fromView:nil],panel.bounds)){
     NSPoint pt=[panel convertPoint:e.locationInWindow fromView:nil];
@@ -475,7 +599,7 @@ METHOD(events24)
   [NSApp sendEvent:e];
  }
  [NSApp updateWindows];
- if(!hikeWindow24.keyWindow||!NSApp.active){for(auto &v:latch25)v.clear();[padKeys25 removeAllObjects];[held24 removeAllObjects];[edges removeAllObjects];[edges addObject:@"blur"];}
+ if(!hikeWindow24.keyWindow||!NSApp.active){clearSeek33(panels25[4]);for(auto &v:latch25)v.clear();[padKeys25 removeAllObjects];[held24 removeAllObjects];[edges removeAllObjects];[edges addObject:@"blur"];}
  else{
   if(NSEvent.modifierFlags&NSEventModifierFlagShift)keyDown25(@"ShiftLeft",edges);else keyUp25(@"ShiftLeft",edges);
   pads25(edges);

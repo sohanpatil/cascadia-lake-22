@@ -824,7 +824,7 @@ function finish(success){
  el('next').hidden=game!==2||leg===1
  setText('summary',modes[mode].name+'　·　Lake 22')
  const cause=people.some(q=>!q.health)?'Injury ended the hike':'Out of energy'
- let title=success?(game===1?'Both hikers made it':'Ascent complete'):cause
+ let title=success?(journal30.moved33?'Back at the trailhead':game===1?'Both hikers made it':'Ascent complete'):cause
  let stats=row('Time',clockString(elapsed))
  for(const q of people){
   stats+=(game?'<h3>'+names[q.id]+'</h3>':'')+row('Trail covered',Math.floor(-q.z)+' / '+LENGTH21+' m')+row('Recoveries',q.catches)+(game===1?row('Partner saves',q.assists):'')+row('Falls · health',q.slips+'　·　'+q.health+'%')+row('Energy',Math.ceil(q.energy)+' / '+q.cap)+row('Food / water left',q.items.join(' / '))

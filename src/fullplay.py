@@ -32,7 +32,7 @@ Array.from(el('playtype').children).forEach((b,i)=>b.onclick=()=>{
   y+=q.y/people.length
  }
  show('play');setRigs()""")
-    m=m.replace("row('Trail covered',Math.floor(-q.z)+' / '+LENGTH21","row('Trail covered',Math.max(0,Math.floor(-q.z-q.origin25))+' / '+(LENGTH21-q.origin25)")
+    m=m.replace("row('Trail covered',Math.floor(-q.z)+' / '+LENGTH21","row('Trail covered',(journal30.moved33?journal30.metres33():Math.max(0,Math.floor(-q.z-q.origin25))+' / '+(LENGTH21-q.origin25))")
     m=m.replace("showChart21(\"packRoute\",0)", "showChart21(\"packRoute\",startStation25())")
     m=m.replace("smooth21(139,144,-z)*(1-smooth21(147,151,-z))","smooth21(950,958,station25(-z))*(1-smooth21(970,978,station25(-z)))")
     m=m.replace("if(!p.rest21&&p.health>0", """const rest=restSites25.find(r=>r>p.rest21&&abs(-z-r)<=5)

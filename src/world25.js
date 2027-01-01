@@ -92,10 +92,15 @@ function world25(){
   return [g,new T.MeshStandardMaterial({map,normalMap:loader.load(scanMaps[i][1]),roughness:.75})]
  })
  const all=[],treeList=[],active=new Map(),master=new T.Object3D(),tint=new T.Color()
+ // Alpha selects MSAA samples. Keep the resolved canvas opaque so the
+ // edges of nearby leaves do not flash pale in the journal or in motion.
+ function maskLeaf33(){gl.colorMask(true,true,true,false)}
+ function restoreLeaf33(){gl.colorMask(true,true,true,true)}
  function pool(g,m,n,reach){
   const obj=new T.InstancedMesh(g,m,n)
   obj.count=0;obj.frustumCulled=false;obj.instanceMatrix.setUsage(T.DynamicDrawUsage)
   if(m.alphaTest)obj.renderOrder=2
+  if(m.alphaToCoverage){obj.onBeforeRender=maskLeaf33;obj.onAfterRender=restoreLeaf33}
   // The closed cedar rings in floraEnd25 have outward winding. Their
   // hidden inside wall used to run the full bark shader a second time.
   if(m.isMeshLambertMaterial&&m.normalMap)m.side=T.FrontSide
@@ -226,7 +231,7 @@ function world25(){
    }else if(i<292){
     if(random()<t*.84)continue
     if(i<195){
-     const k=abs(u)<3.3?i%4:2+i%2
+     const k=abs(u)<2.48?i%2:abs(u)<3.3?i%4:2+i%2
      const f=w*(abs(u)<3.8?1.93:1.68)
      put(fronds[k],x,y-.05,z,f,f,f,a,.98+random()*.66,.13*sin(a),.12*cos(a),0xd0e7ac)
      // Wet drops form at terminal leaflets of nearby fern clumps.
@@ -276,7 +281,7 @@ function world25(){
    put(j%4?moss:rocks,x,y-.07,z,r,r*.72,r*1.08,a,shade,.15*sin(a),.22*cos(a),0xc3d9a2)
    if(j%2||r<.33){
     const f=.75+random()*.95
-    put(fronds[j%4],x,y+r*.4,z,f,f*.85,f,a+.6,1.16+random()*.39,.12,.13*s,0xc6e9ad)
+    put(fronds[u<2.48?j%2:j%4],x,y+r*.4,z,f,f*.85,f,a+.6,1.16+random()*.39,.12,.13*s,0xc6e9ad)
    }
   }
   for(let j=0;j<15;j++){
