@@ -34,6 +34,9 @@ For the visual checks, install Playwright Core and desktop Chrome. Use an intera
 npm install --no-save --package-lock=false playwright-core
 mkdir -p results
 node tests/interface.cjs
+node tests/library.cjs
+node persistence25.cjs
+clang -fobjc-arc tests/saves.m -framework Cocoa -o results/saves && results/saves
 node verifyFull.cjs 0 950 1110 2600 4190 5320 9220
 sh runs26.sh
 ```

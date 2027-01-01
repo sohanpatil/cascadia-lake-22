@@ -52,3 +52,52 @@ for(let i=0;i<2;i++){
  assert.equal(delta[0],0);assert(delta[1]>0)
 }
 console.log('Outerwear colour roundtrip passed for both rigs')
+
+// Use the same flush as Cmd-W / quit. No user saves are mounted.
+const closeHike=()=>ev('checkpoints23.flush28()')
+for(const type of [0,1]){
+ const opt=ui.options(['--game='+type,'--start=920'])
+ const live=ui.bind(game,opt),key='lake22-full25-'+type+'-920'
+ live.start()
+ closeHike()
+ assert.equal(g.storage25.getItem(key),null)
+ if(type)press('Digit3')
+ else ev('keys.add("KeyW")')
+ for(let i=0;i<35;i++){g.reset24();game.step(.05)}
+ ev('keys.clear()')
+ const before=live.hud().d
+ if(type)assert.equal(before,920)
+ else assert(before>921)
+ assert.equal(closeHike(),true)
+ const saved=g.storage25.getItem(key)
+ assert(JSON.parse(saved).savedAt>0)
+ assert(live.start(0,true))
+ assert.equal(live.hud().d,before)
+ if(type)assert.equal(ev('people[1].items[0]'),3)
+ ev('keys.add("KeyW");if(game)keys.add("KeyI")')
+ for(let i=0;i<32;i++){g.reset24();game.step(.05)}
+ ev('player.slide=1;player.balance=.1;keys.clear()')
+ assert.equal(closeHike(),true)
+ assert(live.start(0,true))
+ assert(live.hud().d>before)
+ assert.equal(ev('player.slide'),0)
+ fs.writeFileSync(path.join(tmp,key+'.json'),'bad data')
+ ev('player.items[0]=0;elapsed+=1')
+ assert.equal(closeHike(),false)
+ assert.equal(live.start(0,true),false)
+ assert.equal(g.storage25.getItem(key),'bad data')
+ console.log('Close, safe fallback, stale writes and corrupted resume passed',type)
+}
+const forecast=ev('t=>{const w=climate26(t);return [w.forecast28,w.wet26,drops.geometry.drawRange.count]}')
+for(let t=0;t<600;t+=7){
+ const [text,wet,count]=forecast(t)
+ assert.equal(count===0,wet<=.18)
+ const match=/ in (?:(\d+)m )?(\d+)s$/.exec(text)
+ assert(match,text)
+ const when=t+60*Number(match[1]||0)+Number(match[2])
+ const band=x=>x>.68?2:x>.18?1:0
+ assert.equal(band(forecast(when-1)[1]),band(wet))
+ assert.notEqual(band(forecast(when)[1]),band(wet))
+ assert.equal(forecast(t)[0],text)
+}
+console.log('Forecast transitions, reset and dry periods passed')

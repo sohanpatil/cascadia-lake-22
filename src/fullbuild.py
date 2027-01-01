@@ -42,6 +42,8 @@ main=main.replace('Math.round((burden(bag)-1)*100)', 'Math.round((burden(bag)-1)
 main=main.replace('const gl=renderer.getContext()',get('living27.js')+'\nconst flock27=ravens27(T,scene);const gl=renderer.getContext()').replace(' high25(-z,x,y,elapsed);',' flock27(-z,elapsed);high25(-z,x,y,elapsed);')
 import web27
 main,save,head=web27.modify(main,save,head)
+import library
+main,save,head=library.modify(main,save,head)
 chart=get('chart25.js') if Path('chart25.js').exists() else 'function showChart21(){}'
 files=['/*'+get('engine/license')+'*/']+[src(n) for n in 'three maps scanmaps scangeo ferns packmodel skin11 anatomy17 pattern17 character17 hiker weather fx15 sound15 distance15 optimize18 rig19 terrain20 feet25'.split()]+['const journey25='+get('route25.json'),get('bridges25.js'),get('alpine25.js'),get('land25.js'),src('traction13')[src('traction13').index('function footing13'):],lib,get('world25.js'),chart,save,main]
 for i,f in enumerate(files):

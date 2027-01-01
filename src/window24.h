@@ -148,27 +148,25 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
   glyph27(@"fork.knife",13,58,14,color);label25(a[@"food"],32,56,20,13,color);
   glyph27(@"drop",59,58,14,color);label25(a[@"drink"],78,56,20,13,color);
   if([a[@"cold"] boolValue])glyph27(@"snowflake",103,56,17,0xbbe6ff);
-  label25(a[@"kit"],116,56,w-127,11,0xd0ece3,NSFontWeightMedium,2);
- }else if(self.part==3){
-  NSString *line=[a[@"primary"] length]?a[@"primary"]:a[@"secondary"];
-  if(line.length){
-   CGFloat span=MIN(w,MAX(112.,line.length*8.3+40));
-   fill25((w-span)/2,3,span,35,17,0x051514,.81);
-   label25(line,(w-span)/2+5,10,span-10,14,0xffdea8,NSFontWeightSemibold,1);
-   if([a[@"primary"] length]&&[a[@"secondary"] length]){
-    fill25((w-314)/2,40,314,25,12,0x051514,.72);
-    label25(a[@"secondary"],(w-308)/2,44,308,12,0xdfebe1,NSFontWeightMedium,1);
-   }
+  if([a[@"aid"] boolValue])glyph27(@"cross.case.fill",124,57,16,color);
+  if([a[@"tent"] boolValue])glyph27(@"tent.fill",145,57,16,[a[@"spent"] boolValue]?0x708880:color);
+  if([a[@"cue"] length])glyph27(a[@"cue"],166,55,19,0xffdb9f);
+  int shift=(int)number25(a[@"shift"]);
+  BOOL planted=[a[@"braced"] boolValue];
+  if(shift||planted){
+   fill25(w-80,64,66,2,1,0xffffff,.48);
+   fill25(w-48,61,2,8,1,0xffffff,.8);
+   fill25(w-51+3*shift,61,8,8,4,planted?0x99eac7:0xffac63);
   }
  }else{
   BOOL paused=[a[@"state"] isEqualToString:@"pause"];
   NSInteger game=(NSInteger)number25(a[@"game"]);BOOL duo=game==1;
   label25(paused?@"Trail break":[a[@"summary"] length]?a[@"summary"]:[a[@"finished"] boolValue]?@"Hike complete":@"Hike ended",24,16,w-48,24,0xffefda,NSFontWeightBold);
-  label25([NSString stringWithFormat:@"LAKE 22     /     %@ m     /     %@",a[@"d"],a[@"time"]],25,49,w-50,11,0xa5d9c9,NSFontWeightBold);
+  label25([NSString stringWithFormat:@"LAKE 22     /     %@ m     /     %@       %@",a[@"d"],a[@"time"],a[@"conditions"]],25,49,w-50,11,0xa5d9c9,NSFontWeightBold);
   drawMap25(number25(a[@"d"]),self.hover);
   bar25(32,307,300,number25(a[@"d"])/10200.,0xffb36a);
   if(paused&&!help27){
-   NSArray *actions=@[@"Resume",game==2?@"Timed run":[a[@"save"] boolValue]?@"Save hike":@"Save unavailable",@"Controls",[a[@"mute"] boolValue]?@"Sound off":@"Sound on",@"Restart"];
+   NSArray *actions=@[@"Resume",game==2?@"Timed run":[a[@"save"] boolValue]?@"Save hike":@"Save unavailable",@"Controls",[a[@"mute"] boolValue]?@"Sound off":@"Sound on",@"Trailhead"];
    NSArray *keycaps=@[@"Esc",game==2?@"":@"S",@"?",@"M",@"R"];
    NSArray *icons=@[@"play.fill",@"flag.fill",@"gamecontroller.fill",@"speaker.wave.2.fill",@"arrow.counterclockwise"];
    for(int k=0;k<5;k++){
@@ -181,7 +179,7 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
   }else if(paused){
    label25(@"CONTROLS",367,74,w-393,11,0xf3bc82,NSFontWeightBold);
    label25(@"WASD move    Shift hurry    Space brace\nQ / E balance    1 / 2 eat or drink",367,96,w-391,12,0xe9f3e8,NSFontWeightMedium,0,39);
-   label25(duo?@"Blue   IJKL move    O hurry    U brace\nY / P balance    8 / 9 eat or drink\nZ / N assist    3 / 4 and 6 / 7 pass supplies\nF / G swap gear    T shelter":@"Arrows look    C recenter    + / − view\nShift increases slip risk. Counter a slip\nwith the indicated key or keep bracing.\nStop moving to catch your breath.",367,139,w-391,12,0xc6d9d0,NSFontWeightMedium,0,68);
+   label25(duo?@"Blue   IJKL move    O hurry    U brace\nY / P balance    8 / 9 eat or drink\nZ / N assist    3 / 4 and 6 / 7 pass supplies\nF / G swap gear    T shelter":@"Arrows look    C recenter    + / − view\nAt a seat, stop on the left for four seconds.\nRelease movement after a fall, then walk\nagain. Rest to catch your breath.",367,139,w-391,12,0xc6d9d0,NSFontWeightMedium,0,68);
    label25(@"GAMEPAD",367,214,w-393,11,0xf3bc82,NSFontWeightBold);
    label25(@"Sticks move / look    LT brace    RT hurry\nLB / RB balance    X / Y eat or drink\nA assist    B recenter    Menu pause\n← → pass    ↑ shelter    ↓ mute    L3 / R3 gear",367,231,w-391,11,0xe9f3e8,NSFontWeightMedium,0,64);
    label25(game==2?@"Race attempts start fresh.":@"S or pad X to save when steady",367,298,w-390,12,0xffd8a4);
@@ -192,7 +190,7 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
   label25(a[@"msg"],22,323,w-44,12,0xffce9d,NSFontWeightSemibold,1);
   fill25(24,h-54,w-48,1,0,0x3e5351);
   BOOL next=game==2&&number25(a[@"leg"])==0;
-  label25(paused?(help27?@"?    Back to trail break":a[@"vitals"]):next?@"Pass the controls to Blue      •      Return or pad A to start":@"R or pad X restart      •      ⌘ W close",14,h-35,w-28,13,0xdbebe1,NSFontWeightSemibold,1);
+  label25(paused?(help27?@"The dot follows your weight. Counter the lean or brace.     •     ?    Back":a[@"vitals"]):next?@"Pass the controls to Blue      •      Return or pad A to start":@"R or pad X trailhead      •      ⌘ W close",14,h-35,w-28,13,0xdbebe1,NSFontWeightSemibold,1);
  }
 }
 @end
@@ -223,21 +221,17 @@ static void updateHUD25(NSDictionary *a){
  BOOL active=[state isEqual:@"play"];NSArray *players=list25(a[@"players"]);NSArray *shared=list25(a[@"shared"]);
  NSString *dist=[NSString stringWithFormat:@"%.0f",floor(number25(a[@"d"]))];
  NSString *time=clock25(a[@"time"]?:a[@"elapsed"]);
- NSString *msg=str25(a[@"msg"]),*hint=str25(a[@"hint"]);
+ NSString *msg=str25(a[@"msg"]);
  updatePanel25(0,active?@{@"d":dist,@"time":time,@"weather":str25(a[@"weather"]),@"limit":field25(a[@"limit"]?:@10200)}:nil);
- NSMutableArray *vitals=[NSMutableArray array],*alerts=[NSMutableArray array],*stats=[NSMutableArray array];
+ NSMutableArray *vitals=[NSMutableArray array],*stats=[NSMutableArray array];
  for(int i=0;i<2;i++){
   if(i>=players.count){updatePanel25(i+1,nil);continue;}
   NSDictionary *p=players[i];int blue=number25(p[@"id"])>0;
   NSString *name=blue?@"Blue":@"Orange";NSArray *items=list25(p[@"items"]);
   NSArray *shoes=@[@"Boots",@"Runners",@"Sandals"];
   NSInteger shoe=MAX(0,MIN(2,(NSInteger)number25(p[@"shoe25"])));
-  NSString *info=str25(p[@"info"]);
   NSString *kit=mode25==1&&shared.count==2?[NSString stringWithFormat:@"%@%@",number25(shared[0])==blue?@"  ·  Aid":@"",number25(shared[1])==blue?@"  ·  Tent":@""]:@"";
   NSString *foot=[NSString stringWithFormat:@"%@%@%@%@",shoes[shoe],[str25(p[@"footing"]) length]?@"  ·  ":@"",str25(p[@"footing"]),kit];
-  if([info hasPrefix:@"Slipping"])info=[[info componentsSeparatedByString:@"press "] lastObject];
-  else if([info hasPrefix:@"Braced"]||[info hasPrefix:@"Injured"]||[info hasPrefix:@"Lost footing"]||[info hasPrefix:@"Braking"]||[info hasPrefix:@"Slippery"]||[info hasPrefix:@"First aid"])info=@"";
-  if(info.length)[alerts addObject:mode25==1?[NSString stringWithFormat:@"%@  %@",name,info]:info];
   NSString *gear=items.count==2?[NSString stringWithFormat:@"Food  %@    Water  %@",items[0],items[1]]:@"";
   if(!active)[vitals addObject:[NSString stringWithFormat:@"%@   ♥ %.0f    ⚡ %.0f / %.0f    %.0f%% water   %@",name,ceil(number25(p[@"health"])),ceil(number25(p[@"energy"])),number25(p[@"cap"]),ceil(number25(p[@"water27"])),[str25(p[@"reserve"]) componentsSeparatedByString:@"  ·  "].lastObject]];
   if(!active&&p[@"slips"])[stats addObject:[NSString stringWithFormat:@"%@   •   %.0f%% health\n%.0f / %.0f energy   •   %.0f falls\n%.0f recoveries   •   %.0f partner saves",name,ceil(number25(p[@"health"])),ceil(number25(p[@"energy"])),number25(p[@"cap"]),number25(p[@"slips"]),number25(p[@"catches"]),number25(p[@"assists"])]];
@@ -250,14 +244,9 @@ static void updateHUD25(NSDictionary *a){
    flash.opacity=0;[flash addAnimation:fade forKey:@"bruise"];
    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,NSEC_PER_SEC),dispatch_get_main_queue(),^{[flash removeFromSuperlayer];});
   }
-  updatePanel25(i+1,active?@{@"id":@(blue),@"hit":p[@"impact27"]?:@NO,@"water":@(ceil(number25(p[@"water27"]))),@"cold":@(number25(p[@"chill27"])>.38),@"kit":kit,@"food":items.count?field25(items[0]):@"",@"drink":items.count>1?field25(items[1]):@"",@"reserve":p[@"reserve"]?:@"",@"foot":foot,@"gear":gear,@"health":@(ceil(number25(p[@"health"]))),@"energy":@(ceil(number25(p[@"energy"]))),@"cap":p[@"cap"]?:@100,@"balance":@(round(number25(p[@"balance"])*100))}:nil);
+  updatePanel25(i+1,active?@{@"id":@(blue),@"hit":p[@"impact27"]?:@NO,@"water":@(ceil(number25(p[@"water27"]))),@"cold":@(number25(p[@"chill27"])>.38),@"aid":@([kit containsString:@"Aid"]),@"tent":@([kit containsString:@"Tent"]),@"spent":a[@"sheltered"]?:@NO,@"shift":p[@"weight28"]?:@0,@"braced":p[@"braced28"]?:@NO,@"cue":str25(p[@"cue28"]),@"food":items.count?field25(items[0]):@"",@"drink":items.count>1?field25(items[1]):@"",@"reserve":p[@"reserve"]?:@"",@"foot":foot,@"gear":gear,@"health":@(ceil(number25(p[@"health"]))),@"energy":@(ceil(number25(p[@"energy"]))),@"cap":p[@"cap"]?:@100,@"balance":@(round(number25(p[@"balance"])*100))}:nil);
  }
- if([hint containsString:@"steady footing"]||([hint containsString:@"　/　"]&&![hint containsString:@"brace"]&&![hint containsString:@"Hold"]))hint=@"";
- if([hint hasPrefix:@"↖ Stop"])hint=@"↖   Rest     4 s";
- if([hint containsString:@"Pass left"]||[hint containsString:@"Pass right"])hint=[NSString stringWithFormat:@"%@     %@   ↑   %@",[hint containsString:@"Pass left"]?@"↖":@"↗",mode25==1?@"Space / U":@"Space",[hint containsString:@"assist"]?@"Z / N":@""];
- NSString *primary=[alerts componentsJoinedByString:@"    /    "];
- if(msg.length&&!([primary containsString:@"→"]||[primary containsString:@"←"]))primary=msg;
- updatePanel25(3,active&&(primary.length||hint.length)?@{@"primary":primary,@"secondary":hint}:nil);
+ updatePanel25(3,nil);
  if(active){help27=false;updatePanel25(4,nil);return;}
  NSInteger leg=(NSInteger)number25(a[@"leg"]?:[players.firstObject objectForKey:@"id"]);
  NSString *log=str25(a[@"log"]);
@@ -267,7 +256,7 @@ static void updateHUD25(NSDictionary *a){
   NSString *ranking=leg==0?[NSString stringWithFormat:@"Orange    %@",score(a[@"raceScore"])]:[NSString stringWithFormat:@"Orange    %@       Blue    %@",score(a[@"firstScore"]),score(a[@"raceScore"])];
   log=[NSString stringWithFormat:@"%@\nIncludes five seconds per fall.\n\n%@",ranking,stats[0]];
  }
- updatePanel25(4,@{@"d":dist,@"time":time,@"vitals":[vitals componentsJoinedByString:@"     "],@"save":a[@"canSave27"]?:@NO,@"mute":a[@"muted27"]?:@NO,@"state":state,@"game":@(mode25),@"summary":str25(a[@"summary"]),@"msg":msg,@"log":log,@"finished":a[@"finished"]?:@NO,@"leg":@(leg)});
+ updatePanel25(4,@{@"conditions":str25(a[@"conditions28"]),@"d":dist,@"time":time,@"vitals":[vitals componentsJoinedByString:@"     "],@"save":a[@"canSave27"]?:@NO,@"mute":a[@"muted27"]?:@NO,@"state":state,@"game":@(mode25),@"summary":str25(a[@"summary"]),@"msg":msg,@"log":log,@"finished":a[@"finished"]?:@NO,@"leg":@(leg)});
 }
 static void hudInput25(napi_env env,napi_value v){
  size_t n=0;

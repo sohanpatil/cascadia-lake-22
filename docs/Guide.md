@@ -53,6 +53,10 @@ Gamepad controls were checked with simulated inputs. Physical controllers remain
 
 ## Keep your footing
 
+Watch your shoulders and listen for a boot scraping. The amber dot follows your weight. It settles in the center and turns green when you brace.
+
+The rain countdown uses minutes and seconds of play. It stops on pause. Open the pause menu for the trail clock and temperature.
+
 **Hold brace** to slow down before wet rock or to scramble up a ledge. If you skid, keep holding to plant your poles. To recover with a step, tap the direction opposite the slip. For example, if Orange slides left, tap **E**.
 
 After a fall, release the movement keys and press again to get moving. An injury can reduce health, speed and maximum energy for the rest of the hike.
@@ -70,16 +74,18 @@ Slow down before eating or drinking. Extra weight makes the climb harder, and an
 
 Runners trade rock grip for speed. Sandals make wet crossings harder. The rain shell is a good first choice. Fleece adds 520 g and keeps you warmer but can increase thirst. A windbreaker saves 200 g and cools faster in rain.
 
-**Rest stops** appear along the trail. At the prompt, stand just left of center for four seconds. Each hiker can use each stop once. Taking a later rest closes earlier stops for that hiker.
+**Rest stops** appear along the trail. When a seat appears, stand just left of center for four seconds. Each hiker can use each stop once. Taking a later rest closes earlier stops for that hiker.
 
 **Sharing supplies** usually requires both hikers to slow down and come within 2 m. If one hiker runs out of energy, their partner can pass food or water from farther away. A packed shelter gives the team one shared recovery break.
 
 ## Save and continue
 
-Solo and Expedition attempt a checkpoint every 250 m when footing is steady and supplies are sufficient. Pause to save manually. Select the same mode and starting point, then choose **Continue** to restore your hike and gear. In Chrome, keep the same browser profile and file location.
+Solo and Expedition attempt a checkpoint every 250 m when footing is steady and supplies are sufficient. Pausing or closing saves your last steady position. If you close mid-slip or while handing over supplies, you may pick up a few steps earlier. **Save hike** also works while paused.
 
-A fresh hike in the same slot can overwrite your checkpoint on the next save. Finishing clears that checkpoint. Races do not save.
+At the trailhead, open **Saved hikes** to resume any starting point or delete a hike. Deletion asks for confirmation. In Chrome, keep the same browser profile and file location.
 
-From pause or results, **R** returns to packing in Chrome or restarts the hike in the Mac app.
+Each starting point has one Solo slot and one Expedition slot. Starting over asks before replacing a save. Finishing clears that checkpoint. Races do not save.
+
+From pause or results, **R** returns to the trailhead.
 
 The game adapts the real Lake 22 Trail. Distances, turns and landmarks are designed for play. Do not use the game for navigation.

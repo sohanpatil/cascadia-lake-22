@@ -46,23 +46,23 @@ function bind(host,opt){
     return
    }
   }
+  if(resume)return false
   begin()
-  if(resume){
-   localStorage.keepDamaged?.('lake22-full25-'+game+'-'+startStation25())
-   notify('Could not load save · starting a new hike',8)
-  }
   if(!d)return
   z=-d;x=path(z);y=0
   for(const q of people){q.z=z;q.x+=x;q.y=q.stepY=walk(q.x,z);y+=q.y/people.length}
   tracking=false
  }`)
  const hud=host.eval(`()=>({
-  state,game,leg,hide,d:-Math.max(...people.map(p=>p.z)),limit:LENGTH21,time:clockString(elapsed),weather:[el('weather').textContent||weather.name,el('climate26').textContent].filter(Boolean).join(' · '),
-  canSave27:!el('save23').disabled,muted27:!!trailAudio.muted,shared:game===1?shared:[],hint:el('pin').textContent||'',msg:state==='pause'?el('saved23').textContent||'':(el('msg').textContent?.includes('T to shelter')?'T   ·   Shelter':''),
+  state,game,leg,hide,d:-Math.max(...people.map(p=>p.z)),limit:LENGTH21,time:clockString(elapsed),weather:[el('weather').textContent,weather.forecast28].filter(Boolean).join(' · '),
+  conditions28:weather.clock26+'   '+Math.round(weather.temp26)+' °C',canSave27:!el('save23').disabled,muted27:!!trailAudio.muted,sheltered,shared:game===1?shared:[],msg:state==='pause'?el('saved23').textContent||'':'',
   firstScore:Number.isFinite(raceResult)?raceResult/60:null,
   raceScore:game===2&&finished?(Math.round(elapsed*60)+player.slips*300)/60:null,
   finished,summary:el('title').textContent||'',log:(state==='done'?el('stats').innerHTML.replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim():''),
-  players:people.map(p=>({id:p.id,water27:p.hydration26,chill27:p.chill26,impact27:!!(p.fall&&p.impact),reserve:'Hydration '+Math.ceil(p.hydration26)+'%  ·  '+condition26(p)+'  ·  '+layerNames26[p.layer26],slips:p.slips,catches:p.catches,assists:p.assists,health:p.health,energy:p.energy,cap:p.cap,balance:p.balance,items:p.items,info:p.info,footing:[p.footing?.label,p.exertion>.83?'Winded':p.exertion>.59?'Strained':p.footing?.grip<.56?'Slick':'',p.health<100?'−'+Math.round(.52*(100-p.health))+'%':''].filter(Boolean).join(' · '),shoe25:p.shoe25}))
+  players:people.map(p=>({id:p.id,
+   weight28:p.balance28||0,braced28:!!p.brace28,
+   cue28:({shelter:'tent.fill',pair:'person.2.fill',food:'fork.knife',water:'drop.fill',bench:'chair.fill',blocked:'nosign',grip:'figure.walk'})[fieldCue28(p)]||'',
+   water27:p.hydration26,chill27:p.chill26,impact27:!!(p.fall&&p.impact),reserve:'Hydration '+Math.ceil(p.hydration26)+'%  ·  '+condition26(p)+'  ·  '+layerNames26[p.layer26],slips:p.slips,catches:p.catches,assists:p.assists,health:p.health,energy:p.energy,cap:p.cap,balance:p.balance,items:p.items,info:p.info,footing:[p.footing?.label,p.exertion>.83?'Winded':p.exertion>.59?'Strained':p.footing?.grip<.56?'Slick':'',p.health<100?'−'+Math.round(.52*(100-p.health))+'%':''].filter(Boolean).join(' · '),shoe25:p.shoe25}))
  })`)
  const action=host.eval(`(code,frameState=state)=>{
   if(code==='PadSave25'&&state!=='pause')return true
@@ -74,6 +74,6 @@ function bind(host,opt){
   if(code==='Enter'&&state==='done'&&game===2&&leg===0){begin(true);return true}
   return false
  }`)
- return {hud,action,start(d=0,resume=false){configure(opt,d,resume)}}
+ return {hud,action,start(d=0,resume=false){return configure(opt,d,resume)!==false}}
 }
 module.exports={options,bind}

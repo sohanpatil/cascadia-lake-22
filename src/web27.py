@@ -109,7 +109,8 @@ button{transition:background .14s,color .14s}
 #ui .line small{font-size:11px;color:var(--ice)}
 #ui .reserve26{margin:0;font-size:11px}
 #ui .reserve26 em{margin:0 2px}
-#ui [id^=pack]{font-size:11px;color:#d5e6de;margin-top:2px}
+#ui [id^=pack] svg{height:15px;width:15px;vertical-align:middle}
+#ui [id^=pack]{display:flex;align-items:center;gap:5px;font-size:11px;color:#d5e6de;margin-top:2px}
 #ui .name27{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--amber);font-weight:600}
 #ui #other .name27{color:#a9deff}
 #ui .flash27{position:absolute;inset:0;opacity:0;transition:opacity .55s;background:radial-gradient(ellipse 74% 82% at center,transparent 49%,#a52b16ba)}
@@ -117,20 +118,11 @@ button{transition:background .14s,color .14s}
 #ui .duo27:first-of-type{mask-image:linear-gradient(90deg,#000 15%,transparent 61%)}
 #ui .duo27:last-of-type{mask-image:linear-gradient(270deg,#000 15%,transparent 61%)}
 #ui .cold27{background:radial-gradient(ellipse 75% 82% at center,transparent 44%,#bfdde186);opacity:.66}
-#signal27,#mark27,#intro27{position:absolute;display:flex;gap:8px;justify-content:center;align-items:center;left:50%;transform:translateX(-50%);max-width:66%;top:15%;font-size:14px}
-#mark27{top:5%;max-width:40%;font-size:13px;color:#fff6df}
-#intro27{bottom:5%;top:auto;white-space:nowrap;font-size:12px;transition:opacity .45s}
-#ui .cue27{display:flex;align-items:center;gap:7px;white-space:nowrap;line-height:1.2;background:#051b18c9;border-radius:24px;padding:7px 13px}
-#ui .cue27 svg{height:18px;width:18px;color:var(--amber)}
-#ui .cue27 b{letter-spacing:1px;font-size:10px}
-#ui .cue27 kbd{font:inherit;font-weight:700;background:#ffcc90;color:#172a25;padding:4px 8px;border-radius:5px;text-shadow:none}
-#ui .cue27.warn{font-size:22px;color:#ffce8b;box-shadow:0 0 0 1px #efb67580}
-#ui .cue27.warn kbd{font-size:17px;font-weight:700;font-family:inherit}
-#ui .cue27.blue svg,#ui .cue27.blue b{color:#a9deff}
-#ui .cue27.orange b{color:var(--amber)}
-#ui .cue27.blue kbd{background:#a9deff}
-#ui .cue27:empty{display:none}
-#ui .quiet27{opacity:0}
+#ui .stance28{position:absolute;right:0;top:-20px;display:flex;align-items:center;gap:9px;height:18px;color:#ffdfaa}
+#ui .stance28 svg{width:18px;height:18px}
+#ui .weight28{display:block;width:66px;height:2px;background:#fff7;border-radius:2px;position:relative}
+#ui .weight28:before{content:'';position:absolute;left:50%;top:-3px;height:8px;border-left:1px solid white}
+#ui .weight28 i{position:absolute;left:50%;top:-3px;margin-left:-4px;border-radius:50%;width:8px;height:8px;background:var(--point);box-shadow:0 1px 4px #07130f}
 #hudRail27{height:2px;position:absolute;inset:0 0 auto;background:#f9ebdd29}
 #hudRail27 i{display:block;background:var(--amber);height:100%;transform-origin:left;transform:scaleX(0)}
 #vitals27{display:grid;grid-auto-flow:column;gap:10px;margin:0 0 16px;color:#d2e2d8;font-size:12px}
@@ -145,9 +137,6 @@ button{transition:background .14s,color .14s}
 @media(max-width:820px){
  #start,#pause,#result{padding:0 2vw;gap:1vw}
  .aside27{width:43vw}
- #ui #intro27{bottom:28%}
- #ui #signal27{top:21%;flex-direction:column}
- #ui #mark27{top:14%;max-width:94%;font-size:11px}
 }
 @media(max-width:680px){
  #start,#pause{display:block;padding:15px;overflow:auto;background:#03181380}
@@ -157,11 +146,9 @@ button{transition:background .14s,color .14s}
  .aside27 h1,#start .aside27 h1{font-size:40px}
  .aside27 .eyebrow{font-size:12px}
  .gear27 button{display:flex;flex-direction:column;gap:0;text-align:center}
- #ui #intro27{font-size:10px;white-space:normal;bottom:32%;text-align:center}
  #ui :is(#meters,#other){width:40vw}
- #ui .cue27{font-size:12px}
 }
-@media(prefers-reduced-motion:reduce){#load:after{animation:none}button,#ui .flash27,#intro27{transition:none}}
+@media(prefers-reduced-motion:reduce){#load:after{animation:none}button,#ui .flash27{transition:none}}
 """
 ICONS={
 'person':'M15 7a3 3 0 1 1 -6 0a3 3 0 0 1 6 0M5 20c0-10 14-10 14 0',
@@ -174,7 +161,9 @@ ICONS={
 'food':'M4 5h16l-2 3v9l2 3H4l2-3V8ZM7 8h10M7 17h10M11 14l3-3',
 'health':'M12 21 4 13C-3 4 8 1 12 7c4-6 15-3 8 6Z',
 'energy':'M14 2 4 14h7l-1 8 10-12h-7Z',
-'balance':'M3 9h18M3 14h18M12 4v15M8 19h8',
+'balance':'M3 10h18M12 5v5M7 19l5-9 5 9Z',
+'blocked':'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M6 6l12 12',
+'bench':'M4 5h16v6H4ZM2 15h20M5 11v8M19 11v8',
 'warning':'M12 2 1 21h22ZM12 9v5M12 17v.5',
 'hold':'M5 3 2 21M19 3l3 18M3 7h4M17 7h4M8 14l3 4 5-7',
 'wind':'M2 8h12a3 3 0 1 0-3-3M5 12h14a2 2 0 1 0-2-2M2 16h12a3 3 0 1 1-3 3',
@@ -232,7 +221,7 @@ def modify(main,save,head):
     pad=part('<div class="sub">Standard gamepad','</div>')+'</div>'
     guide=guide.replace(pad,'')+'<div id="partyHint" class="sub"></div><div id="auto27" class="sub"></div>'
     pause=f'''<section id="pause" hidden>{aside('pause')}<div class="panel">
-    <h2>Paused</h2><div id="vitals27"></div><button class="main" id="resume">Resume　 Esc</button>
+    <h2>Paused</h2><div class="sub" id="conditions28"></div><div id="vitals27"></div><button class="main" id="resume">Resume　 Esc</button>
     <button id="save23">Save hike</button><div id="saved23" role="status"></div>
     {fold('Controls','key',keys+'<div id="team27"></div>'+pad,'controls27')}
     {fold('Field guide','guide',guide,'tips27')}
@@ -241,18 +230,17 @@ def modify(main,save,head):
     head=head[:head.index('<section id="start">')]+launch+pause+head[head.index('<section id="result"'):]
     head=head.replace('</style>',CSS+'</style>').replace('ENTERING THE FOREST',brand+'<span>Lake 22</span>')
     head=head.replace('<header>','''<div id="flash27"><div class="flash27"></div><div class="flash27"></div></div>
-      <div id="hudRail27"><i id="hikeFill27"></i></div><div id="mark27"></div><div id="signal27"></div><div id="intro27"></div><header>''',1)
+      <div id="hudRail27"><i id="hikeFill27"></i></div><header>''',1)
     main=main.replace('function updatePack(){','let field27\nfunction updatePack(){',1)
     main=main.replace(" setText('forecast',"," field27?.pack()\n setText('forecast',",1)
     main=main.replace(' document.activeElement?.blur()',' document.activeElement?.blur()\n field27?.show(next)',1)
     main=main.replace(" setText('partyHint',"," field27?.begin()\n setText('partyHint',",1)
-    main=main.replace(' if(people.some(q=>q.fall>0||q.slide))return',' field27?.tick(hint,nearRest)\n if(people.some(q=>q.fall>0||q.slide))return',1)
+    main=main.replace(' if(people.some(q=>q.fall>0||q.slide))return',' field27?.tick()\n if(people.some(q=>q.fall>0||q.slide))return',1)
     # Only switch preview models when the actual browser UI is mounted.
     main=main.replace("else {updateWeather(0);rigs[0](","else {updateWeather(0);const preview27=field27?chosen:0;if(field27){rigNodes[0].visible=preview27===0;rigNodes[1].visible=preview27===1;coat26(preview27,layers26[preview27])}rigs[preview27](")
     main=main.replace('reset();const checkSave23=',JS+'\nreset();const checkSave23=',1)
     if main.count("field27?.")!=4: raise ValueError("Field interface hooks need review")
     main=main.replace("One hiker. Reach the end with health to spare.","Make the full circuit at your pace.").replace("Two hikers, one keyboard. Pack for each, share supplies and finish together.","Share a keyboard and supplies. Finish together.").replace("Two timed turns on one keyboard. Pack for each racer. Falls add 5 seconds.","Two timed turns. Each fall adds five seconds.").replace("Supplies lighten your pack as you use them.","")
-    save=save.replace('Autosave every 250 m with steady footing and enough supplies. Esc to save manually.', 'Autosave every 250 m when safe and supplied.')
     return main,save,head
 
 JS=r"""
@@ -336,9 +324,10 @@ if(document.documentElement&&document.querySelector('#packFill27')){
   if(next==='pause'){
    const distance=-Math.max(...people.map(p=>p.z))
    el('pauseFill27').style.width=100*distance/LENGTH21+'%'
+   setText('conditions28',weather.clock26+'  ·  '+Math.round(weather.temp26)+' °C  ·  '+weather.forecast28)
    put('vitals27',people.map(p=>`<div><b style="color:${p.id?'#92d5f3':'#ffc780'}">${game?names[p.id]:modes[mode].name}</b><br>${p.health}% health · ${Math.ceil(p.energy)}/${p.cap} energy<br>${Math.ceil(p.hydration26)}% water · ${condition26(p)}${p.health<100?'<br>'+(p.hurtSide>0?'Right':'Left')+' leg · −'+Math.round(.52*(100-p.health))+'% pace':''}</div>`).join(''))
    put('team27',game!==1?'':'<hr>'+[['Blue moves','I J K L'],['Hurry / safe walk','O / U'],['Balance left / right','Y / P'],['Eat / drink','8 / 9'],['Pass food / water','3 / 4　·　6 / 7'],['Assist','Z / N'],['Swap kit / shelter','F / G'],['Use shelter','T']].map(v=>row(...v)).join(''))
-   setText('auto27',game===2?'Races start fresh.':'Automatic saves every 250 m require steady footing and enough supplies.')
+   setText('auto27',game===2?'Races start fresh.':'Pause or close to save your last steady step. Trail checkpoints every 250 m require enough supplies.')
   }
   if(next==='pack'){
    menu.querySelector('.pack21').scrollTop=0
@@ -349,65 +338,36 @@ if(document.documentElement&&document.querySelector('#packFill27')){
  function begin(){
   for(const [i,id] of ['meters','other'].entries()){
    const root=el(id)
-   root.insertAdjacentHTML('afterbegin','<div class="name27" id="name27'+i+'"></div>')
+   root.insertAdjacentHTML('afterbegin','<div class="name27" id="name27'+i+'"></div><div class="stance28" id="stance28'+i+'"></div>')
    root.querySelectorAll('.line b').forEach((b,j)=>{
     b.setAttribute('aria-label',b.textContent)
     b.innerHTML=glyph[['health','energy','balance'][j]]
    })
    flashes[i].className='flash27'+(game===1?' duo27':'')
   }
-  put('intro27',game===1?'WASD + IJKL　 Move together　 ·　 Esc　 Controls':'WASD　 Move　 ·　 Space　 Brace　 ·　 Esc　 Controls')
-  put('signal27','');put('mark27','')
  }
- const cue=(ic,v='',modifier='')=>'<span class="cue27 '+modifier+'">'+(glyph[ic]||'')+v+'</span>'
- const clean=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
- function signal(p){
-  const blue=p.id&&game===1,brace=blue?'U':'Space'
-  const alert=(ic,txt='',risk=false)=>cue(ic,(game===1?'<b>'+names[p.id]+'</b>':'')+txt,(blue?'blue':'orange')+(risk?' warn':''))
-  const key=s=>'<kbd>'+s+'</kbd>'
-  if(p.fall)return p.impact&&p.treated?alert('health','✚'):''
-  if(p.slide){
-   if(p.info.startsWith('Keep holding'))return alert('hold',key(brace))
-   const dir=p.slide<0,bind=counterKeys(p)[dir?1:0][3]+(padActive25(p)?(dir?' / RB':' / LB'):'')
-   return alert('',dir?key(bind)+' →':'← '+key(bind),true)
-  }
-  const s=p.info
-  if(!s||s==='Braking'||s==='Braced · safe pace'||s==='Slippery crossing')return ''
-  if(s.startsWith('Stumbled')||s.startsWith('Slow down ·')||s.startsWith('Downhill'))return alert('hold',key(brace))
-  if(s.startsWith('Eating')||s.startsWith('Drinking'))return alert(s.startsWith('Eating')?'food':'water')
-  if(p.shelter)return alert('shelter','+')
-  if(s.startsWith('Low energy')||s==='Exhausted · eat or drink')return alert('energy',p.items.some(Boolean)?key(p.items[0]?(blue?'8':'1'):(blue?'9':'2')):'')
-  if(s==='Wait for partner')return alert('pair','Wait')
-  if(s==='Press move again')return alert('key',key(blue?'IJKL':'WASD'))
-  return alert('',clean(s))
- }
- function tick(hint,rest){
-  let msg=''
+ function tick(){
   const duo=game===1
   for(let i=0;i<people.length;i++){
-   const p=people[i]
-   const flash=flashes[i],hit=p.fall>0&&p.impact
+   const p=people[i],flash=flashes[i],hit=p.fall>0&&p.impact
    flash.classList.toggle('hit27',!!hit)
    flash.classList.toggle('cold27',!hit&&p.chill26>.59)
-   const foot=p.footing
-   setText('name27'+i,[(duo?names[p.id]:''),padActive25(p)?'Pad '+(i+1):'',p.exertion>.83?'Winded':foot&&foot.grip<.56?'Low grip':''].filter(Boolean).join(' · '))
-   msg+=signal(p)
+   setText('name27'+i,duo?names[p.id]:'')
+   const shift=p.balance28||0
+   const pack=el('pack'+i),aid=duo&&shared[0]===i,tent=duo&&shared[1]===i
+   const inventory=p.items[0]+10*p.items[1]+100*Number(aid)+200*Number(tent)+400*Number(tent&&sheltered)
+   if(pack.inventory28!==inventory){
+    pack.inventory28=inventory
+    pack.setAttribute('aria-label',p.items[0]+' meals, '+p.items[1]+' water'+(aid?', aid kit':'')+(tent?sheltered?', used shelter':', shelter':''))
+    put('pack'+i,glyph.food+p.items[0]+glyph.water+p.items[1]+'　'+mass(p.items).toFixed(2)+' kg'+(aid?' ✚':'')+(tent?sheltered?'<span style="opacity:.5">'+glyph.shelter+'</span>':glyph.shelter:''))
+   }
+   let symbol=glyph[fieldCue28(p)]||''
+   if(shift||p.brace28||p.slide)symbol+='<span class="weight28" style="--point:'+(p.brace28?'#99eac7':'#ffac63')+'"><i style="transform:translateX('+(shift*3)+'px)"></i></span>'
+   put('stance28'+i,symbol)
   }
-  el('intro27').classList.toggle('quiet27',elapsed>7||!!msg||people.some(p=>p.fall))
   const distance=-Math.max(...people.map(q=>q.z))
   const progress=Math.floor(distance*1.5)
   if(progress!==tick.pr){tick.pr=progress;el('hikeFill27').style.transform='scaleX('+(distance/LENGTH21)+')'}
-  if(duo&&!sheltered&&shared[1]>=0&&people.some(q=>!q.energy&&!q.arrived)&&people.every(q=>!q.items.some(Boolean))&&!people.some(p=>p.shelter||p.slide||p.fall))msg=cue('shelter','<kbd>T</kbd>')
-  put('signal27',msg)
-  let marker=''
-  if(hint){
-   if(hint.includes('catch nearby'))marker=cue('pair',clean(hint))
-   else if(hint.includes('to climb'))marker=cue('trail',(hint.startsWith('↖')?'↖':'↗')+'　<kbd>'+(duo?'Space / U':'Space')+'</kbd> '+(hint.includes('assist')?' + Z / N':''))
-   else if(rest)marker=cue('shelter','↖　4 s')
-   else if(hint.includes('brace'))marker=cue('grip','<kbd>'+(duo?[hint.includes('brace Space')?'Space':'',hint.includes('brace U')?'U':''].filter(Boolean).join(' / '):'Space')+'</kbd>')
-   else if(/\d+ m$|finish ahead/.test(hint))marker=cue('flag',clean(hint))
-  }
-  put('mark27',marker)
  }
  return {pack,show,begin,tick}
  })()

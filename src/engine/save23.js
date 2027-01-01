@@ -2,7 +2,7 @@
 function checkpoints23(){
  const fields=['shoe25','x','z','yaw','phase','balance','health','cap','energy','exertion','resting','assists','slips','catches','peakLoad','hurtSide','downhill20','stepDist','stopLoad','speed','yawRate','stepY','stumbleClock20','stumbleDelay20','stumble20','stumbleSide20','y']
  const slot=g=>'trek25-'+g
- const read=(g,candidate)=>{
+ const read=(g,candidate,origin=startStation25())=>{
   try{
    const save=JSON.parse(candidate??localStorage.getItem(slot(g)))
    if(!save||save.version!==23||save.game!==g||![0,1].includes(g)||![0,1,2].includes(save.mode)||!Number.isFinite(save.elapsed)||save.elapsed<0||save.elapsed>1e7||typeof save.run!=="string"||typeof save.sheltered!=='boolean')return
@@ -23,36 +23,100 @@ function checkpoints23(){
  const distance=group=>Math.floor(-Math.max(...group.map(p=>p.z)))
  const valid=()=>game!==2&&people.every(p=>p.health&&p.energy>0&&!p.busy&&!p.assist23&&!p.fall&&!p.slide&&!p.regroup&&!p.recover&&p.balance>.24)
  let milestone=0,run=null,retryAfter=0
- function save(){
+ let resuming=false,expected28,lastSafe28,nextSample28=0,lastWrite28=-1
+ const records=new WeakMap()
+ checkpoints23.list28=()=>{
+  const rows=[]
+  for(const option of el('start25').options)for(const g of [0,1]){
+   const origin=Number(option.value),key='lake22-full25-'+g+'-'+origin
+   const raw=localStorage.getItem(key)
+   if(raw==null)continue
+   const value=read(g,raw,origin)||{unavailable:true}
+   records.set(value,{key,raw});rows.push({key,game:g,origin,value})
+  }
+  return rows
+ }
+ checkpoints23.matches28=(key,value)=>{
+  const entry=records.get(value)
+  return !!entry&&entry.key===key&&localStorage.getItem(key)===entry.raw
+ }
+ checkpoints23.delete28=(key,value)=>{
+  if(state!=='pack'||!checkpoints23.matches28(key,value))return false
+  localStorage.removeItem(key)
+  menu()
+  return localStorage.getItem(key)==null
+ }
+ function encode28(){
   if(!valid())return false
-  const data={game,mode,version:23,elapsed,shared,sheltered,run,people:people.map(q=>{
+  const data={game,mode,version:23,savedAt:Date.now(),elapsed,shared,sheltered,run,people:people.map(q=>{
    const p={items:q.items,rest21:!!q.rest21}
    for(const f of fields)p[f]=q[f]
    return p
   })}
   try{
    const encoded=JSON.stringify(data)
-   if(read(game,encoded)?.run!==run)return false
-   localStorage.setItem(slot(game),encoded)
-   return read(game)?.run===run
+   return read(game,encoded)?.run===run?encoded:null
+  }catch{return null}
+ }
+ function write28(encoded){
+  if(!encoded||game===2||!run)return false
+  try{
+   const key=slot(game)
+   if(localStorage.getItem(key)!==expected28)return false
+   localStorage.setItem(key,encoded)
+   const stored=localStorage.getItem(key)
+   if(!stored||read(game,stored)?.run!==run)return false
+   expected28=stored;lastSafe28=encoded;lastWrite28=elapsed
+   return true
   }catch{return false}
+ }
+ let initial28
+ const fingerprint=()=>JSON.stringify([shared,sheltered,...people.map(p=>[p.x,p.z,p.items,p.health,p.rest21])])
+ const changed=()=>lastSafe28||fingerprint()!==initial28
+ // Avoid trapping a depleted party between recovery spots on close.
+ function snapshot28(){
+  if(!valid())return
+  const stranded=people.some(q=>!q.arrived&&q.energy<1&&LENGTH21+q.z>100&&!restSites25.some(r=>r>q.rest21&&Math.abs(r+q.z)<100))
+  if(stranded&&!people.some(q=>q.items.some(Boolean))&&!(game===1&&!sheltered&&shared[1]>=0))return
+  return encode28()
+ }
+ function save(){return write28(encode28())}
+ // Keep a safe pose in memory between durable checkpoints. A close during
+ // a fall or a transfer must never serialize half of the interaction.
+ checkpoints23.flush28=()=>{
+  if(!run||game===2||!['play','pause'].includes(state)||elapsed===lastWrite28)return
+  if(!changed())return
+  const pose=snapshot28()||lastSafe28
+  if(pose)return write28(pose)
+ }
+ if(typeof window!=='undefined'&&window.addEventListener){
+  window.addEventListener('pagehide',checkpoints23.flush28)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoints23.flush28()})
  }
  function menu(){
   const button=el('continue23'),v=game===2?null:read(game)
   button.hidden=!v
   if(v)button.textContent='Continue '+(game?'together':'solo')+' · '+modes[v.mode].name+' · '+distance(v.people)+' m'
-  setText('saveHint23',game===2?'Races start fresh.':v?'A new save or 50 m checkpoint replaces this hike.':'Autosave every 50 m with steady footing and enough supplies. Esc to save manually.')
+  let hint=game===2?'Races start fresh.':v?'Continue or start over.':'Saves on pause and close.'
+  if(game!==2)try{localStorage.getItem(slot(game))}catch{hint='Storage unavailable. Progress won’t save.'}
+  setText('saveHint23',hint)
  }
  const oldPack=updatePack,oldBegin=begin,oldFinish=finish,oldShow=show
  updatePack=()=>{oldPack();menu()}
  begin=function(next=false){
   const ready=state==='pack'&&el('load').hidden
+  if(ready&&game!==2&&!resuming&&typeof window!=='undefined'&&window.confirmNew28&&!window.confirmNew28(()=>begin(next)))return
+  if(ready){
+   lastSafe28=null;lastWrite28=-1;nextSample28=0
+   try{expected28=game===2?null:localStorage.getItem(slot(game))}catch{expected28=false}
+  }
   oldBegin(next);retryAfter=0
-  if(ready&&state==='play'){milestone=0;run=Date.now()+'-'+game}
+  if(ready&&state==='play'){milestone=0;run=Date.now()+'-'+game;initial28=fingerprint()}
  }
  el('go').onclick=()=>begin()
  finish=function(success){
-  if(game!==2&&success&&read(game)?.run===run){try{localStorage.removeItem(slot(game))}catch{}}
+  if(game!==2&&success&&read(game)?.run===run){try{if(localStorage.getItem(slot(game))===expected28)localStorage.removeItem(slot(game))}catch{}}
+  run=null
   oldFinish(success)
  }
  function pause(){
@@ -63,7 +127,10 @@ function checkpoints23(){
  }
  show=function(next){
   oldShow(next)
-  if(next==='pause'){pause();el('pause').querySelector('.panel').scrollTop=0}
+  if(next==='pause'){pause()
+   const ok=checkpoints23.flush28()
+   if(ok!==undefined)setText('saved23',ok?'Saved at '+distance(JSON.parse(lastSafe28).people)+' m':'Couldn’t save. Check storage or another open hike.')
+   el('pause').querySelector('.panel').scrollTop=0}
  }
  el('save23').onclick=()=>{
   if(state!=='pause')return
@@ -73,7 +140,8 @@ function checkpoints23(){
  el('continue23').onclick=()=>{
   const v=read(game)
   if(state!=='pack'||!v||!el('load').hidden)return
-  mode=v.mode;begin()
+  mode=v.mode;resuming=true;try{begin()}finally{resuming=false}
+  if(state!=='play')return
   elapsed=v.elapsed;sheltered=v.sheltered;shared=v.shared;run=v.run
   for(const p of people){
    const src=v.people[p.id]
@@ -82,6 +150,7 @@ function checkpoints23(){
    p.arrived=p.z<=-LENGTH21;p.y=src.y
    p.bias=packBias(p.items);p.elapsed=elapsed;p.footing=null
   }
+  initial28=fingerprint()
   milestone=Math.floor(distance(people)/50)
   weather=updateWeather(elapsed);tracking=false;timeBank=0;last=performance.now()
   notify('Hike resumed · '+distance(people)+' m',2)
@@ -89,6 +158,10 @@ function checkpoints23(){
  menu()
  return ()=>{
   if(state!=='play'||game===2)return
+  if(elapsed>=nextSample28){
+   nextSample28=elapsed+.5
+   if(changed())lastSafe28=snapshot28()||lastSafe28
+  }
   const m=Math.floor(distance(people)/50)
   if(elapsed>=retryAfter&&m>milestone&&m<6&&valid()){
    // Avoid replacing a usable checkpoint just before exhaustion.
@@ -111,3 +184,6 @@ function checkpoints23(){
   }
  }
 }
+
+function savedHikes28(){return checkpoints23.list28()}
+function deleteHike28(key,value){return checkpoints23.delete28(key,value)}

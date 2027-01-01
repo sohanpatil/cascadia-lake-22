@@ -1,5 +1,4 @@
 """Integrate the long route into the existing solo, pair and race simulation."""
-import re
 
 def modify(main,save):
     m=main.replace('*.205*weather.effort','*.0054*weather.effort')
@@ -38,13 +37,6 @@ Array.from(el('playtype').children).forEach((b,i)=>b.onclick=()=>{
     m=m.replace("smooth21(139,144,-z)*(1-smooth21(147,151,-z))","smooth21(950,958,station25(-z))*(1-smooth21(970,978,station25(-z)))")
     m=m.replace("if(!p.rest21&&p.health>0", """const rest=restSites25.find(r=>r>p.rest21&&abs(-z-r)<=5)
  if(rest&&p.health>0""").replace("&&z<=-273&&z>=-283&&x-path(z)<-1.28","&&x-path(z)<-.76").replace("p.rest21=true;p.shelter","p.rest21=rest;p.shelter")
-    m=re.sub(r" let hint=z<-295[^\n]*", """ let hint=r.label?(r.risk>1?r.label+' · brace':r.label+' · steady footing'):''
- const nearRest=restSites25.find(at=>people.some(q=>at>q.rest21&&abs(at+q.z)<=5))
- const nextMark=journey25.landmarks.find(([at])=>at>-z&&at+z<=25)""",m)
-    m=m.replace(" const obstacle=ledge22(x,z)", """ if(nearRest)hint='↖ Stop to the left · rest 4 s for 12 energy'
- else if(-z>LENGTH21-25)hint='Trailhead · finish ahead'
- else if(nextMark&&!hint)hint=nextMark[1]+' · '+Math.ceil(nextMark[0]+z)+' m'
- const obstacle=ledge22(x,z)""")
     m=m.replace("only supplies and dedicated rest spots restore energy.","left-side rest spots restore 12 energy once per hiker.").replace("Rest clears strain, but left-side","Rest clears strain. The left-side")
     m=m.replace("function ledge22(x,z){\n for(const ledge of ledges22)if(abs(z-ledge.z)<4.6)return ledge\n}","""const nearbyLedges25=new Map()
 for(const rock of ledges22)for(let offset=-5;offset<=5;offset++)nearbyLedges25.set(offset-rock.z,rock)
@@ -53,7 +45,7 @@ function ledge22(x,z){
  if(ledge&&abs(z-ledge.z)<4.6)return ledge
 }""")
     s=save.replace("const fields=['shoe25'","const fields=['origin25','rest21','shoe25'").replace("'trek25-'+g","'lake22-full25-'+g+'-'+startStation25()")
-    s=s.replace("if(![0,1,2].includes(p.shoe25)","if(p.origin25!==startStation25()||!(p.rest21===0||restSites25.includes(p.rest21))||![0,1,2].includes(p.shoe25)")
+    s=s.replace("if(![0,1,2].includes(p.shoe25)","if(p.origin25!==origin||!(p.rest21===0||restSites25.includes(p.rest21))||![0,1,2].includes(p.shoe25)")
     s=s.replace("const p={items:q.items,rest21:!!q.rest21}","const p={items:q.items}").replace(";p.rest21=!!src.rest21","")
     s=s.replace("milestone=0;run=Date.now()", "milestone=Math.floor(startStation25()/250);run=Date.now()").replace("distance(people)/50","distance(people)/250")
     s=s.replace("m<6&&valid()","m*250<LENGTH21&&valid()").replace("m*50+","m*250+").replace("50 m checkpoint","250 m checkpoint").replace("every 50 m","every 250 m")

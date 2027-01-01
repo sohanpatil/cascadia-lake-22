@@ -41,7 +41,8 @@ const pilot=game.eval(`() =>{
 }`)
 let prev=[],last=performance.now(),start=last,frame=0,mark=60,times=[],d=Number(process.argv.find(v=>v.startsWith('--at='))?.slice(5)||0)
 if(!Number.isFinite(d)||d<0||d>=10200)throw Error('Start must be in 0–10199 m')
-live.start(d,opts.resume);mark=60*(1+Math.floor(status().d/60))
+if(!live.start(d,opts.resume))process.exit(29)
+mark=60*(1+Math.floor(status().d/60))
 if(!auto&&!smoke){
  step(1/60)
  m.drain()
@@ -70,7 +71,7 @@ function results(){
  if((auto||smoke)&&process.env.CASCADIA_RESULT)fs.writeFileSync(process.env.CASCADIA_RESULT+'/'+(headless?'pipeline':'pacing')+'24-'+pair+'.json',JSON.stringify({times,shown}))
 }
 try{
- while(true){
+ playLoop:while(true){
   const s=status(),now=performance.now()
   const hudDue=now>=refreshHud||lastState!==s.state||alertMask!==s.alertMask
   let packet=''
@@ -82,7 +83,7 @@ try{
   }
   const prompt=!auto&&!smoke&&!focused
   const input=headless?'':m.events(prompt?'Lake 22   ·   Click the trail to play':'Trailward    /    Lake 22     ·     '+Math.floor(s.d)+' m',packet)
-  if(input==='quit')break
+  if(input==='quit'){if(!auto&&!smoke&&!headless)game.eval('checkpoints23.flush28()');break}
   if(!auto&&!smoke&&!focused){
    if(input==='blur'){sleep(18);last=performance.now();deadline=last;continue}
    focused=true;game.eval("trailAudio.change('play')");last=now;deadline=now
@@ -104,7 +105,7 @@ try{
    if(['Tab','KeyV'].includes(code))continue
    if(e[0]==='-'){events([],[code]);continue}
    if(live.action(code,s.state))continue
-   if(code==='KeyR'){if((s.state==='pause'||s.state==='done')&&status().state===s.state){live.start();last=now}continue}
+   if(code==='KeyR'){if((s.state==='pause'||s.state==='done')&&status().state===s.state){process.exitCode=28;break playLoop}continue}
    events([code],[])
   }
   const dt=(auto||smoke)?1/60:Math.max(.001,Math.min(.085,(now-last)/1000))

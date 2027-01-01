@@ -810,8 +810,7 @@ function begin(next=false){
  for(const [i,id] of ['meters','other'].entries()){
   el(id).innerHTML='<strong id="who'+i+'"></strong>'+['Health','Energy','Balance'].map((s,j)=>'<div class="line"><b>'+s+'</b><small id="read'+i+j+'"></small></div><div class="track"><div id="bar'+i+j+'" '+(j===0?'class="red"':j===2?'style="background:#f8bc78"':'')+'></div></div>').join('')+'<div id="pack'+i+'"></div><div class="footing" id="footing'+i+'"></div>'
  }
- el('help').innerHTML=game===1?'Orange WASD · Blue IJKL<br>Safe Space / U　 Hurry Shift / O<br>Balance Q E / Y P　 Eat & drink 1 2 / 8 9<br>Pass 3 4 / 6 7　 T Shelter<br>Hold Z / N to assist　 Esc Controls':'<div id="guide">W A S D　Move　 Shift　Hurry　 Space　Safe walk<br>Q / E　Balance left / right<br>Drag　Look　 Scroll　Field of view　 C　Recenter</div>1　Eat　 2　Drink　 Esc　Pause'
- setText('partyHint','Steer around rock ledges or hold the safe walk key to scramble over. A heavy pack makes climbing harder and an uneven load pulls you downhill on a cross slope. Stop for several seconds to catch your breath. Rest clears strain, but only supplies and dedicated rest spots restore energy. Wet shortcuts cost more effort than the steps or cedar walk. '+(game===1?'Hold Z as Orange or N as Blue to anchor within arm’s reach. Stop beside a braced climber and they can climb faster for less energy. Grab a slipping partner before the fall. Helping costs energy. Orange moves with WASD. Blue uses IJKL, O to hurry, U to walk safely, Y / P to balance left / right and 8 / 9 to eat or drink. Orange passes food / water with 3 / 4, Blue with 6 / 7. Stay within 2 m to share. Emergency passes reach an exhausted partner anywhere. F / G swaps the first aid kit / shelter. First aid limits the first injury. T deploys the shelter once for 12 energy each over 4 seconds.':game===2?'Pass the keyboard after Orange finishes. Both race the same weather. Each fall adds 5 seconds. Times within 0.1 s tie.':''))
+ setText('partyHint','After a fall, release movement and start walking again. The dot follows your weight. Lean the other way to recover. At a bench, stop on the left for four seconds. Steer around rock ledges or hold the safe walk key to scramble over. A heavy pack makes climbing harder and an uneven load pulls you downhill on a cross slope. Stop for several seconds to catch your breath. Rest clears strain, but only supplies and dedicated rest spots restore energy. Wet shortcuts cost more effort than the steps or cedar walk. '+(game===1?'Hold Z as Orange or N as Blue to anchor within arm’s reach. Stop beside a braced climber and they can climb faster for less energy. Grab a slipping partner before the fall. Helping costs energy. Orange moves with WASD. Blue uses IJKL, O to hurry, U to walk safely, Y / P to balance left / right and 8 / 9 to eat or drink. Orange passes food / water with 3 / 4, Blue with 6 / 7. Stay within 2 m to share. Emergency passes reach an exhausted partner anywhere. F / G swaps the first aid kit / shelter. First aid limits the first injury. T deploys the shelter once for 12 energy each over 4 seconds.':game===2?'Pass the keyboard after Orange finishes. Both race the same weather. Each fall adds 5 seconds. Times within 0.1 s tie.':''))
  last=performance.now()
 }
 function togglePause(){if(state==='play')show('pause');else if(state==='pause'){last=performance.now();show('play')}}
@@ -838,7 +837,25 @@ function finish(success){
  }
  setText('title',title);el('stats').innerHTML=stats
 }
-function notify(txt,duration=1.7,p=player){p.notice=txt;p.until=elapsed+duration}
+function notify(txt,duration=1.7,p=player){
+ p.notice=txt;p.until=elapsed+duration
+ p.blocked28=/^(Slow down|Move closer|Move together|Check pack|No |Save it)/.test(txt)
+}
+function fieldCue28(p){
+ if(p.fall||p.slide||p.arrived)return ''
+ if(p.shelter)return 'shelter'
+ if(p.assist23)return 'pair'
+ if(!p.energy){
+  if(p.items[0])return 'food'
+  if(p.items[1])return 'water'
+  if(game===1&&people[1-p.id].items.some(Boolean))return 'pair'
+  if(game===1&&!sheltered&&shared[1]>=0)return 'shelter'
+ }
+ if(p.blocked28&&elapsed<p.until)return 'blocked'
+ if(p.regroup)return 'grip'
+ if(restSites25.some(at=>at>p.rest21&&abs(at+p.z)<=5))return 'bench'
+ return ''
+}
 function perform(p,kind,role,target=null){
  const duration=role==='eat'?(kind?1.55:1.65):1.4
  p.busy=duration
@@ -1333,14 +1350,24 @@ function move(p,dt){
   p.energy=min(p.cap,max(0,p.energy-6));balance=.57
  }
  const roll=p.slide?p.slide*(.72+.61*(1-p.slideTime/p.window))*(1-p.braking/.38):p.recover?p.correction*.44*min(1,p.recover/.34):0
- const lean=fall>0?0:roll?roll*cos(yaw+a):(1-balance)*sin(phase*.5)*.24+.34*p.stumbleSide20*p.stumble20
+ // Shift the shoulders toward the load before a slip. Let a planted
+ // pole damp the same motion the camera and balance indicator follow.
+ const ledgeLoad=rock&&m&&!s&&radius<rock.r+.28?.55:0
+ const strain=fall||brace||locked?0:max(ledgeLoad,clamp((.68-balance)*2.25,0,1))
+ const side=bankForce+p.bias*.56*cos(yaw+a)+p.yawRate*.11+.19*sin(phase*1.5)
+ const drift28=p.slide?p.slide*(1-clamp(p.braking/.38,0,1)):strain*clamp(4*side,-1,1)*.67
+ p.sway28=(p.sway28||0)+(drift28-(p.sway28||0))*(1-exp(-dt*(p.slide?17:8)))
+ p.brace28=!!brace&&!fall&&!p.slide
+ p.balance28=fall?0:p.slide?Math.round(drift28*10):Math.round(p.sway28*10)
+ if(strain>.48&&(speed>.35||ledgeLoad)&&elapsed>=(p.scuff28||0)){trailAudio.cue(p,'scuff');p.scuff28=elapsed+2.2}
+ const lean=fall>0?0:roll?roll*cos(yaw+a):.18*p.sway28*cos(yaw+a)+(1-balance)*sin(phase*.5)*.24+.34*p.stumbleSide20*p.stumble20
  Object.assign(p,{x,y,z,yaw,phase,speed,balance,fall,arrived:z<=-LENGTH21})
  if(!p.rest21&&p.health>0&&!p.busy&&!fall&&!p.slide&&(p.energy<=0||(!p.regroup&&!f&&!s&&Math.abs(speed)<.05))&&z<=-273&&z>=-283&&x-path(z)<-1.28&&p.energy<p.cap){
   p.rest21=true;p.shelter=true;p.busy=4;notify('Resting · recovering energy',4,p)
  }
  rigs[p.id](x,y,z,yaw,phase,dist/dt,lean,walk,dt,brace,.54*load+.46*fatigue,p.onPlant??=plant.bind(null,p),fall?1-fall/fallTime:-1,1-p.health/100,p.action,p.items[1]>0,p)
  const upcoming=wetAt(x-sin(yaw)*1.06,z-cos(yaw)*1.06)
- p.info=fall?(p.impact?(p.treated?'First aid · −':'Injured　−')+p.damage+' health':'Lost footing'):p.slide&&brace?'Keep holding '+(game===1&&p.id?'U':'Space')+' · steadying':p.slide?(p.slide<0?'Slipping left · press '+counterKeys(p)[1][3]+' →':'Slipping right · press ← '+counterKeys(p)[0][3]):p.arrived?'At the finish':p.shelter?p.notice:p.energy<=0?(p.items.some(Boolean)?'Exhausted · eat or drink':'Needs supplies'):elapsed<p.until?p.notice:p.regroup?'Press move again':p.energy<24&&!p.slide&&balance>=.4?(p.items.some(Boolean)?'Low energy · eat or drink':'Low energy'):p.assist23?.kind==='climb'?(assisted?'Climbing together':'Anchoring'):waiting?'Wait for partner':brace?'Braced · safe pace':p.stumbleDelay20>1.06&&!p.recover&&balance>=.4?'Stumbled · hold '+(game===1&&p.id?'U':'Space')+' to steady':balance<.4?'Slow down · hold '+(game===1&&p.id?'U':'Space'):p.stopLoad>.55?'Braking':p.downhill20>.47?'Downhill · hold '+(game===1&&p.id?'U':'Space')+' to brake':wet||upcoming?'Slippery crossing':''
+ p.info=fall?(p.impact?(p.treated?'First aid · −':'Injured　−')+p.damage+' health':'Lost footing'):p.slide&&brace?'Steadying':p.slide?(p.slide<0?'Slipping left':'Slipping right'):p.arrived?'At the finish':p.shelter?p.notice:p.energy<=0?(p.items.some(Boolean)?'Exhausted · eat or drink':'Needs supplies'):elapsed<p.until?p.notice:p.regroup?'Press move again':p.energy<24&&!p.slide&&balance>=.4?(p.items.some(Boolean)?'Low energy · eat or drink':'Low energy'):p.assist23?.kind==='climb'?(assisted?'Climbing together':'Anchoring'):waiting?'Wait for partner':brace?'Braced · safe pace':p.stumbleDelay20>1.06&&!p.recover&&balance>=.4?'Stumbled':balance<.4?'Losing balance':p.stopLoad>.55?'Braking':p.downhill20>.47?'Steep descent':wet||upcoming?'Slippery crossing':''
 }
 function hike(dt){
  elapsed+=dt
@@ -1356,27 +1383,7 @@ function hike(dt){
  el('msg').classList.toggle('risk',people.some(p=>p.slide))
  setText('msg',people.filter(q=>q.info).map(q=>(isDuo?names[q.id]+' · ':'')+q.info).join('　/　'))
  setText('dist',Math.ceil(LENGTH21+Math.max(...people.map(q=>q.z)))+' m left　·　'+clockString(elapsed))
- setText('weather',station21(z)+'　·　'+weather.name+(game===2?'　+'+player.slips*5+' s':''))
- const r=routes.at(player.x,player.z)
- let hint=z<-295?'Forest opening · finish ahead':people.some(q=>q.z<=-273&&q.z>=-283&&!q.rest21)?'↖ Stop off trail left to rest · 4 s':z<-138&&z>-145?'↖ Stepping stones　·　Cedar log ↗':z<-94&&z>-99?'Hemple Creek · keep to the middle':r.label?(r.label==='Wet scramble'||r.label==='Shallow ford'?r.label+' · brace':r.label+' · steady footing'):(z< -9&&z> -12.8?'↖ Stone steps　·　↑ Scramble':z< -39&&z> -43.2?'↑ Scramble　·　Cedar walk ↗':'')
- if(isDuo){
-  const b=routes.at(people[1].x,people[1].z)
-  if(r.label||b.label){
-   const prompt=(lane,key)=>lane.risk>1?lane.label+' · brace '+key:lane.label||'Trail'
-   hint=prompt(r,'Space')+'　/　'+prompt(b,'U')
-  }
- }
- const obstacle=ledge22(x,z)
- if(obstacle&&z>obstacle.z-obstacle.r-1.5&&z<obstacle.z+4.5){
-  hint=(obstacle.side>0?'↖ Pass left':'Pass right ↗')+'　·　Hold '+(isDuo?'Space / U':'Space')+' to climb'
- }
- if(isDuo){
-  const slipping=people.find(q=>q.slide)
-  if(slipping&&!people[1-slipping.id].slide)hint=names[1-slipping.id]+' · '+(slipping.id?'Z':'N')+' to catch nearby'
-  else if(obstacle&&!slipping&&Math.abs(obstacle.z-z)<2.35)hint+=' · Z / N assist'
- }
- setText('pin',hint)
- if(!isDuo&&el('guide').hidden!==(z< -4))el('guide').hidden=z< -4
+ setText('weather',station21(z)+(game===2?'　+'+player.slips*5+' s':''))
  people.forEach((q,i)=>{
   const foot=q.footing
   if(foot){
@@ -1388,7 +1395,7 @@ function hike(dt){
    setText('read'+i+j,Math.ceil(v)+(j===1?' / '+q.cap:'%'))
    el('bar'+i+j).style.transform='scaleX('+(v/100).toFixed(3)+')'
   })
-  setText('pack'+i,'Food '+q.items[0]+'　Water '+q.items[1]+'　'+mass(q.items).toFixed(2)+' kg'+(isDuo?('　'+(shared[0]===i?'✚':'')+(shared[1]===i?'△':'')):''))
+  if(!field27)setText('pack'+i,'Food '+q.items[0]+'　Water '+q.items[1]+'　'+mass(q.items).toFixed(2)+' kg'+(isDuo?('　'+(shared[0]===i?'✚':'')+(shared[1]===i?'△':'')):''))
  })
  if(people.some(q=>q.fall>0||q.slide))return
  if(people.some(q=>q.health===0)){finish(false);return}
@@ -1398,6 +1405,7 @@ function hike(dt){
  }
 }
 const eye20=new T.Vector3()
+const reduceMotion28=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
 function view(dt){
  const key=k=>+keys.has(k)
  look=clamp(look+dt*1.72*(key('ArrowLeft')-key('ArrowRight')),-1.55,1.55)
@@ -1445,6 +1453,7 @@ let timeBank=0;function tick(now){
 }
  else {updateWeather(0);rigs[0](x,y,z,yaw,phase,0,0,walk,dt,false,loadFrac(bag),null,-1,0,null,bag[1]>0)}
  view(dt)
+ if(state==='play'&&game!==1&&!reduceMotion28)cam.rotation.z=-.027*(player.sway28||0)
  trailAudio.update(cam.rotation.y,x,z,clamp((drops.material.opacity-.125)/.16,0,1))
  const gustTime=state==="pack"?t:elapsed
  brush18.value.set(people[0].x,people[0].z,people[1]?.x??1000,people[1]?.z??1000)

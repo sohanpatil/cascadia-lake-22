@@ -1,4 +1,5 @@
 #import <Cocoa/Cocoa.h>
+#import <unistd.h>
 
 // AppKit launch screens. Standard NSButton actions preserve keyboard focus and VoiceOver.
 static const unsigned pine27=0x10201f, sun27=0xffbe70, white27=0xfff8e8, pale27=0xb8cdc5;
@@ -141,7 +142,7 @@ static void bg27(NSImage *image,NSRect box,CGFloat pan){
 @property(strong) NSImage *image;
 @property NSInteger origin,game,difficulty,page,hiker;
 @property(copy) NSString *station,*mass,*advice;
-@property BOOL warning;
+@property BOOL warning,empty28;
 @end
 static const CGFloat profile27[]={
 329.6,326.2,349.5,378.6,403.9,423.8,431.9,449.3,454.2,453.7,449.8,440.2,447.6,454.1,460.5,463.9,479.7,505.7,530.2,546.2,562.5,569.9,577.0,584.7,596.4,604.7,616.6,626.3,637.0,648.3,660.2,673.5,681.0,693.2,705.2,711.8,720.3,727.3,732.6,736.3,739.0,738.8,738.8,745.6,747.5,745.3,746.1,741.7,740.9,745.4,746.7,742.7,740.5,739.1,748.2,749.3,744.0,741.8,742.0,739.1,738.8,738.8,739.0,736.3,732.6,727.3,720.3,711.8,705.2,693.2,681.0,673.5,660.2,648.3,637.0,626.3,616.6,604.7,596.4,584.7,577.0,569.9,562.5,546.2,530.2,505.7,479.7,463.9,460.5,454.1,447.6,440.2,449.8,453.7,454.2,449.3,431.9,423.8,403.9,378.6,349.5,326.2,329.6
@@ -186,7 +187,7 @@ static const CGFloat profile27[]={
  [ink27(pine27) setFill];NSRectFill(self.bounds);
  Trail27 *t=self.trail;
  if(t.page==0){
-  word27(@"Plan your hike",NSMakeRect(32,518,370,52),32,YES,white27,NO);
+  word27(@"Trailhead",NSMakeRect(32,518,183,52),32,YES,white27,NO);
   word27(@"STARTING POINT",NSMakeRect(34,253,183,24),11,YES,pale27,NO);
   word27(@"DIFFICULTY",NSMakeRect(34,208,146,24),11,YES,pale27,NO);
   NSArray *tips=@[@"Gentler footing and lower energy costs.",@"Watch your footing and brace on ledges.",@"Less recovery time and a harder climb."];
@@ -210,6 +211,16 @@ static const CGFloat profile27[]={
    word27(@"Balance the two to keep your pack steady.",NSMakeRect(34,134,416,32),14,NO,pale27,NO);
   }
   word27(@"Food +36 energy    Water +24 energy, +35 balance, +55 hydration",NSMakeRect(34,85,426,29),13,NO,pale27,NO);
+ }else if(t.page==3){
+  word27(@"Saved hikes",NSMakeRect(33,462,364,60),32,YES,white27,NO);
+  if(t.empty28){
+   symbol27(@"bookmark",NSMakeRect(212,291,52,53),sun27);
+   word27(@"No saved hikes yet",NSMakeRect(30,225,416,42),21,YES,white27,YES);
+   word27(@"Solo and Expedition hikes will appear here.",NSMakeRect(29,196,418,26),14,NO,pale27,YES);
+  }else{
+   word27(@"Choose a hike to continue.",NSMakeRect(35,439,395,24),14,NO,pale27,NO);
+   word27(t.advice,NSMakeRect(184,21,108,38),14,NO,pale27,YES);
+  }
  }else{
   word27(@"Controls",NSMakeRect(33,457,364,60),32,YES,white27,NO);
   NSArray *rows=@[@[@"",@"Orange",@"Blue",@"Controller"],@[@"Walk",@"W A S D",@"I J K L",@"Left stick"],@[@"Hurry",@"Shift",@"O",@"RT"],@[@"Brace",@"Space",@"U",@"LT"],@[@"Balance",@"Q / E",@"Y / P",@"LB / RB"],@[@"Eat / drink",@"1 / 2",@"8 / 9",@"X / Y"],@[@"Pass supplies",@"3 / 4",@"6 / 7",@"D-pad ← →"],@[@"Assist",@"Z",@"N",@"A"],@[@"Swap aid / tent",@"F / G",@"F / G",@"Stick clicks"]];
@@ -227,11 +238,96 @@ static const CGFloat profile27[]={
 @end
 static NSArray *starts27(void){return @[@0,@90,@920,@1108,@1600,@2014,@2400,@3150,@3790,@4190,@4700,@5200,@5395,@5700,@6000,@6800,@9000];}
 static NSArray *titles27(void){return @[@"Trailhead",@"Hemple Creek",@"Twentytwo Creek",@"Lower falls",@"Switchbacks",@"Upper falls",@"Talus approach",@"High traverse",@"Wetland",@"Lake outlet",@"West shore",@"Cirque",@"Marsh",@"East shore",@"Descent",@"Valley view",@"Lower forest"];}
+// Only enumerate known chapters. The runtime still validates the terrain and
+// the full player state before loading a checkpoint.
+@interface Hike28:NSObject
+@property(copy) NSString *path,*name,*caption,*detail;
+@property(strong) NSData *data;
+@property(strong) NSDate *modified;
+@property NSInteger game,index,position;
+@property unsigned long long inode,size;
+@end
+@implementation Hike28
+@end
+static BOOL finite28(id n){
+ return [n isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID() && isfinite([n doubleValue]);
+}
+static NSInteger position28(NSDictionary *save,NSInteger game,NSNumber *origin){
+ if(![save isKindOfClass:NSDictionary.class]||![save[@"version"] isEqual:@23]||!finite28(save[@"game"])||![save[@"game"] isEqual:@(game)]||
+    ![save[@"run"] isKindOfClass:NSString.class]||!finite28(save[@"elapsed"])||[save[@"elapsed"] doubleValue]<0||[save[@"elapsed"] doubleValue]>1e7||
+    !finite28(save[@"mode"])||![@[@0,@1,@2] containsObject:save[@"mode"]])return -1;
+ NSArray *team=save[@"shared"];
+ if(![team isKindOfClass:NSArray.class]||team.count!=2||![save[@"sheltered"] isKindOfClass:NSNumber.class]||
+    CFGetTypeID((__bridge CFTypeRef)save[@"sheltered"])!=CFBooleanGetTypeID())return -1;
+ for(id owner in team)if(!finite28(owner)||![@[@(-1),@0,@1] containsObject:owner])return -1;
+ NSArray *people=save[@"people"];
+ if(![people isKindOfClass:NSArray.class]||people.count!=game+1)return -1;
+ double lead=0,back=10200;
+ for(NSDictionary *h in people){
+  if(![h isKindOfClass:NSDictionary.class]||!finite28(h[@"origin25"])||![h[@"origin25"] isEqual:origin]||
+     !finite28(h[@"z"])||!finite28(h[@"health"])||[h[@"health"] doubleValue]<=0||!finite28(h[@"energy"])||[h[@"energy"] doubleValue]<=0)return -1;
+  double d=-[h[@"z"] doubleValue];if(d<0||d>10200)return -1;
+  back=MIN(back,d);lead=MAX(lead,d);
+ }
+ return back<10200&&lead-back<=1.521?(NSInteger)floor(back):-1;
+}
+static Hike28 *read28(NSString *dir,NSInteger game,NSInteger index){
+ if(!dir.length||game<0||game>1||index<0||index>=starts27().count)return nil;
+ NSNumber *origin=starts27()[index];
+ NSString *file=[dir stringByAppendingPathComponent:[NSString stringWithFormat:@"lake22-full25-%ld-%@.json",(long)game,origin]];
+ NSDictionary *attrs=[NSFileManager.defaultManager attributesOfItemAtPath:file error:nil];
+ if(![attrs.fileType isEqual:NSFileTypeRegular])return nil;
+ Hike28 *v=[Hike28 new];v.path=file;v.game=game;v.index=index;
+ v.modified=attrs.fileModificationDate;v.inode=attrs.fileSystemFileNumber;v.size=attrs.fileSize;
+ if(v.size<65536)v.data=[NSData dataWithContentsOfFile:file];
+ NSDictionary *save=v.data?[NSJSONSerialization JSONObjectWithData:v.data options:0 error:nil]:nil;
+ v.position=position28(save,game,origin);
+ v.name=[NSString stringWithFormat:@"%@   ·   %@",game?@"Expedition":@"Solo",titles27()[index]];
+ NSString *stamp=[NSDateFormatter localizedStringFromDate:v.modified dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle];
+ if(v.position<0){
+  v.caption=@"Unavailable";v.detail=stamp;
+ }else{
+  NSInteger seconds=[save[@"elapsed"] integerValue];
+  NSString *time=seconds>=3600?[NSString stringWithFormat:@"%ldh %02ldm",seconds/3600,seconds%3600/60]:
+   [NSString stringWithFormat:@"%ldm %02lds",seconds/60,seconds%60];
+  v.caption=[NSString stringWithFormat:@"%ld m",v.position];
+  v.detail=[NSString stringWithFormat:@"%@    ·    %@    ·    %@",@[@"Explore",@"Trek",@"Expert"][[save[@"mode"] integerValue]],time,stamp];
+ }
+ return v;
+}
+@interface Resume28:NSButton
+@property(strong) Hike28 *hike;
+@end
+@implementation Resume28
+-(BOOL)isFlipped{return NO;}
+-(void)drawRect:(NSRect)dirty{
+ Hike28 *v=self.hike;unsigned accent=v.game?0x9ed9f5:sun27;
+ NSRect b=NSInsetRect(self.bounds,1,1);BOOL remove=self.tag>=200;
+ rect27(b,10,self.isHighlighted?0x3d5953:remove?0x182c2a:0x203433);
+ if(remove){
+  symbol27(@"trash",NSMakeRect(12,32,20,22),self.isHighlighted?0xffb695:pale27);
+ }else{
+  symbol27(v.game?@"person.2.fill":@"figure.hiking",NSMakeRect(14,50,19,20),accent);
+  word27(v.name,NSMakeRect(41,47,213,25),15,YES,white27,NO);
+  word27(v.caption,NSMakeRect(253,47,92,25),14,YES,v.position>=0?accent:0xffaa91,YES);
+  word27(v.detail,NSMakeRect(15,25,322,21),12,NO,pale27,NO);
+  rect27(NSMakeRect(15,13,323,3),1.5,0x48605b);
+  if(v.position>=0)rect27(NSMakeRect(15,13,MAX(3.,323.*v.position/10200.),3),1.5,accent);
+ }
+ if(self.window.firstResponder==self&&NSApp.isFullKeyboardAccessEnabled)
+  stroke27([NSBezierPath bezierPathWithRoundedRect:NSInsetRect(b,3,3) xRadius:7 yRadius:7],1,white27);
+}
+@end
 @interface Loadout25:NSObject<NSWindowDelegate>{
  NSWindow *panel;
  Trail27 *trail;
  Sheet27 *sheet;
- NSView *plan,*pack,*help;
+ NSView *plan,*pack,*help,*library28;
+ Choice27 *libraryButton,*previous28,*next28;
+ Resume28 *cells28[4][2];
+ NSArray<Hike28 *> *hikes28;
+ NSInteger page28;
+ Hike28 *selected28;
  NSPopUpButton *station;
  Choice27 *modes[3],*levels[3],*resume,*start,*hikers[2],*equipment[6],*supplies[2][5],*shared[2][3];
  NSInteger shoes[2],layer[2],count[2][2],kit[2],route;
@@ -240,9 +336,81 @@ static NSArray *titles27(void){return @[@"Trailhead",@"Hemple Creek",@"Twentytwo
 -(NSArray *)choose:(NSString *)root;
 @end
 @implementation Loadout25
+-(NSString *)directory28{
+ NSString *dir=NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask,YES).firstObject;
+ return [dir stringByAppendingPathComponent:@"Cascadia"];
+}
+-(void)loadLibrary28{
+ NSMutableArray *all=[NSMutableArray array];
+ NSString *dir=[self directory28];
+ for(int game=0;game<2;game++)for(int i=0;i<starts27().count;i++){
+  Hike28 *entry=read28(dir,game,i);if(entry)[all addObject:entry];
+ }
+ [all sortUsingComparator:^NSComparisonResult(Hike28 *a,Hike28 *b){return [b.modified compare:a.modified];}];
+ hikes28=all;
+ libraryButton.title=hikes28.count?[NSString stringWithFormat:@"Saved hikes   %ld",(long)hikes28.count]:@"Saved hikes";
+ [libraryButton setNeedsDisplay:YES];
+}
+-(void)showLibrary28{
+ NSInteger pages=(hikes28.count+3)/4;
+ page28=MAX(0,MIN(pages-1,page28));
+ previous28.hidden=next28.hidden=pages<=1;
+ previous28.enabled=page28>0;next28.enabled=page28+1<pages;
+ trail.empty28=!hikes28.count;
+ trail.advice=pages>1?[NSString stringWithFormat:@"%ld  /  %ld",page28+1,pages]:@"";
+ for(int i=0;i<4;i++){
+  NSInteger ix=4*page28+i;
+  Hike28 *v=ix<hikes28.count?hikes28[ix]:nil;
+  for(int k=0;k<2;k++){
+   Resume28 *b=cells28[i][k];b.hike=v;b.hidden=!v;b.enabled=v&&(k||v.position>=0);
+   if(v){
+    b.toolTip=[NSString stringWithFormat:@"%@ %@, %@. %@",k?@"Delete":v.position<0?@"Unavailable":@"Resume",v.name,v.caption,v.detail];
+    [b setAccessibilityLabel:b.toolTip];
+   }
+   [b setNeedsDisplay:YES];
+  }
+ }
+}
+-(BOOL)confirm28:(Hike28 *)v{
+ NSAlert *ask=[NSAlert new];
+ ask.messageText=@"Delete this hike?";
+ ask.informativeText=[NSString stringWithFormat:@"%@  ·  %@\n%@\n\nThis permanently removes this save from this Mac.",v.name,v.caption,v.detail];
+ [ask addButtonWithTitle:@"Cancel"];[ask addButtonWithTitle:@"Delete"];
+ ask.buttons[0].keyEquivalent=@"\r";ask.buttons[1].keyEquivalent=@"";
+ if(@available(macOS 11.0,*))ask.buttons[1].hasDestructiveAction=YES;
+ return [ask runModal]==NSAlertSecondButtonReturn;
+}
+-(BOOL)unchanged28:(Hike28 *)v{
+ // The visible row must still match the exact save after confirmation.
+ Hike28 *now=read28([self directory28],v.game,v.index);
+ BOOL same=now&&[now.path isEqual:v.path]&&now.inode==v.inode&&now.size==v.size&&[now.modified isEqual:v.modified]&&
+  (now.data==v.data||[now.data isEqual:v.data]);
+ if(!same){
+  NSAlert *a=[NSAlert new];a.messageText=@"This save has changed.";
+  a.informativeText=@"Review the updated list and choose again.";[a runModal];
+  [self loadLibrary28];[self refresh];
+ }
+ return same;
+}
+-(void)useHike28:(Hike28 *)v remove:(BOOL)remove{
+ if(!v||(!remove&&v.position<0))return;
+ if(remove&&![self confirm28:v])return;
+ if(![self unchanged28:v])return;
+ if(!remove){
+  trail.game=v.game;route=v.index;trail.origin=[starts27()[route] integerValue];
+  continuing=YES;[NSApp stopModal];return;
+ }
+ // unlink cannot recursively remove a directory if the file was swapped.
+ if(unlink(v.path.fileSystemRepresentation)!=0){
+  NSAlert *a=[NSAlert new];a.messageText=@"Couldn’t delete this hike.";
+  a.informativeText=@"Check that you can edit saved hikes on this Mac.";
+  [a runModal];
+ }
+ [self loadLibrary28];[self refresh];
+}
 -(void)refresh{
  NSInteger g=trail.game,m=trail.difficulty,k=trail.hiker,origin=trail.origin;
- plan.hidden=trail.page!=0;pack.hidden=trail.page!=1;help.hidden=trail.page!=2;
+ plan.hidden=trail.page!=0;pack.hidden=trail.page!=1;help.hidden=trail.page!=2;library28.hidden=trail.page!=3;
  [station selectItemAtIndex:g==2?0:route];station.enabled=g!=2;
  trail.station=titles27()[station.indexOfSelectedItem];
  for(int j=0;j<3;j++){
@@ -258,28 +426,9 @@ static NSArray *titles27(void){return @[@"Trailhead",@"Hemple Creek",@"Twentytwo
   equipment[j].chosen=j<3?shoes[k]==j:layer[k]==j-3;
   equipment[j].blue=k==1;
  }
- NSString *dir=NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask,YES).firstObject;
- NSString *slot=[dir stringByAppendingPathComponent:[NSString stringWithFormat:@"Cascadia/lake22-full25-%ld-%ld.json",(long)g,(long)origin]];
- found=g<2&&[NSFileManager.defaultManager isReadableFileAtPath:slot];
- // Show only distance here. The game validates the complete checkpoint before use.
- resume.title=@"Continue   →";
- if(found){
-  NSDictionary *attrs=[NSFileManager.defaultManager attributesOfItemAtPath:slot error:nil];
-  if([attrs.fileType isEqual:NSFileTypeRegular]&&attrs.fileSize<65536){
-   NSData *data=[NSData dataWithContentsOfFile:slot];
-   id save=data?[NSJSONSerialization JSONObjectWithData:data options:0 error:nil]:nil;
-   NSArray *people=[save isKindOfClass:NSDictionary.class]?save[@"people"]:nil;
-   if([people isKindOfClass:NSArray.class]&&people.count==g+1){
-    double position=10200;
-    for(id q in people){
-     NSNumber *z=[q isKindOfClass:NSDictionary.class]?q[@"z"]:nil;
-     if(![z isKindOfClass:NSNumber.class]||!isfinite(z.doubleValue)||z.doubleValue>0||z.doubleValue< -10200){position=-1;break;}
-     position=MIN(position,-z.doubleValue);
-    }
-    if(position>=0&&position<10200)resume.title=[NSString stringWithFormat:@"Continue    ·    %.0f m",floor(position)];
-   }
-  }
- }
+ selected28=g==2?nil:read28([self directory28],g,route);
+ found=selected28&&selected28.position>=0;
+ resume.title=found?[NSString stringWithFormat:@"Continue    ·    %@",selected28.caption]:@"Continue";
  resume.hidden=!found;resume.enabled=found;resume.keyEquivalent=found&&!trail.page?@"\r":@"";
  start.keyEquivalent=!found&&!trail.page?@"\r":@"";
  start.primary=!found;start.title=found?@"Start fresh":g==2?@"Start race   →":@"Set out   →";
@@ -294,9 +443,10 @@ static NSArray *titles27(void){return @[@"Trailhead",@"Hemple Creek",@"Twentytwo
  trail.advice=thirsty?@"Pack water for the long stretches.":low?@"Low reserves. Consider extra supplies.":@[@"Boots grip wet rock.",@"Runners favor firm ground.",@"Sandals slip in rain."][shoes[k]];
  if(!trail.warning)trail.advice=[trail.advice stringByAppendingString:@[@"   Shell balances warmth and weight.",@"   Fleece adds 520 g of warmth.",@"   Windbreaker saves 200 g."][layer[k]]];
  if(!trail.page){
-  trail.warning=found;
-  trail.advice=found?@"Continue uses saved gear. A fresh hike overwrites it on autosave.":g==2?@"Both racers take turns using Orange’s controls.":@"";
+  trail.warning=selected28!=nil;
+  trail.advice=found?@"Continue with saved gear or start over.":selected28?@"Save unavailable. Open Saved hikes to manage it.":g==2?@"Both racers take turns using Orange’s controls.":@"";
  }
+ if(trail.page==3)[self showLibrary28];
  for(NSView *v in (trail.page?pack:plan).subviews){
   if([v isKindOfClass:Choice27.class]){
    Choice27 *b=(Choice27 *)v;
@@ -311,8 +461,25 @@ static NSArray *titles27(void){return @[@"Trailhead",@"Hemple Creek",@"Twentytwo
  if(sender==station){route=station.indexOfSelectedItem;trail.origin=station.selectedItem.tag;}
  else if(tag==1){trail.page=1;trail.hiker=0;}
  else if(tag==2)trail.page=2;
- else if(tag==3)trail.page=0;
- else if(tag==4||tag==5){continuing=tag==5;[NSApp stopModal];return;}
+ else if(tag==3){trail.page=0;[self loadLibrary28];}
+ else if(tag==7){trail.page=3;page28=0;[self loadLibrary28];}
+ else if(tag==8)page28--;
+ else if(tag==9)page28++;
+ else if([sender isKindOfClass:Resume28.class]){[self useHike28:[sender hike] remove:tag>=200];return;}
+ else if(tag==5){[self useHike28:selected28 remove:NO];return;}
+ else if(tag==4){
+  Hike28 *slot=trail.game==2?nil:read28([self directory28],trail.game,route);
+  if(slot){
+   NSAlert *ask=[NSAlert new];ask.messageText=@"Start over?";
+   ask.informativeText=[NSString stringWithFormat:@"%@  ·  %@\n\nYour next save will replace this hike, even when you close the app.",slot.name,slot.caption];
+   [ask addButtonWithTitle:@"Cancel"];[ask addButtonWithTitle:@"Start over"];
+   ask.buttons[0].keyEquivalent=@"\r";ask.buttons[1].keyEquivalent=@"";
+   if(@available(macOS 11.0,*))ask.buttons[1].hasDestructiveAction=YES;
+   if([ask runModal]!=NSAlertSecondButtonReturn){[self refresh];return;}
+   if(![self unchanged28:slot])return;
+  }
+  continuing=NO;[NSApp stopModal];return;
+ }
  else if(tag==6){cancelled=YES;[NSApp stopModal];return;}
  else if(tag>=10&&tag<13){trail.game=tag-10;trail.origin=trail.game==2?0:[starts27()[route] integerValue];}
  else if(tag>=20&&tag<23)trail.difficulty=tag-20;
@@ -343,6 +510,16 @@ static NSArray *titles27(void){return @[@"Trailhead",@"Hemple Creek",@"Twentytwo
  plan=[[NSView alloc] initWithFrame:sheet.bounds];[sheet addSubview:plan];
  pack=[[NSView alloc] initWithFrame:sheet.bounds];[sheet addSubview:pack];
  help=[[NSView alloc] initWithFrame:sheet.bounds];[sheet addSubview:help];
+ library28=[[NSView alloc] initWithFrame:sheet.bounds];[sheet addSubview:library28];
+ libraryButton=choice27(plan,self,7,NSMakeRect(218,524,157,40),@"Saved hikes");
+ previous28=choice27(library28,self,8,NSMakeRect(33,21,121,38),@"Previous");
+ next28=choice27(library28,self,9,NSMakeRect(323,21,121,38),@"Next");
+ for(int i=0;i<4;i++)for(int k=0;k<2;k++){
+  Resume28 *b=cells28[i][k]=[[Resume28 alloc] initWithFrame:NSMakeRect(k?398:33,348-i*92,k?46:354,86)];
+  b.tag=(k?200:100)+i;b.bordered=NO;b.title=@"";b.target=self;
+  b.action=@selector(choose27:);b.focusRingType=NSFocusRingTypeNone;[library28 addSubview:b];
+ }
+ [self loadLibrary28];
  trail.difficulty=1;kit[1]=1;
  for(int j=0;j<2;j++){count[j][0]=2;count[j][1]=1;}
  Choice27 *exit=choice27(plan,self,6,NSMakeRect(380,524,64,40),@"Quit");exit.compact=YES;exit.keyEquivalent=@"\e";
@@ -364,7 +541,7 @@ static NSArray *titles27(void){return @[@"Trailhead",@"Hemple Creek",@"Twentytwo
  choice27(plan,self,2,NSMakeRect(243,116,201,43),@"Controls");
  resume=choice27(plan,self,5,NSMakeRect(233,29,211,49),@"Continue   →");resume.primary=YES;
  start=choice27(plan,self,4,NSMakeRect(33,29,411,49),@"Set out   →");
- for(NSView *v in @[pack,help]){
+ for(NSView *v in @[pack,help,library28]){
   Choice27 *back=choice27(v,self,3,NSMakeRect(26,532,84,31),@"←   Back");
   back.compact=YES;back.keyEquivalent=@"\e";
  }
@@ -388,6 +565,8 @@ static NSArray *titles27(void){return @[@"Trailhead",@"Hemple Creek",@"Twentytwo
  [self refresh];[panel center];
  if([NSProcessInfo.processInfo.environment[@"CASCADIA_PREVIEW27"] isEqual:@"1"]){
   [self savePreview:@"launch-plan.png"];
+  [self choose27:libraryButton];[self savePreview:@"launch-saves.png"];
+  [self choose27:[library28 viewWithTag:3]];
   [self choose27:modes[1]];
   trail.page=1;[self refresh];[self savePreview:@"launch-pack.png"];
   trail.page=2;[self refresh];[self savePreview:@"launch-controls.png"];return nil;

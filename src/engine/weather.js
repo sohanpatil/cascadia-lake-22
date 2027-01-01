@@ -36,9 +36,30 @@ function makeWeather(scene,cam,sun,drops) {
     const showers=.36*Math.sin(t*.049-.5)+.17*Math.cos(t*.104+1);
     return edge(bank+showers,.14,.91);
   }
+  // Forecast only samples the rain curve, never lights or the live scene.
+  const band=wet=>wet>.68?2:wet>.18?1:0;
+  let checked=-1,current=-1,change=0,event='';
+  function forecast(seconds,wet){
+    const now=Math.floor(seconds),level=band(wet);
+    if(now===checked&&current===level)return;
+    if(level!==current||now<checked||now>=change){
+      current=level;
+      for(change=now+1;change<=now+600;change++){
+        const next=band(rain(change));
+        if(next===level)continue;
+        event=next===2?'Heavy rain':next===0?'Rain stops':level===2?'Rain eases':'Rain';
+        break;
+      }
+      if(change>now+600)event='';
+    }
+    const left=change-now;
+    result.forecast28=event?event+' in '+(left>=60?Math.floor(left/60)+'m ':'')+(left%60)+'s':level?'Steady rain':'Dry ahead';
+    checked=now;
+  }
   return function updateWeather(seconds,altitude=0,exposure=0){
     const phase=seconds*.128;
     const wet=rain(seconds), cloudCover=.31*rain(seconds+6)+.69*wet;
+    forecast(seconds,wet);
     const haze=.48*wet+.52*rain(seconds-7);
     const gust=.5+.28*Math.sin(phase*7)+.16*Math.sin(phase*12+.7)+.06*Math.sin(phase*31);
     const minutes=(430+Math.floor(seconds/15))%1440;
@@ -65,9 +86,9 @@ function makeWeather(scene,cam,sun,drops) {
     if(sky&&sky.isColor)sky.copy(fog.color);
     const wind=.026+(.045+.16*wet)*gust;
     const depthWind=.032*Math.sin(phase*5)*(.25+wet);
-    const visible=Math.round(count*(.09+.91*wet));
+    const visible=Math.round(count*edge(wet,.18,.26)*(.09+.91*wet));
     geo.setDrawRange(0,visible*2);
-    drops.material.opacity=.108+.177*wet+.038*gust;
+    drops.material.opacity=edge(wet,.18,.26)*(.108+.177*wet+.038*gust);
     drops.frustumCulled=false;
     drift.value.set(wind,0,depthWind);
     result.name=wet>.68?'Squall':wet>.18?'Rain':'Drizzle';

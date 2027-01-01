@@ -2,6 +2,8 @@
 @interface Inspect27:Loadout25
 @end
 @implementation Inspect27
+// Existing user saves must never participate in a launcher test.
+-(NSString *)directory28{return nil;}
 -(void)tap:(NSView *)parent tag:(NSInteger)tag{
  NSButton *b=[parent viewWithTag:tag];NSCAssert(b&&b.enabled&&!b.hidden,@"Missing button %ld",tag);[b performClick:nil];
 }

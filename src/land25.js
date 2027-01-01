@@ -11,7 +11,7 @@ const restSites25=[278,832,1300,1900,2330,2770,3290,3770,4230,4630,5190,5740,643
 function station21(z){
  for(const [at,angle] of turns26){
   const t=station25(-z),sign=z< -6000?-1:1
-  if((at-t)*sign>=-6&&(at-t)*sign<=14)return angle*sign>0?'Switchback ↱':'Switchback ↰'
+  if((at-t)*sign>=-6&&(at-t)*sign<=14)return angle*sign>0?'Right switchback':'Left switchback'
  }
  let k=0
  while(k<journey25.landmarks.length-1&&journey25.landmarks[k+1][0]<=-z)k++

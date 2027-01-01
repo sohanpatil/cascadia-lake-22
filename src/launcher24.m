@@ -13,6 +13,7 @@ int main(int argc,const char **argv){ @autoreleasepool {
   dialog.informativeText=@"Rebuild the application using pack25.";
   [dialog runModal];return 1;
  }
+ for(;;){ @autoreleasepool {
  NSMutableArray *args=[NSMutableArray arrayWithObjects:@"--expose-gc",[root stringByAppendingPathComponent:@"play24.cjs"],nil];
  BOOL test=argc>1&&(!strcmp(argv[1],"--check")||!strcmp(argv[1],"--tour"));
  if(test){
@@ -52,8 +53,19 @@ int main(int argc,const char **argv){ @autoreleasepool {
    if(e)[NSApp sendEvent:e];[NSApp updateWindows];
   }
  }
+ if(task.terminationStatus==28||task.terminationStatus==29){
+  [loading orderOut:nil];[NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+  [NSApp activateIgnoringOtherApps:YES];
+  if(task.terminationStatus==29){
+   NSAlert *error=[NSAlert new];error.messageText=@"Couldn’t open this hike.";
+   error.informativeText=@"The save was missing or unreadable. No progress was overwritten.";
+   [error runModal];
+  }
+  continue;
+ }
  if(task.terminationStatus){
   NSAlert *a=[NSAlert new];a.messageText=@"Trailward closed unexpectedly.";a.informativeText=@"The browser edition remains available in Trailward.html.";[a runModal];
  }
  return task.terminationStatus;
+ }}
 }}
