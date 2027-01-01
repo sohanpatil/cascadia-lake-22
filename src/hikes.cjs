@@ -25,7 +25,7 @@ const startResolution16=noop,setRigs=noop,adjust=noop,requestAnimationFrame=noop
 let onkeydown,onkeyup,onblur,needRedraw=false,headroom=0,overload=0,averageFrame=20
 `
 let store=new Map(),writes=0
-const localStorage={get writes(){return writes},clearCount(){writes=0},getItem:k=>store.get(k),setItem:(k,v)=>{store.set(k,v);writes++},removeItem:k=>store.delete(k)}
+const localStorage={get writes(){return writes},clearCount(){writes=0},getItem:k=>store.get(k),setItem:(k,v)=>{store.set(k,v);if(!k.startsWith('journal30-'))writes++},removeItem:k=>store.delete(k)}
 const source=[mock,'const showChart21=noop,plant=noop,rigs=[noop,noop],tracks=noop,clearTracks=noop;let timeBank=0,footIndex=0',
 between('const journey25=', 'function alpine25('),between('const LENGTH21=','function plantLibrary25'),read('engine/feet25.js'),read('engine/weather.js'),between('scene.background=new','const textures='),between('let rain=[],rg=', 'const bootCanvas='),between('const updateWeather=','const terrain20='),between('function checkpoints23()', 'const T=THREE,scene='),between('const el=id=>','const canvas=renderer.domElement'),between('const fallTime=','const eye20=')].join('\n;\n')
 function tests(){

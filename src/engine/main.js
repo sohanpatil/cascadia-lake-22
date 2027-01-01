@@ -783,6 +783,7 @@ Array.from(el('party').children).forEach((b,i)=>b.onclick=()=>pick(i))
 Array.from(el('playtype').children).forEach((b,i)=>b.onclick=()=>{game=i;pick(0)})
 Array.from(el('modes').children).forEach((b,i)=>b.onclick=()=>{mode=i;updatePack()})
 function show(next){
+ if(next!=='play')journal30.cancel()
  if(next==='pause')showChart21('pauseRoute',-Math.max(...people.map(q=>q.z)))
  state=next;trailAudio.change(next);keys.clear();drag=false;for(const q of people)releaseBrace(q)
  for(let [id,page] of [['start','pack'],['result','done'],['pause','pause']])el(id).hidden=page!==next
@@ -910,6 +911,7 @@ onkeydown=e=>{
  if(e.repeat)return
  const k=e.code
  if(k==='Enter'&&state==='pack')return begin()
+ if(k==='KeyB')return journal30.snap()
  if(k==='KeyV')return cycleDisplay18()
  if(k==='KeyM')return trailAudio.toggle()
  if(k==='KeyR'&&(state==='pause'||state==='done'))return reset()
@@ -1411,6 +1413,7 @@ function hike(dt){
  weather=updateWeather(elapsed)
  if(game===1)assistPair23(dt)
  for(const p of people)move(p,dt)
+ journal30.advance(dt)
  tracks(dt)
  x=people.reduce((s,q)=>s+q.x,0)/people.length
  y=people.reduce((s,q)=>s+q.y,0)/people.length
@@ -1459,6 +1462,9 @@ function view(dt){
  const ramp=clamp(min(f/.36,(1-f)/.38),0,1)
  const follow=ramp*ramp*(3-2*ramp)*clamp(1-abs(pitch)*1.6,0,1)
  let distance=(state==='pack'?3.25:game===1?3.52:2.24+.32*follow)*(1-.28*down)
+ // Drift in from the trailhead. Moving or looking hands control back immediately.
+ const opening30=state==='play'&&!reduceMotion28?journal30.opening:0
+ distance+=opening30*1.12
  for(const tree of pages.trees(z)){
   const X=tree.x-x,Z=tree.z-z,along=X*sx+Z*cz
   if(along<.1||along>distance+2.2)continue
@@ -1468,7 +1474,7 @@ function view(dt){
  camRadius=tracking?min(distance,camRadius+dt*3.4):distance
  let cx=x+sx*camRadius,zz=z+cz*camRadius
  let cy=max(walk(cx,zz)+.46,grade(z)+1.81+fordView*1.08+down*(game===1?1.67:1.24)-min(1,up)*1.37)
- cam.position.lerp(eye20.set(cx,cy,zz),tracking?1-exp(-dt*21):1)
+ cam.position.lerp(eye20.set(cx,cy+.39*opening30,zz),tracking?1-exp(-dt*21):1)
  tracking=true
  cam.rotation.order='YXZ'
  cam.rotation.set(-.295-.21*follow-.197*fordView+pitch*.95+(game===1?.077*min(1,down*3):0)-(1-min(1,camRadius/2.84))*.28,angle-(state==='pack'?.32:game===1?.035:.374-.151*follow-.38*fordView),0)

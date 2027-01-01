@@ -125,7 +125,8 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
    vec3 c=mix(deep,edge,nearEdge);
    vec3 reflection=day25(dir);
    c=mix(c,reflection,fresnel*.21+riffle);
-   c+=pow(max(0.,dot(dir,normalize(vec3(-.58,.46,-.55)))),260.)*vec3(.31,.28,.21);
+   float glint30=max(0.,dot(dir,normalize(vec3(-.58,.46,-.55))));
+   c+=(pow(glint30,260.)+.26*pow(glint30,36.))*vec3(.48,.42,.31)*(1.-.89*weather25);
    // Rain rings advance at independent phases and broaden near shore.
    vec2 cell=fract(st*2.4)-.5;
    float phase=fract(sec25*1.13+texture2D(noise25,floor(st*2.4)/256.).g);

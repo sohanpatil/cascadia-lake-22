@@ -57,6 +57,9 @@ const raw=ev('localStorage.getItem("'+slot+'")')
 const data=JSON.parse(raw)
 data.people[1].saturation18=1.7
 const load=data=>ev('localStorage.setItem("'+slot+'",'+JSON.stringify(JSON.stringify(data))+');reset();el("continue23").onclick();state')
+assert.equal(load({...JSON.parse(raw),journal30:{key:{toString:null}}}),'play')
+assert.match(ev('journal30.checkpoint().key'),/^journal30-\d+-\d+$/)
+
 assert.equal(load(data),'pack')
 for(const p of data.people)delete p.saturation18
 assert.equal(load(data),'play')

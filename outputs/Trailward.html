@@ -219,8 +219,22 @@ button{transition:background .14s,color .14s}
 #delete28{color:#ffb8a0}
 #keep28{background:var(--amber);color:var(--night)}
 @media(max-width:480px){#library28{padding:14px}.slot28{gap:4px}.slot28 .resume28{padding:10px}.slot28 b{font-size:14px}}
+#start #openJournal30,#album30 button{font:600 14px system-ui;background:#fff1;color:#ffce93;border:0;border-radius:9px;padding:8px 12px;margin:0;width:auto}
+#start #openJournal30{font-size:13px;margin-left:auto}
+#album30 button:hover,#album30 button[aria-pressed=true],#start #openJournal30:hover{background:#ffce93;color:#102820}
+#album30{color:#f6f3e9;width:min(630px,90vw);max-height:88vh;background:#112823;padding:24px;border:1px solid #fff3;border-radius:15px;overflow:auto;box-shadow:0 20px 60px #0007}
+#album30::backdrop{background:#06150f99;backdrop-filter:blur(9px)}
+#album30 .top30{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin:10px 0}
+#album30 .top30:first-child{margin:0 0 17px;color:#ffce93}
+#album30 h2{font:normal 38px Georgia,serif;margin:5px 0 14px}
+#album30 img,#cover30{border-radius:6px;width:100%;max-height:31vh;object-fit:contain;background:#061611}
+#album30 .roll30{display:flex;gap:6px;margin-top:6px}
+#album30 small,#album30 .notes30{color:#b2ccc0;line-height:1.55;font-size:14px}
+#album30 canvas{display:block;position:static;width:100%;height:45px;margin:8px 0 14px}
+#snap30{position:absolute;top:11%;left:50%;transform:translateX(-50%);background:#0b211cdd;padding:9px 15px;border-radius:20px;font-size:14px}
+#recap30{margin:8px 0 12px;color:#ffce93;font-size:14px}
 </style>
-<section id="ui" hidden><div id="flash27"><div class="flash27"></div><div class="flash27"></div></div>
+<dialog id="album30" aria-label="Hiking journal"></dialog><section id="ui" hidden><div role="status" id="snap30" hidden></div><div id="flash27"><div class="flash27"></div><div class="flash27"></div></div>
       <div id="hudRail27"><i id="hikeFill27"></i></div><header><div><b id="modeLabel"></b><h2>Lake 22</h2></div><div><div id="dist"></div><div id="weather"></div><div id="climate26"></div></div></header>
 <div id="pin"></div><div id="msg" role="status"></div><footer><div id="meters"></div><div id="help"></div><div id="other" hidden></div></footer></section>
 <section id="start"><aside class="aside27"><div class="eyebrow"><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 20 13 3l5 7 4-5 11 15H1ZM8 10l5 1 2-4M12 20l6-10 7 10"/></svg>Trailward</div>
@@ -228,7 +242,7 @@ button{transition:background .14s,color .14s}
         <div class="base27"><div class="range27">Lake 22　 /　 Washington</div><h1>Catch Twenty-Two</h1><div class="rail27"><i id="packFill27"></i></div><div id="packRoute"></div></div></aside>
     <div class="panel"><div class="pack21">
 <div class="libraryHead28"><h2>Trailhead</h2>
- <button id="openHikes28" aria-haspopup="dialog" aria-controls="library28">
+ <button id="openJournal30" aria-haspopup="dialog">Journal</button><button id="openHikes28" aria-haspopup="dialog" aria-controls="library28">
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>
   Saved hikes<span id="count28" hidden></span>
  </button>
@@ -271,7 +285,7 @@ button{transition:background .14s,color .14s}
 <section id="pause" hidden><aside class="aside27"><div class="eyebrow"><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 20 13 3l5 7 4-5 11 15H1ZM8 10l5 1 2-4M12 20l6-10 7 10"/></svg>Trailward</div>
 
         <div class="base27"><div class="range27">Lake 22　 /　 Washington</div><h1>Catch Twenty-Two</h1><div class="rail27"><i id="pauseFill27"></i></div><div id="pauseRoute"></div></div></aside><div class="panel">
-    <h2>Paused</h2><div class="sub" id="conditions28"></div><div id="vitals27"></div><button class="main" id="resume">Resume　 Esc</button>
+    <h2>Paused</h2><div class="sub" id="conditions28"></div><small>Camera　 B</small><div id="vitals27"></div><button class="main" id="resume">Resume　 Esc</button>
     <button id="save23">Save hike</button><div id="saved23" role="status"></div>
     <details class="fold27" id="controls27"><summary><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M2 5h20v14H2zM5 9h1M10 9h1M15 9h1M18 9h1M6 14h12"/></svg>Controls</summary><div class="stat">Move along trail <span>W A S D</span></div><div class="stat">Hurry / safe walk <span>Shift / Space</span></div><div class="stat">Balance left / right <span>Q / E</span></div><div class="stat">Eat / drink <span>1 / 2</span></div><div class="stat">Look around <span>Drag or arrows</span></div>
 <div class="stat">Field of view <span>Scroll or − / +</span></div><div class="stat">Reset view / toggle HUD <span>C / H</span></div>
@@ -279,7 +293,7 @@ button{transition:background .14s,color .14s}
     <details class="fold27" id="tips27"><summary><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M2 5q5-2 10 1q5-3 10-1v15q-5-2-10 1q-5-3-10-1ZM12 6v15"/></svg>Field guide</summary><div class="sub">Falls reduce health, walking speed and maximum energy until the hike ends. Food restores energy. Water also steadies you. When you slip, tap the opposite direction to recover. Hold Space to walk slowly without falling. Ease off before turning or stopping downhill. Fatigue slows turns and leaves less time to recover. Pack food on the left and water on the right. Planted poles help on rough ground.</div>
 <div class="sub"><hr>Four trail minutes pass each minute of play. Rain and wind draw heat away on open slopes. A fleece protects against cold, but makes you thirstier on warm climbs. Use water at low hydration. Stop on the left at marked rests to recover warmth and energy. A team shelter also warms both hikers. Shelter under dense branches to stay drier. Puddles and wet planks lose grip. Brace before a wet descent.</div><div id="partyHint" class="sub"></div><div id="auto27" class="sub"></div></details>
     <details class="fold27" id="pauseOptions27"><summary><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M2 6h5m5 0h10M2 12h12m5 0h3M2 18h4m5 0h11M7 4h5v4H7zM14 10h5v4h-5zM6 16h5v4H6z"/></svg>Settings</summary><div class="screen18">Resolution<button type="button" aria-label="Cycle render resolution" class="display18"></button></div><div class="stat">Sound <span id="soundState">On · M</span></div></details>
-    <button class="repack">Return to trailhead　 R</button></div></section><section id="result" hidden><div class="panel"><b id="summary"></b><h2 id="title"></h2><div id="stats"></div><button id="next" hidden>Start Blue’s attempt　→</button><button class="main repack">Repack　 R</button></div></section>
+    <button class="repack">Return to trailhead　 R</button></div></section><section id="result" hidden><div class="panel"><b id="summary"></b><h2 id="title"></h2><img id="cover30" alt="Last trail photograph" hidden><div id="recap30"></div><div id="stats"></div><button id="next" hidden>Start Blue’s attempt　→</button><button class="main repack">Repack　 R</button></div></section>
 <div id="load"><div class="eyebrow"><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 20 13 3l5 7 4-5 11 15H1ZM8 10l5 1 2-4M12 20l6-10 7 10"/></svg>Trailward</div>
 <span>Lake 22</span></div>
 <script>
@@ -384,7 +398,15 @@ function fitHead17(T,neck,person,lid,attention){
   const alar=bell(h-.131,.048)*bell(y-6.91,.058)
   const relief=.0034*cheek-.0022*hollow+.00155*rim+.00185*lip-.00132*fold+.0014*alar
   const depth=.033+z*.1+.0039*nose+.0035*brow+.003*chin+.0014*jaw+relief*sat((z-.95)*4)
-  p.push(-x*dx*(1+.041*jaw),yy,-depth)
+  // A mild asymmetry in the cheekbone, mandible and nasal bridge
+  // leaves the fitted eyelid margins and eyeball centres untouched.
+  const side30=(person.id==='sound'?-1:1)*Math.tanh(8*x)
+  const malar30=bell(h-.40,.212)*bell(y-7.015,.124)
+  const arch30=bell(ex,.19)*bell(y-7.49,.068)
+  const bridge30=bell(h,.123)*bell(y-7.086,.106)
+  const lip30=bell(h-.174,.063)*bell(y-6.592,.064)
+  p.push(-x*dx*(1+.041*jaw+.021*jaw*side30)+.0011*bridge30,
+    yy+side30*(.00142*arch30+.00116*lip30),-depth-side30*(.00157*malar30+.0014*jaw)-.0011*bridge30)
   let j=1;while(j<keys.length-1&&keys[j][0]<y)j++
   const [a,b]=keys[j-1],[c,d]=keys[j]
   const v=b+(d-b)*sat((y-a)/(c-a)),u=642+x*(658+86*bell(y-6.62,.105)+38*bell(y-6.85,.13))
@@ -398,12 +420,12 @@ function fitHead17(T,neck,person,lid,attention){
   const trough=bell(ey+.089-.24*ex,.028)*bell(ex+.024,.11)
   const ao=shade*(1-.30*orbital-.46*nostril-.33*bell(y-6.604,.018)*bell(h,.195))*
     (1-.43*lash-.18*trough-.14*corner)
-  const flush=cheek*.043+alar*.051+lip*.048+.13*corner
+  const flush=cheek*.059+alar*.071+lip*.059+.13*corner+.026*malar30
   rgb.push(ao*(1+flush),ao*(1-.47*flush),ao*(1-.21*flush))
   // Compress both lid loops to a shared crease when blinking. The brow
   // remains anchored and the inner surface follows the edge of the lid.
   const close=sat((.16-Math.abs(ex))/.058)*sat((.135-Math.abs(ey))/.077)*sat((z-1.28)*16)
-  pose.push(close*(7.274-y)*.091,lower*sat((z-.85)*2.8),brow)
+  pose.push(close*(7.274-y)*.091,lower*sat((z-.85)*2.8)*(1-.73*sat((h-.15)*2.3)),brow*(1+.24*side30))
   sclera.push(0,0,0)
  }
  // Independent round eyeballs share a batch with the face. The shader
@@ -1038,7 +1060,9 @@ function makeHiker(scene,blue=false) {
       const ridge=Math.cos(angle);
       const bias=side*x*(proximal?21:-18);
       const crimp=Math.cos(angle*1.74+bias);
-      const k=1+zone*(inner*(.035+.082*ridge+.031*crimp)-.026*(1-inner));
+      // Secondary diagonal compression folds die out before the cuffs.
+      const fan=bell(d+(proximal?-.086:.079),.051)*Math.sin(77*d-side*19*x+31*z);
+      const k=1+zone*(inner*(.035+.082*ridge+.031*crimp)-.026*(1-inner))+.041*fan*inner;
       const bunch=zone*inner*((proximal?-.006:.006)-d*.057+.0023*Math.sin(angle));
       p.setXYZ(i,x*k,y+bunch,z*k);
     });
@@ -1167,6 +1191,7 @@ function makeHiker(scene,blue=false) {
   let pace=0,lead=.335,landing=0,suspension=0;
   let braceAmount=0,stride=.67,transfer=0,twist=0,slope=0,bodyLean=0,step=null;
   let stopBend=0,biasLean=0,scanYaw=0,tired=0;
+  let fitting30=false,loadout30='',strapTime30=0,release30=0;
   let gaze=0,breathing=0,effort=0,turn=0,lastYaw=0;
   // CMU 07_01, as credited alongside the pelvis channels below.
   // FK at 30 Hz. R/L ankle travel, toe pitch, ankle elevation relative
@@ -1195,6 +1220,32 @@ function makeHiker(scene,blue=false) {
     const damp=rate=>1-Math.exp(-rate*dt),c=Math.cos(yaw),sn=Math.sin(yaw);
     const world=(lateral,forward)=>V(x+c*lateral-sn*forward,0,z-sn*lateral-c*forward);
     const toLocal=p=>V(c*(p.x-x)-sn*(p.z-z),p.y-y,sn*(p.x-x)+c*(p.z-z));
+    // The cedar is laid perpendicular to the trail. Fold its curved crown
+    // into the same contact solver as the terrain, including palms and poles.
+    // Keep the simulation's ground and camera reference free of the bump.
+    let branch30=0,log30=0;
+    if(player&&typeof logs30!=='undefined'&&typeof branches30!=='undefined'){
+      const station=z< -6000?10200+z:-z;
+      for(const d of logs30)if(Math.abs(d-station)<2.1){
+        const floor30=ground,center=z< -6000?d-10200:-d;
+        log30=ease(clamp((1.19-Math.abs(z-center))/.73,0,1));
+        ground=(u,v)=>{
+          const h=floor30(u,v),a=(v-center)/.158;
+          const r=Math.abs(a);
+          if(r>=1.28)return h;
+          // Feather the lip just outside the bark. This keeps a planted
+          // heel from jumping when the toe rolls onto the leading edge.
+          const top=floor30(u,center)+.105+.146*Math.sqrt(Math.max(0,1-a*a));
+          return h+Math.max(0,top-h)*ease(clamp((1.28-r)/.28,0,1));
+        };
+        break;
+      }
+      for(const d of branches30)if(Math.abs(d-station)<2){
+        // Stay low until the trailing pack, not just the visor, is clear.
+        branch30=ease(clamp((1.72-Math.abs(d-station))/.98,0,1));
+        break;
+      }
+    }
     const contact=(a,b,heading)=>{
       const cs=Math.cos(heading),ss=Math.sin(heading);
       const sample=(u,v)=>ground(a+cs*u-ss*v,b-ss*u-cs*v);
@@ -1221,12 +1272,14 @@ function makeHiker(scene,blue=false) {
       p.y=ground(p.x,p.z);return p;
     };
     // A contact stores the boot and the contralateral pole as a pair in world space.
-    const switched=player?!session?.has(player):session!==null;
+    const packing30=!!player?.packing30;
+    const switched=packing30?!fitting30:fitting30||(player?!session?.has(player):session!==null);
+    fitting30=packing30;
     if(switched)session=player?new WeakSet([player]):null;
     const reset=switched||!lastPos||rig.position.distanceToSquared(lastPos)>.55**2||phase<lastPhase;
     // Per-rig inertial channels in local space. The analytic critically
     // damped response remains bounded across frame times and sudden stops.
-    const gait=reset?(pelvis.userData.gait=new Float64Array(82)):pelvis.userData.gait;
+    const gait=reset?(pelvis.userData.gait=new Float64Array(84)):pelvis.userData.gait;
     const follow=(i,target,rate)=>{
       const error=gait[i]-target,velocity=gait[i+1];
       const delta=(velocity+rate*error)*dt,decay=Math.exp(-rate*dt);
@@ -1307,6 +1360,35 @@ function makeHiker(scene,blue=false) {
     const grounded=seated||lateralFall;
     const hurt=player?.hurtSide===-1?-1:1;
     const walkingPose=!falling&&!action;
+    // Preview objects are rebuilt by the menu. Only changes in actual
+    // contents trigger the shoulder-strap pull, which can be interrupted.
+    if(packing30){
+      const key=player.items.join('/')+'/'+shoe+'/'+player.layer26;
+      if(reset)strapTime30=0;
+      else if(key!==loadout30&&strapTime30>.81){
+        // Reverse a release in progress, avoiding a jump to neutral
+        // when the player adjusts several pieces in quick succession.
+        strapTime30=.36*clamp((1.2-strapTime30)/.39,0,1);
+      }
+      loadout30=key;strapTime30+=dt;
+    }
+    // The Mac launch screen uses a still preview. Finish settling the
+    // straps on arrival, yielding to the first step or action.
+    if(!packing30){
+      if(reset)release30=player?.elapsed<.1&&player.origin25===-z?0:1;
+      strapTime30=player?.elapsed||0;
+      if(release30||player?.origin25!==-z||!walkingPose||braced||sliding||player?.assist23)
+        release30=Math.min(1,release30+dt/.22);
+    }
+    const fit30=(packing30?1:1-ease(release30))*ease(clamp(strapTime30/.36,0,1))*(1-ease(clamp((strapTime30-.81)/.39,0,1)));
+    const tug30=fit30*ease(clamp((strapTime30-.44)/.26,0,1));
+    const duck30=branch30;
+    // A resting hiker first recovers their breath, then shifts weight
+    // onto the opposite leg and looks out from under the brim.
+    const survey30=walkingPose&&!sliding&&!braced&&!player?.assist23&&speed<.025
+      ?ease(clamp(((player?.resting||0)-2.8)/2.1,0,1))*(1-duck30):0;
+    const watch30=follow(82,survey30,7);
+    const restSide30=watch30*Math.sin(.52*clock+(blue?2.1:0));
     const wear=player?.energy==null?effort:1-clamp(player.energy/Math.max(1,player.cap||100),0,1);
     tired+=(clamp(wear*wear+.46*breathLoad23,0,1)-tired)*(reset?1:damp(4));
     // An exhausted hiker takes shorter steps and spends more of each
@@ -1530,7 +1612,7 @@ function makeHiker(scene,blue=false) {
         poleLift=Math.max(poleLift,(ground(q.x,q.z)-q.y+.052)/Math.max(.45,Math.sin(pi*t)));
       }
       const span=L.start.p.distanceTo(target.p);
-      const next={target,pole,shift23:target.shift23,checkedShelf:true,poleLift:Math.min(.32,poleLift),height:clamp(height,.076,.303)*clamp(span/.55,.44,1)};
+      const next={target,pole,shift23:target.shift23,checkedShelf:true,poleLift:Math.min(.32,poleLift),height:clamp(height,.076,.303+.071*log30)*clamp(span/.55,.44,1)};
       const cache=step||next;
       cache.arcFoot=target.p.clone();cache.arcPole=pole.clone();cache.arcYaw=yaw;
       cache.arcHeight=next.height;cache.arcPoleLift=next.poleLift;
@@ -1795,6 +1877,14 @@ function makeHiker(scene,blue=false) {
         };
         bound=Math.max(bound,edge(-1,-.073),edge(1,-.073),edge(-1,.161),edge(1,.161),
                        edge(-1,.044),edge(1,.044));
+        if(log30){
+          // Rolling a toe projects the upper rand past the usual lug probes.
+          // Additional rails are needed only while crossing a fallen trunk.
+          for(const side of [-1,1]){
+            bound=Math.max(bound,edge(side,-.127)-.018,edge(side,-.096),
+              edge(side,-.016),edge(side,.103),edge(side,.194),edge(side,.229)-.018);
+          }
+        }
         if(movingFoot || (moving&&t>.69&&step)){
           // Start unloading the rear heel before the opposite boot lands.
           // Check both the immediate lip and the next 12 cm of its swing.
@@ -1928,10 +2018,16 @@ function makeHiker(scene,blue=false) {
       +blend*(.47*sampleWalk(1)-.009*(arc-.5))
       -.015*Math.abs(bankTurn)-.012*protect-.008*hitch;
     const compressionSlide=.076*skid+.039*lurch+.072*braceStop+.082*catchWeight+.047*stumble;
-    const wanted=y+Math.min(natural-bend23-.045*linking23-.031*rest23-compressionSlide-.067*stopBend-.036*descent-.014*tired,heightLimit);
+    const wanted=y+Math.min(natural-.215*duck30-.018*fit30-bend23-.045*linking23-.031*rest23-compressionSlide-.067*stopBend-.036*descent-.014*tired,heightLimit);
     hipHeight+=(wanted-hipHeight)*(reset?1:damp(12.5));
     if(!falling){const cap=y+heightLimit+.019+.018*Math.abs(turn)+.015*(1-moving); hipHeight-=Math.max(0,hipHeight-cap)*damp(19);}
-    pelvis.position.set(pelvisX,hipHeight-y-.029*hitch,-.014*climbing-.062*foreLoad+.049*stopBend+.027*descent+.012*drive+.012*hitch);
+    // On the far side of the log the free foot drops faster than the
+    // normal pelvis damper. The stance knee yields before the leg stretches.
+    if(log30&&!falling){
+      const excess=hipHeight-(y+heightLimit);
+      hipHeight-=.5*log30*(excess+Math.hypot(excess,.043));
+    }
+    pelvis.position.set(pelvisX+.038*restSide30,hipHeight-y-.029*hitch,.091*duck30-.014*climbing-.062*foreLoad+.049*stopBend+.027*descent+.012*drive+.012*hitch);
     if(grounded){
       // A backward skid lands on the seat; on an oblique spill the outer
       // hip takes the weight. Sample and freeze the resting point at impact.
@@ -2005,7 +2101,12 @@ function makeHiker(scene,blue=false) {
     }
     body.rotation.x+=.072*rebound23-.117*driveUp23-.217*rest23+.023*breathLoad23*breath;
     body.rotation.z+=.047*struck*driveUp23;
+    body.rotation.x-=.409*duck30+.081*log30+.081*fit30-.063*watch30;
+    body.rotation.y+=.143*restSide30-.077*tug30;
+    body.rotation.z+=.051*restSide30+.033*tug30;
+    pelvis.rotation.z-=.074*restSide30;
     if(support23){
+      body.position.z-=.036*pull27*support23;
       body.rotation.x-=(.48-.065*pull27)*support23;
       body.rotation.y+=purchase23.s*(.113+.118*pull27)*support23;
       body.rotation.z-=purchase23.s*.17*support23;
@@ -2047,6 +2148,8 @@ function makeHiker(scene,blue=false) {
     neck.rotation.x-=.062*braking27+stride26*sampleWalk(13)*2.17;
     neck.rotation.z+=.06*reflex26-.038*after26;
     neck.rotation.x-=.085*tired+.087*descent+.042*stopBend;
+    neck.rotation.x+=.22*duck30-.22*fit30+.112*watch30-.091*log30;
+    neck.rotation.y+=.4*restSide30-.104*fit30;
     // Mount the pack to the shoulders, with compression on heel strike.
     neck.rotation.x-=.081*skid+.11*catchWeight+.053*stumble;
     neck.rotation.y-=.128*stagger;
@@ -2089,7 +2192,9 @@ function makeHiker(scene,blue=false) {
     bag.position.z+=.014*braking27-.011*pull27;
     bag.position.y-=.37*impact25;
     bag.position.z+=.23*impact25;
-    bag.position.y-=.013*load23+.008*support23;
+    bag.position.y-=.013*load23+.008*support23+.016*duck30-.026*tug30;
+    bag.position.z-=.012*tug30;
+    bag.rotation.z-=.049*tug30;
     const fabric23=follow(28,clamp(-.7*shoulderLead+.45*pivotLead+.56*stagger+.42*sideVelocity,-1,1),19);
     const cinch23=follow(30,.22*support23+.17*rest23+.23*driveUp23+.11*breathLoad23*breath,23);
     // The outer hem reverses after the torso. Tightening the belt or
@@ -2113,9 +2218,13 @@ function makeHiker(scene,blue=false) {
     const fold27=follow(68,clamp(.41*braking27+.29*arrest27+.19*pull27+.15*rise29+.12*winded29-.16*inhale29,0,1),22-6*soak27);
     const hem=body.morphTargetInfluences;
     hem[0]+=(clamp(shell27+.61*snap26+.36*flutter25+.55*fabric23-.76*transfer+1.8*twist-.17*turn+.24*bodyLean,-1,1)-hem[0])*(reset?1:damp(18));
-    hem[1]+=(clamp(.18+fold27+cinch23+6.4*impact25-31*packLift-.57*liftVelocity+.28*down+.18*braceAmount,0,1)-hem[1])*(reset?1:damp(25));
+    hem[1]+=(clamp(.18+.31*duck30+.24*tug30+fold27+cinch23+6.4*impact25-31*packLift-.57*liftVelocity+.28*down+.18*braceAmount,0,1)-hem[1])*(reset?1:damp(25));
     if(falling){
       neck.rotation.x+=(grounded?-.171:kneel?.203:.49)*down-.12*shock;
+      // Tuck before impact and turn away from the striking shoulder.
+      const tuck=ramp(.054,.254)*(1-ramp(.335,.565));
+      neck.rotation.x-=tuck*(seated?.27:.139);
+      neck.rotation.y+=struck*(.177*tuck-.071*driveUp23);
       bag.position.y+=.031*shock;
       bag.rotation.x-=.134*shock;
       bag.rotation.z+=.088*catchArm*struck;
@@ -2143,7 +2252,11 @@ function makeHiker(scene,blue=false) {
     prevAct7=act7?a7:-1;
     if(act7&&!falling){
       if(snack7){
-        neck.rotation.x+=sip7*(act7.kind===1?.265:-.046);
+        // Two swallows separated by a short pause. The bottle target
+        // follows the lips through both nods and the return to neutral.
+        const swallow=bell(a7-.436,.046)+bell(a7-.59,.047);
+        neck.rotation.x+=sip7*(act7.kind===1?.249+.046*swallow:-.046+.023*Math.sin(a7*39));
+        if(act7.kind===1)body.rotation.x+=.051*sip7;
         body.rotation.y-=.65*raise7;neck.rotation.y-=.37*raise7;
       }else if(dst7){
         const look7=clamp(Math.atan2(-dst7.x,-dst7.z),-1.64,1.64);
@@ -2173,10 +2286,10 @@ function makeHiker(scene,blue=false) {
     const glance=.16*Math.tanh(5*Math.sin(clock*1.84+.73*Math.sin(clock*3.7)))*(1-.83*moving);
     const aim27=linking23?clamp(grip23.x*1.5,-1,1)*linking23:
       support23?purchase23.s*.76*support23:landingPoint?clamp(landingPoint.x*1.68,-.51,.51):0;
-    sight.x+=(clamp(aim27-turn*1.4+glance+(dst7?passSide7*.86*raise7:0),-1,1)-sight.x)*acquire;
-    sight.y+=(clamp(.26+.47*moving+.21*Math.sin(phase*2)*moving+.4*braceAmount-.44*sip7,0,1)-sight.y)*acquire;
+    sight.x+=(clamp(aim27-turn*1.4+glance+.32*restSide30+.27*fit30+(dst7?passSide7*.86*raise7:0),-1,1)-sight.x)*acquire;
+    sight.y+=(clamp(.26+.47*moving+.21*Math.sin(phase*2)*moving+.4*braceAmount-.44*sip7+.45*fit30+.33*log30-.25*watch30,0,1)-sight.y)*acquire;
     sight.z=snack7?sip7*(act7.kind===1?.31:.62+.34*Math.cos(a7*39)):.13*effort*(1+Math.sin(clock*4));
-    lid.value=Math.max(lid.value,wipeNow*.92,.84*shock,.53*lurch,.12*arrest27);
+    lid.value=Math.max(lid.value,.27*duck30,.17*sip7,.11*winded29,wipeNow*.92,.84*shock,.53*lurch,.12*arrest27);
     if(player)player.poleSupport=0;
     neck.updateMatrix();
     body.updateMatrix();
@@ -2342,6 +2455,13 @@ function makeHiker(scene,blue=false) {
       L.lastTipWorld=tip.clone().applyQuaternion(rig.quaternion).add(rig.position);
       L.lastTip8=tip.clone();
       L.prevWrist=wrist.clone();
+      if(fit30>.001){
+        const weight=fit30*(s===1?1:ease(clamp((strapTime30-.13)/.38,0,1)));
+        const hand=V(s*.128,.402-.093*tug30-(s<0?.061:0),-.157-.027*tug30).applyMatrix4(body.matrix);
+        const shaft=tip.clone().sub(wrist).lerp(V(.37*s,-.96,.088),weight).setLength(shaftLength);
+        wrist.lerp(hand,weight).sub(shoulder).clampLength(.184,.586).add(shoulder);
+        tip.copy(wrist).add(shaft);
+      }
       if(wipeNow>.001&&s===1){
         const target=V(-.035+sweep*.137,.692-.028*sweep,-.238).sub(neck.position).applyMatrix4(neck.matrix).applyMatrix4(body.matrix);
         const shaft=tip.clone().sub(wrist).lerp(V(.36,-.9,.12),wipeNow).setLength(shaftLength);
@@ -2351,7 +2471,7 @@ function makeHiker(scene,blue=false) {
       if(act7&&s===passSide7){
         const poleVec=tip.clone().sub(wrist);
         const sip=act7.kind===1, size7=sip?.146:.102;
-        const tilt7=snack7?sip7*(sip?1.75:1.04):0;
+        const tilt7=snack7?sip7*(sip?1.75+.091*Math.sin(39*a7):1.04):0;
         const toolRotation=new T.Quaternion().setFromEuler(new T.Euler(tilt7,-.88*raise7,.14*passSide7*sip7,"YXZ"));
         const offset7=V(-s*.036,.028,-.035);
         if(!falling){
@@ -2438,6 +2558,7 @@ function makeHiker(scene,blue=false) {
       if(!falling&&!act7)elbowGuide.x+=s*(.38*reaction+.21*counter);
       if(wipeNow>.001&&s===1)elbowGuide.lerp(V(.91,-1,-.46),ease(clamp(wipeNow*1.55,0,1)));
       if(act7&&s===passSide7)elbowGuide.lerp(V(.64*s,-1,snack7?-.24:.46),raise7);
+      if(fit30)elbowGuide.lerp(V(s*.74,-1,.22),fit30);
       if(contact23)elbowGuide.lerp(V(s*.59,-.78,.69),contact23);
       const elbow=bend(wrist,shoulder,.297,elbowGuide);
       connect(L.arm,elbow,shoulder,.295);connect(L.sleeve,wrist,elbow,.291);
@@ -2465,6 +2586,7 @@ function makeHiker(scene,blue=false) {
         player.poleSupport=Math.min(1,player.poleSupport+.68*seated*usable);
       }
       L.glove.position.copy(wrist);L.glove.quaternion.copy(L.pole.quaternion);
+      if(fit30)L.glove.rotateY(s*.49*fit30);
       if(contact23) L.glove.rotateY(s*(linkHand23?.48:-.34)*contact23);
     }
   };
@@ -3500,6 +3622,11 @@ deck25.bank=(x,z,y)=>{
   }
   return y
 }
+// Keep the twigs and their cedar limb together as the follow camera passes.
+// Check raw stations because the two legs approach from opposite sides.
+function occludes30(at,distance,cameraZ){
+ return Math.abs(cameraZ+at)<.8||(distance>at+.65&&cameraZ>-at-.8)
+}
 function bridges25(T,scene){
   const {sin,cos,PI,hypot,min,max,abs}=Math
   let seed=258011
@@ -3828,6 +3955,107 @@ function bridges25(T,scene){
     emit(sign,paint,name+' • lettering',d,d)
     emit(wood,cedar,name+' • post',d,d)
   })
+  // Split cedar at the trailhead. A slatted cap, raised foundation and
+  // twin posts frame the existing sign without changing the atlas.
+  for(const d of [4,10197]){
+   const center=items.find(([m,a])=>a===d&&m.name.endsWith('lettering'))[0].geometry.boundingSphere.center
+   const {x,y,z}=center,b=batch()
+   for(const s of [-1,1]){
+    const u=x+s*.676
+    beam(b,[u,min(y-.56,ground(u,z)-.31),z-.14],[u,y+.48,z-.14],.16,.16,timber)
+    beam(b,[u,y+.35,z-.49],[u,y+.35,z+.25],.09,.09,timber)
+    beam(b,[u,y+.08,z-.12],[u,y+.365,z+.19],.073,.073,timber)
+    for(let i=0;i<8;i++){
+     const t=x-.923+i*.23
+     beam(b,[t,y+.60,z-.13],[t,y+.41,z-.13+s*.48],.24,.048,scale(timber,.54+.24*rnd()))
+    }
+   }
+   beam(b,[x-.99,y+.62,z-.13],[x+.99,y+.62,z-.13],.12,.075,[.61,.65,.38])
+   emit(b,cedar,'Trail 702 • shingled cap',d,d)
+  }
+  // Rest pads are on the hiker's left. Keep the foot lane and the sight
+  // line over the seat clear. Sink each leg into its own patch of ground.
+  for(const d of restSites25){
+   const b=batch(),rail=u=>[path(-d+u)-1.96,-d+u]
+   let top=grade(-d)+.44
+   for(let k=-5;k<=5;k++){
+    const [x,z]=rail(.2*k)
+    top=max(top,ground(x,z)+.23)
+   }
+   for(const s of [-1,1]){
+    const [x,z]=rail(s*.68)
+    for(const u of [-.116,.116])beam(b,[x+u,ground(x+u,z)-.34,z],[x+u,top-.08,z],.123,.141,scale(timber,.70))
+    beam(b,[x-.24,top-.113,z],[x+.24,top-.113,z],.14,.107,scale(timber,.83))
+   }
+   for(const u of [-.15,0,.15]){
+    const [x,z]=rail(-.99),[X,Z]=rail(.99)
+    beam(b,[x+u,top-.04,z],[X+u,top-.04,Z],.142,.08,scale(timber,1.23-.23*abs(u)))
+   }
+   emit(b,cedar,'Split cedar • rest',d-1,d+1)
+  }
+  // Cylindrical contact surfaces, measured vertically from the same
+  // undisturbed tread that drives the rig. Mirror them on the descent.
+  function obstruction(d,high,dir){
+   const b=batch(),base=path(-d),z=-d,steps=36,N=12
+   const h=u=>high?ground(base+dir*min(1.38,max(-1.38,u)),z)+1.648+.033*sin(3*u+(dir>0?d:10200-d))+.38*max(0,u-1.44):ground(base+dir*u,z)+.091
+   function point(i,j){
+    const u=5.4*(i/steps-.5),a=j*2*PI/N
+    const r=high?(.093-.022*u)*(1-.82*deck25.step(1.48,2.7,u)):.149
+    return [base+dir*u,h(u)+r*cos(a),z+dir*r*sin(a)]
+   }
+   for(let i=0;i<steps;i++)for(let j=0;j<N;j++){
+    const a=i*.083,t=j/N
+    quad(b,point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1),
+      scale(high&&cos((j+.5)*2*PI/N)>.55?[.74,1.18,.47]:[.89,.87,.74],.97+.27*cos((j+.5)*2*PI/N)+.12*sin(i*.59)),
+      [t,a,t,a+.083,t+1/N,a+.083,t+1/N,a])
+   }
+   if(high){
+    const x=base-dir*2.54
+    beam(b,[x,h(-2.54)-.74,z],[x+.76*dir,h(-1.78),z],.12,.10,timber)
+   }
+   for(let i=0;i<10;i++){
+    const u=high?-.24*i+.9:(i%2?1:-1)*(1.79+.08*i),x=base+dir*u
+    const y=h(u),s=i%2?1:-1,m=.17+.13*sin(i*41+d)
+    const end=[x+m*dir,y+.12+m*.61,z+s*(.08+m)*dir]
+    beam(b,[x,y,z],end,.029,.032,scale(timber,.74))
+    if(high){
+     beam(b,end,[x+(m+.21)*dir,y+.17+m,z+s*(.04+1.3*m)*dir],.012,.013,timber)
+     beam(b,end,[x+(m+.06)*dir,y+.18+m*.62,z+s*(.17+1.6*m)*dir],.011,.01,timber)
+    }
+   }
+   emit(b,cedar,high?'Overhanging cedar':'Fallen cedar',d-.4,d+.4)
+  }
+  if(typeof logs30!=='undefined'){
+   for(const dir of [-1,1]){
+    for(const d of logs30)obstruction(dir>0?d:10200-d,false,dir)
+    for(const d of branches30)obstruction(dir>0?d:10200-d,true,dir)
+   }
+  }
+  // Driftwood protrudes from the strand at the outlet and the west
+  // shore lookout. Embed the roots in the bank above the water plane.
+  for(const d of [4216,4245,4564,5205,5757,5971]){
+   const b=batch(),level=grade(-4200)-.8
+   for(let i=0;i<3;i++){
+    // Radius tapers toward the submerged end. Extend under the beach
+    // rather than starting at the trail surface, several metres above.
+    const a=-d+i*1.25,s=path(a)-1.94,len=8+rnd()*4+max(0,grade(a)-level-.75)
+    const end=a-2.7+5.4*rnd(),width=.086+.134*rnd(),h=level+.09*rnd()
+    function point(j,k){
+     const f=j/12,t=2*PI*k/9,r=width*(1-.44*f)*(.95+.07*sin(k*23+i))
+     return [s-f*len,h-.23*f+.065*sin(8*f+i)+r*cos(t),a+f*(end-a)+.091*sin(4*f)+r*sin(t)]
+    }
+    for(let j=0;j<12;j++)for(let k=0;k<9;k++){
+     const u=k/9,v=j*.43
+     quad(b,point(j,k),point(j+1,k),point(j+1,k+1),point(j,k+1),scale(timber,.72+.39*cos(u*2*PI)),
+      [u,v,u,v+.43,u+1/9,v+.43,u+1/9,v])
+    }
+    for(let j=4;j<11;j+=2){
+     const p=point(j,0)
+     beam(b,p,[p[0]-.36,p[1]+.29*rnd(),p[2]+.66*(rnd()-.5)],.029,.038,timber)
+    }
+   }
+   emit(b,cedar,'Waterline • driftwood',d-5,d+5)
+  }
   // Keep the bridge deck fixed and vary the stage beneath it. The offsets
   // stay below the lowest crossbeams even at full flow. Backtracking uses
   // the corresponding reach on the opposite side of the path.
@@ -3844,6 +4072,7 @@ function bridges25(T,scene){
      // Signs face the hiker. As the camera passes behind a sign, keep
      // the pack and both sets of feet visible on screen.
      mesh.visible=distance>=lo-64&&distance<=hi+64
+     if(mesh.visible&&mesh.name==='Overhanging cedar'&&typeof cam!=='undefined'&&occludes30((lo+hi)*.5,distance,cam.position.z))mesh.visible=false
      if(sign&&mesh.visible&&distance>lo-.06&&typeof cam!=='undefined'&&cam.position.z> -lo){
        const dx=mesh.geometry.boundingSphere.center.x-cam.position.x
        const dz=-lo-cam.position.z
@@ -4011,7 +4240,9 @@ function alpine25(T,scene){
    }
    float snow=smoothstep(.78,.92,tag25.x+.61*absN.y+.26*(strata.b-.5)+.32*(detail.a-.5));
    c=mix(c,vec3(.802,.858,.885)*(.49+.52*lum),snow);
-   c*=1.-.105*weather25;
+   // Both the rock and the inverted reflection use the same sun gap.
+   float gap30=smoothstep(.34,.71,billow25((p.xz-p.y*vec2(1.,-.6625))*.00146+vec2(-.0015,.00079)*sec25));
+   c*=mix(vec3(.78,.84,.91),vec3(1.21,1.115,1.014),gap30*(1.-.72*weather25));
    #ifdef MIRROR25
     c=mix(c,vec3(.086,.201,.19),.22);
    #endif
@@ -4045,16 +4276,31 @@ function alpine25(T,scene){
   out.v(x+(random()-.5)*.38*w,y+height,z+.29*w*(random()-.5),0,1,t)
   out.tri(first,first+1,first+2)
  }
+ // Estimate the opposing shore using the mapped loop. The trail is
+ // unrolled, so equal-distance pairs meet at the south end. Blend toward
+ // the north–south chord when the hiker rounds that bend.
+ const shoreline30=journey25.points
+ function chord30(i,j){
+  const a=shoreline30[i],b=shoreline30[j]
+  return Math.hypot((a[1]-b[1])*74500,(a[2]-b[2])*111190)
+ }
+ const widths30=Array.from({length:361},(_,i)=>{
+  const j=840+i,across=1200-i
+  const width=chord30(j,across)
+  return width+(.74*chord30(j,840)-width)*curve(225,15,abs(i-180)*5)
+ })
  function coast(s){
-  // The west and east walls recede into the bowl, closing near the outlet.
-  const curve25=curve(4175,4465,s)*curve(6040,5710,s)
-  return 21+curve25*(228+57*sin(s*.0069)+41*sin(.016*s)+37*crags(s/151,29))
+  const i=clamp((s-4200)/1800)*360,k=min(359,floor(i))
+  const w=widths30[k]+(widths30[k+1]-widths30[k])*(i-k)
+  return 26+.82*w+min(1,w/80)*(7*sin(.043*s)+9*crags(s/49,29))
  }
  function wall(s,t){
-  const high=141+212*bowl(s,5030,415)+56*bowl(s,5680,155)
+  const opposite=max(4200,min(6000,10200-s))
+  const bank=profile26(opposite,2)
+  const high=138+225*bowl(s,5030,415)+56*bowl(s,5680,155)+48*bank
   const height=high*(.869+.22*crags(s/157,9)+.125*crags(s/44,5))
   const shelf=.72*crags(s/85,t*4)+.28*crags(s/24,t*11)
-  const setback=15+height*(.48*t+.21*curve(.69,1,t)+.12*curve(.02,.15,t))
+  const setback=15+height*((.48-.12*bank)*t+.21*curve(.69,1,t)+.12*curve(.02,.15,t))
   const fold=height*(.116*shelf+.051*sin(.048*s+2*t))*curve(.0,.19,t)
   return [-coast(s)-setback-fold,lakeY-4+t*height,-s]
  }
@@ -4197,7 +4443,8 @@ function alpine25(T,scene){
    vec3 c=mix(deep,edge,nearEdge);
    vec3 reflection=day25(dir);
    c=mix(c,reflection,fresnel*.21+riffle);
-   c+=pow(max(0.,dot(dir,normalize(vec3(-.58,.46,-.55)))),260.)*vec3(.31,.28,.21);
+   float glint30=max(0.,dot(dir,normalize(vec3(-.58,.46,-.55))));
+   c+=(pow(glint30,260.)+.26*pow(glint30,36.))*vec3(.48,.42,.31)*(1.-.89*weather25);
    // Rain rings advance at independent phases and broaden near shore.
    vec2 cell=fract(st*2.4)-.5;
    float phase=fract(sec25*1.13+texture2D(noise25,floor(st*2.4)/256.).g);
@@ -4275,7 +4522,9 @@ function alpine25(T,scene){
   if(!zone)return
   uniforms.aperture25.value=cirque?curve(4130,4196,d)*curve(6070,6004,d):curve(2340,2400,trail)*curve(3435,3375,trail)
   uniforms.sec25.value=seconds
-  uniforms.weather25.value=clamp(((scene.fog?.density??.04)-.035)/.026)
+  // Exposure thins local fog on the lake. Use actual rain for cloud
+  // shadow, surface rings and reflections rather than that thinned fog.
+  uniforms.weather25.value=typeof weather!=='undefined'&&weather?weather.wet26:clamp(((scene.fog?.density??.04)-.035)/.026)
   uniforms.air25.value.copyLinearToSRGB(scene.fog?.color||scene.background)
   let low=d-800,high=d+800
   if(typeof cam!=='undefined'&&cam?.isPerspectiveCamera){
@@ -4846,14 +5095,17 @@ function plantLibrary25(scene,ground,path,finish=300) {
       geo.setIndex(new THREE.BufferAttribute(read(ix,Uint16Array),1));
 ferns.push([geo,material]); }); return {variants,ferns,salal}; }
 ;
+// Stations shared by the rig contact probes and the cedar mesh builder.
+// Both are mirrored for the descent by station25().
+const logs30=[48,873,3379],branches30=[69,1234,3670]
 function world25(){
  const lib=plantLibrary25(new T.Scene(),()=>0,()=>-4,60)
- const waterClock={value:0},bootShadow={value:new T.Vector4()}
+ const waterClock={value:new T.Vector2()},bootShadow={value:new T.Vector4()}
  const soil=new T.MeshStandardMaterial({map:tex('trail'),normalMap:tex('trailN'),roughness:.72,vertexColors:true})
  soil.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{duff:{value:tex('floor')},granite:{value:tex('rock')},riverClock:waterClock,sole25:bootShadow})
   s.vertexShader='attribute vec3 zones;varying vec3 weights25;varying vec3 pt25;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nweights25=zones;pt25=position;')
-  s.fragmentShader='uniform sampler2D duff,granite;uniform float riverClock;uniform vec4 sole25;varying vec3 weights25;varying vec3 pt25;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader='uniform sampler2D duff,granite;uniform vec2 riverClock;uniform vec4 sole25;varying vec3 weights25;varying vec3 pt25;\n'+s.fragmentShader.replace('#include <map_fragment>',`
     #include <map_fragment>
     vec2 tile=pt25.xz*vec2(-.128,.213)+pt25.y*.032;
     vec3 floorInk=texture2D(duff,tile).rgb;
@@ -4871,10 +5123,20 @@ function world25(){
     vec2 aa=pt25.xz-sole25.xy,bb=pt25.xz-sole25.zw;
     float shade=1.-.61*exp(-min(dot(aa,aa),dot(bb,bb))*6.);
     float v=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
-    float sparkle=texture2D(duff,pt25.xz*.33+vec2(.0,-.034)*riverClock).g;
+    float sparkle=texture2D(duff,pt25.xz*.33+vec2(.0,-.034)*riverClock.x).g;
     float pool=smoothstep(.33,.94,weights25.z+sparkle*.41-.14);
     outgoingLight+=vec3(.11,.139,.153)*pool*pow(clamp(v,0.,1.),2.);
-    outgoingLight*=.88+.085*smoothstep(.21,.58,sparkle);
+    // Project gaps in the canopy along the sun vector. The cloud edge
+    // travels across the forest faster than individual boughs sway.
+    vec2 plane30=pt25.xz-pt25.y*vec2(1.,-.6625);
+    float cloud30=.5+.5*sin(dot(plane30,vec2(.108,.144))-.16*riverClock.x);
+    float bough30=sin(dot(plane30,vec2(1.48,.64))+.21*sin(1.39*riverClock.x))+
+                  cos(dot(plane30,vec2(.39,-1.65))+.16*sin(1.18*riverClock.x));
+    float shafts30=smoothstep(.38,1.84,bough30+.72*(sparkle-.5));
+    float clear30=(1.-smoothstep(.034,.058,fogDensity))*(1.-smoothstep(.20,.88,riverClock.y));
+    float light30=clear30*shafts30*(.29+.71*cloud30);
+    outgoingLight*=vec3(.795,.834,.86)+vec3(.93,.68,.43)*light30+.085*smoothstep(.21,.58,sparkle);
+    outgoingLight+=pool*light30*vec3(.24,.21,.165)*v;
     outgoingLight=mix(outgoingLight,vec3(.34,.42,.45)*(.18+sparkle),clamp(pool*(.34+.64*v),0.,.82))*shade;
     #include <opaque_fragment>
   `)
@@ -4951,7 +5213,7 @@ function world25(){
  function* plot(n){
   if(n>=500){
    const tile=yield* plot(849-n),rotation=new T.Matrix4().makeRotationY(Math.PI).setPosition(0,0,-10200)
-   for(const obj of tile.models){obj.matrix.premultiply(rotation);obj.sphere.applyMatrix4(rotation);if(obj.box)obj.box.applyMatrix4(rotation)}
+   for(const obj of tile.models){if(obj.limb30)obj.limb30=10200-obj.limb30;obj.matrix.premultiply(rotation);obj.sphere.applyMatrix4(rotation);if(obj.box)obj.box.applyMatrix4(rotation)}
    for(const q of tile.trees){q.x=-q.x;q.z=-10200-q.z}
    for(const q of tile.sprigs)q.side29=-q.side29
    tile.lo=n*12;tile.upper=tile.lo+12
@@ -5075,6 +5337,21 @@ function world25(){
    plant.last29=-1;plant.touched29=false;plant.bend29=0
    plant.side29=side
    sprigs.push(plant)
+  }
+  // Anchor each low limb to a living cedar in the existing instance
+  // batches. The branch itself follows the contact heights in bridges25.
+  for(const d of branches30)if(lo<=d&&d<upper){
+   const z=-d,x=path(z)-2.54
+   const h=u=>ground(path(z)+clamp(u,-1.38,1.38),z)+1.648+.033*sin(3*u+d)+.38*max(0,u-1.44)
+   const y=min(h(-2.54)-.53,ground(x,z)-.26)
+   trees.push({x,z,r:.43})
+   for(const p of trunks[1])put(p,x,y,z,1.05,.89,1.02,d*.72,.91)
+   for(let j=0;j<16;j++){
+    const u=-2.29+j*.31+.075*sin(j*27+d)
+    const scale=.39+.19*sin(j*9+d)
+    put(shrub,path(z)+u,h(u)+.064,z+.06*sin(j*6.94),scale,scale*.82,scale,j*1.511,.93,.71*cos(j),-.31)
+    models[models.length-1].limb30=d
+   }
   }
   return {trees,models,lo,upper,sprigs}
  }
@@ -5214,6 +5491,7 @@ function world25(){
     for(let k=block.start;k<block.end;k++){
     const {p,matrix,c,sphere:b}=tile.models[k],o=p.obj
     const d2=b.center.distanceToSquared(cam.position)
+    if(tile.models[k].limb30&&occludes30(tile.models[k].limb30,-z,cam.position.z))continue
     if(p.close&&d2<(b.radius*.78+.18)**2)continue
     if(o.count>=p.n||abs(b.center.z-cam.position.z)>p.reach+b.radius||d2>(p.reach+b.radius)**2||!cone.intersectsSphere(b))continue
     const box=tile.models[k].box
@@ -5243,7 +5521,7 @@ function world25(){
     a.clearUpdateRanges();a.addUpdateRange(dirty*a.itemSize,(o.count-dirty)*a.itemSize);a.needsUpdate=true
    }
   }
-  wind27.value=gustClock29(elapsed);waterClock.value=elapsed
+  wind27.value=gustClock29(elapsed);waterClock.value.set(elapsed,weather.wet26||0)
   bootShadow.value.set(people[0].x,people[0].z,people[1]?.x??100,people[1]?.z??100)
  }
  return {trees:()=>treeList,select,active}
@@ -5409,7 +5687,7 @@ function checkpoints23(){
  }
  function encode28(){
   if(!valid())return false
-  const data={game,mode,version:23,trace26:true,savedAt:Date.now(),elapsed,shared,sheltered,run,people:people.map(q=>{
+  const data={game,mode,version:23,trace26:true,savedAt:Date.now(),elapsed,shared,sheltered,run,journal30:journal30.checkpoint(),people:people.map(q=>{
    const p={items:q.items}
    for(const f of fields)p[f]=q[f]
    return p
@@ -5472,11 +5750,13 @@ function checkpoints23(){
    try{expected28=game===2?null:localStorage.getItem(slot(game))}catch{expected28=false}
   }
   oldBegin(next);retryAfter=0
+  if((ready||next)&&state==='play'&&!resuming)journal30.begin()
   if(ready&&state==='play'){milestone=Math.floor(startStation25()/250);run=Date.now()+'-'+game;initial28=fingerprint()}
  }
  el('go').onclick=()=>begin()
  finish=function(success){
   if(game!==2&&success&&read(game)?.run===run){try{if(localStorage.getItem(slot(game))===expected28)localStorage.removeItem(slot(game))}catch{}}
+  journal30.finish(success)
   run=null
   oldFinish(success)
  }
@@ -5511,6 +5791,7 @@ function checkpoints23(){
    p.arrived=p.z<=-LENGTH21;p.y=src.y
    p.bias=packBias(p.items);p.elapsed=elapsed;p.footing=null
   }
+  journal30.begin(v.journal30||{})
   initial28=fingerprint()
   milestone=Math.floor(distance(people)/250)
   x=people.reduce((acc,p)=>acc+p.x,0)/people.length
@@ -5551,6 +5832,117 @@ function checkpoints23(){
 
 function savedHikes28(){return checkpoints23.list28()}
 function deleteHike28(key,value){return checkpoints23.delete28(key,value)}
+
+// One record per outing. A checkpoint holds only a reference and its rain clock.
+// A photo can outlive the checkpoint, even if the hike was never completed.
+const journal30=(()=>{
+ const keyPattern=/^journal30-\d{1,16}-\d{1,10}$/
+ const browser=typeof document.getElementById('album30')?.showModal==='function'
+ let key,expected,photos=[],rain=0,pending=false,feedback='',until=0,recap='',arrival=0
+ const imageOK=p=>p&&Number.isFinite(p.at)&&p.at>=0&&p.at<=10200&&typeof p.image==='string'&&p.image.length<450000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(p.image)
+ function decode(raw){
+  try{
+   const r=JSON.parse(raw)
+   if(r&&[r.date,r.origin,r.distance,r.gain,r.seconds,r.rain,r.falls,r.rescues].every(n=>Number.isFinite(n)&&n>=0)&&
+    r.origin+r.distance<=10200&&typeof r.party==='string'&&typeof r.complete==='boolean'&&Array.isArray(r.moments)&&r.moments.every(m=>typeof m==='string')&&
+    Array.isArray(r.photos)&&r.photos.length<=3&&r.photos.every(imageOK))return r
+  }catch{}
+ }
+ function begin(saved){
+  if(browser)el("snap30").hidden=true
+  photos=[];rain=until=0;pending=false;feedback=recap='';arrival=saved?0:1
+  key='journal30-'+Date.now()+'-'+Math.floor(Math.random()*1e9);expected=null
+  if(saved&&typeof saved.key==='string'&&keyPattern.test(saved.key)){
+   if(Number.isFinite(saved.rain))rain=clamp(saved.rain,0,elapsed)
+   try{
+    const raw=localStorage.getItem(saved.key),r=decode(raw)
+    if(r&&!r.complete&&r.origin===player.origin25&&r.party===party()){
+     key=saved.key;expected=raw;photos=r.photos
+    }
+   }catch{}
+  }
+ }
+ const party=()=>game===1?'Orange + Blue':game===2?(leg?'Blue':'Orange')+' · Race':'Orange'
+ const progress=()=>clamp(-Math.max(...people.map(p=>p.z)),player.origin25,10200)
+ function record(complete){
+  const end=Math.floor(progress()),origin=player.origin25
+  let gain=0
+  for(let d=origin;d<end;d+=5)gain+=Math.max(0,grade(-Math.min(end,d+5))-grade(-d))
+  const falls=people.reduce((s,p)=>s+p.slips,0),rescues=people.reduce((s,p)=>s+p.assists,0)
+  const moments=journey25.landmarks.filter(([at])=>at>=origin&&at<=end&&[965,1120,3325,4200,5200,6000,9235].includes(at)).map(a=>a[1])
+  if(people.some(p=>p.rest21))moments.push('Trailside rest')
+  if(rescues)moments.push('Partner rescue')
+  if(sheltered)moments.push('Shared shelter')
+  return {date:Date.now(),origin,distance:end-origin,gain:Math.round(gain),seconds:Math.round(elapsed),party:party(),falls,rescues,rain:Math.round(rain),moments,photos,complete}
+ }
+ function persist(r){
+  try{
+   if(localStorage.getItem(key)!==expected)return false
+   const raw=JSON.stringify(r)
+   // Leave headroom for all 34 independent save slots.
+   if(browser){
+    let size=raw.length
+    for(let i=0;i<localStorage.length;i++){
+     const k=localStorage.key(i)
+     if(k!==key&&keyPattern.test(k))size+=(localStorage.getItem(k)||'').length
+    }
+    if(size>3900000)return false
+   }
+   localStorage.setItem(key,raw)
+   expected=raw
+   return true
+  }catch{return false}
+ }
+ function note(s){
+  feedback=s;until=elapsed+2
+  if(browser){
+   const toast=el('snap30')
+   toast.textContent=s;toast.hidden=false
+  }
+ }
+ function take(image){
+  pending=false
+  const p={at:Math.round(progress()),image}
+  if(!imageOK(p))return note('Photo unavailable')
+  photos.push(p)
+  if(!persist(record(false))){photos.pop();return note('Couldn’t save photo')}
+  note('Photo  '+photos.length+' / 3')
+ }
+ function render(){
+  if(!pending||!browser)return
+  try{
+   const c=document.createElement('canvas'),src=renderer.domElement
+   c.width=640;c.height=Math.round(640*clamp(src.height/src.width,.25,1.8))
+   c.getContext('2d').drawImage(src,0,0,c.width,c.height)
+   take(c.toDataURL('image/jpeg',.84))
+  }catch{take('')}
+ }
+ function finish(ok){
+  pending=false
+  const r=record(ok)
+  const saved=(ok||photos.length)&&persist(r)
+  recap='↑ '+r.gain+' m  ·  '+photos.length+' photo'+(photos.length===1?'':'s')+(saved?'  ·  Journal at trailhead':ok?'  ·  Journal unavailable':'')
+  if(browser){
+   el('recap30').textContent=recap
+   el('cover30').hidden=!photos.length
+   if(photos.length)el('cover30').src=photos[photos.length-1].image
+  }
+ }
+ function advance(dt){
+  if(weather.precip29>.1)rain+=dt
+  if(people.some(p=>Math.abs(p.speed)>.1||p.slide)||look||pitch)arrival=Math.max(0,arrival-2*dt)
+  if(feedback&&elapsed>=until){feedback='';if(browser)el('snap30').hidden=true}
+ }
+ function snap(){
+  if(state!=='play'||pending)return
+  if(photos.length>=3)return note('All 3 photos saved')
+  pending=true
+ }
+ return {begin,finish,snap,advance,render,take,decode,keyPattern,cancel(){pending=false},
+  checkpoint:()=>({key,rain}),get pending(){return pending},
+  get feedback(){return feedback},get recap(){return recap},
+  get opening(){return arrival*(1-smooth21(0,2.8,elapsed))}}
+})()
 
 ;
 const T=THREE,scene=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.055,80),renderer=makeRenderer22();
@@ -5853,6 +6245,7 @@ Array.from(el('playtype').children).forEach((b,i)=>b.onclick=()=>{
 })
 Array.from(el('modes').children).forEach((b,i)=>b.onclick=()=>{mode=i;updatePack()})
 function show(next){
+ if(next!=='play')journal30.cancel()
  if(next==='pause')showChart21('pauseRoute',-Math.max(...people.map(q=>q.z)))
  state=next;trailAudio.change(next);keys.clear();drag=false;for(const q of people)releaseBrace(q)
  for(let [id,page] of [['start','pack'],['result','done'],['pause','pause']])el(id).hidden=page!==next
@@ -5991,6 +6384,7 @@ onkeydown=e=>{
  if(e.repeat)return
  const k=e.code
  if(k==='Enter'&&state==='pack')return begin()
+ if(k==='KeyB')return journal30.snap()
  if(k==='KeyV')return cycleDisplay18()
  if(k==='KeyM')return trailAudio.toggle()
  if(k==='KeyR'&&(state==='pause'||state==='done'))return reset()
@@ -6492,6 +6886,7 @@ function hike(dt){
  weather=climate26(elapsed)
  if(game===1)assistPair23(dt)
  for(const p of people)move(p,dt)
+ journal30.advance(dt)
  tracks(dt)
  x=people.reduce((s,q)=>s+q.x,0)/people.length
  y=people.reduce((s,q)=>s+q.y,0)/people.length
@@ -6549,6 +6944,9 @@ function view(dt){
  const ramp=clamp(min(f/.36,(1-f)/.38),0,1)
  const follow=ramp*ramp*(3-2*ramp)*clamp(1-abs(pitch)*1.6,0,1)
  let distance=(state==='pack'?3.25:game===1?3.52:2.24+.32*follow)*(1-.28*down)
+ // Drift in from the trailhead. Moving or looking hands control back immediately.
+ const opening30=state==='play'&&!reduceMotion28?journal30.opening:0
+ distance+=opening30*1.12
  for(const tree of pages.trees(z)){
   const X=tree.x-x,Z=tree.z-z,along=X*sx+Z*cz
   if(along<.1||along>distance+2.2)continue
@@ -6558,7 +6956,7 @@ function view(dt){
  camRadius=tracking?min(distance,camRadius+dt*3.4):distance
  let cx=x+sx*camRadius,zz=z+cz*camRadius
  let cy=max(walk(cx,zz)+.46,grade(z)+1.81+fordView*1.08+down*(game===1?1.67:1.24)-min(1,up)*1.37)
- cam.position.lerp(eye20.set(cx,cy,zz),tracking?1-exp(-dt*21):1)
+ cam.position.lerp(eye20.set(cx,cy+.39*opening30,zz),tracking?1-exp(-dt*21):1)
  tracking=true
  cam.rotation.order='YXZ'
  cam.rotation.set(-.275+.22*abs(vista25)-.21*follow-.197*fordView+pitch*.95+(game===1?.077*min(1,down*3):0)-(1-min(1,camRadius/2.84))*.28,angle+vista25*.46-(state==='pack'?.32:game===1?.035:.374-.151*follow-.38*fordView),0)
@@ -6645,7 +7043,7 @@ let timeBank=0;function tick(now){pollPad25()
  let dt=clamp((now-last)*.001,.001,.085)
 
  last=now;frames++
- if(state==='pause'||state==='done'){if(needRedraw){selectRange();renderer.render(scene,cam);needRedraw=false}requestAnimationFrame(tick);return}
+ if(state==='pause'||state==='done'){if(needRedraw){selectRange();renderer.render(scene,cam);journal30.render();needRedraw=false}requestAnimationFrame(tick);return}
  t+=dt
  if(state==='play'){
  if(game===2){
@@ -6654,7 +7052,7 @@ let timeBank=0;function tick(now){pollPad25()
  }else hike(dt)
  if(typeof checkSave23==="function")checkSave23()
 }
- else {weather=updateWeather(0);const preview27=field27?chosen:0;if(field27){rigNodes[0].visible=preview27===0;rigNodes[1].visible=preview27===1;coat26(preview27,layers26[preview27])}rigs[preview27](x,y,z,yaw,phase,0,0,walk,dt,false,loadFrac(bag),null,-1,0,null,bag[1]>0)}
+ else {weather=updateWeather(0);const preview27=field27?chosen:0;if(field27){rigNodes[0].visible=preview27===0;rigNodes[1].visible=preview27===1;coat26(preview27,layers26[preview27])}rigs[preview27](x,y,z,yaw,phase,0,0,walk,dt,false,loadFrac(bag),null,-1,0,null,bag[1]>0,{packing30:true,items:bag,shoe25:shoes25[preview27],layer26:layers26[preview27]})}
  view(dt)
  if(state==='play'&&game!==1&&!reduceMotion28)cam.rotation.z=-.027*(player.sway28||0)
  trailAudio.update(cam.rotation.y,x,z,(weather.precip29||0)*rainSound29()**2)
@@ -6691,7 +7089,7 @@ let timeBank=0;function tick(now){pollPad25()
   for(const o of props)o.visible=false
   setRigs();cam.position.copy(saved);cam.rotation.copy(angle);renderer.setViewport(viewport)
  }
- renderer.render(scene,cam);needRedraw=false
+ renderer.render(scene,cam);journal30.render();needRedraw=false
  if(frames===3){
   const fence=gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
   gl.flush()
@@ -6983,5 +7381,91 @@ if(document.documentElement&&document.querySelector('#library28')){
  })()
 }
 showChart21("packRoute",startStation25());requestAnimationFrame(tick)
+
+;// The native launcher reads the same record format with AppKit.
+if(typeof document.getElementById('album30')?.showModal==='function'){
+ const book=el('album30')
+ let entries=[],index=0
+ function node(parent,tag,text,cls){
+  const n=document.createElement(tag)
+  if(text!==undefined)n.textContent=text
+  if(cls)n.className=cls
+  parent.append(n)
+  return n
+ }
+ function button(parent,label,click){
+  const b=node(parent,'button',label)
+  b.onclick=click;return b
+ }
+ function read(){
+  entries=[]
+  try{
+   for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i)
+    if(!journal30.keyPattern.test(k))continue
+    const raw=localStorage.getItem(k),r=journal30.decode(raw)
+    if(r)entries.push({k,raw,r})
+   }
+   entries.sort((a,b)=>b.r.date-a.r.date)
+   return true
+  }catch{return false}
+ }
+ function draw(message=''){
+  book.replaceChildren()
+  const top=node(book,'div',undefined,'top30')
+  node(top,'strong','Hiking journal')
+  const close=button(top,'×',()=>book.close())
+  close.setAttribute('aria-label','Close journal')
+  if(message)node(book,'p',message)
+  if(!entries.length){
+   node(book,'h2','Lake 22')
+   node(book,'p','Finish a hike or press B on the trail to keep your first photograph.')
+   close.focus();return
+  }
+  index=Math.min(index,entries.length-1)
+  const {r,k,raw}=entries[index]
+  const date=new Date(r.date).toLocaleDateString(undefined,{month:'short',year:'numeric',day:'numeric'})
+  node(book,'small',date+'   /   '+r.party)
+  node(book,'h2','Lake 22')
+  if(r.photos.length){
+   const img=node(book,'img'),roll=node(book,'div',undefined,'roll30')
+   const pick=i=>{
+    const shot=r.photos[i]
+    img.src=shot.image;img.alt='Trail photograph at '+shot.at+' m'
+    Array.from(roll.children).forEach((n,j)=>n.setAttribute('aria-pressed',j===i))
+   }
+   r.photos.forEach((p,i)=>button(roll,(i+1)+'　·　'+p.at+' m',()=>pick(i)))
+   pick(0)
+  }
+  node(book,'p',(r.distance/1000).toFixed(2)+' km　 ↑ '+r.gain+' m　 '+clockString(r.seconds)+'　 '+(r.complete?'Finished':'On the trail'))
+  const graph=node(book,'canvas')
+  graph.width=1100;graph.height=94
+  graph.setAttribute('aria-label','Route from '+r.origin+' m to '+(r.origin+r.distance)+' m')
+  const ctx=graph.getContext('2d')
+  ctx.beginPath()
+  for(const [d,lon,lat,h] of journey25.points)ctx.lineTo(d/10200*1100,89-(h-300)*.14)
+  ctx.lineTo(1100,94);ctx.lineTo(0,94);ctx.closePath()
+  ctx.fillStyle='#49605a';ctx.fill();ctx.clip()
+  ctx.fillStyle='#fdc283';ctx.fillRect(r.origin/10200*1100,0,r.distance/10200*1100,94)
+  node(book,'small','Rain '+clockString(r.rain)+'　 Falls '+r.falls+'　 Rescues '+r.rescues)
+  if(r.moments.length)node(book,'p',r.moments.join('  ·  '),'notes30')
+  const foot=node(book,'div',undefined,'top30')
+  button(foot,'← Newer',()=>{index--;draw()}).disabled=!index
+  node(foot,'small',(index+1)+' / '+entries.length)
+  button(foot,'Older →',()=>{index++;draw()}).disabled=index+1>=entries.length
+  button(foot,'Delete',()=>{
+   if(!window.confirm('Delete this journal entry and its photos? Your saved hike will stay.'))return
+   try{
+    if(localStorage.getItem(k)!==raw)throw Error()
+    localStorage.removeItem(k);read();draw()
+   }catch{read();draw('Entry changed or unavailable.')}
+  })
+  close.focus({preventScroll:true});book.scrollTop=0
+ }
+ book.onkeydown=e=>e.stopPropagation()
+ el('openJournal30').onclick=()=>{
+  index=0;book.showModal();draw(read()?'':'Local journal storage unavailable.')
+ }
+}
 
 </script>

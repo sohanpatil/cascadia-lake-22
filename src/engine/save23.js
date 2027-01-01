@@ -48,7 +48,7 @@ function checkpoints23(){
  }
  function encode28(){
   if(!valid())return false
-  const data={game,mode,version:23,savedAt:Date.now(),elapsed,shared,sheltered,run,people:people.map(q=>{
+  const data={game,mode,version:23,savedAt:Date.now(),elapsed,shared,sheltered,run,journal30:journal30.checkpoint(),people:people.map(q=>{
    const p={items:q.items,rest21:!!q.rest21}
    for(const f of fields)p[f]=q[f]
    return p
@@ -111,11 +111,13 @@ function checkpoints23(){
    try{expected28=game===2?null:localStorage.getItem(slot(game))}catch{expected28=false}
   }
   oldBegin(next);retryAfter=0
+  if((ready||next)&&state==='play'&&!resuming)journal30.begin()
   if(ready&&state==='play'){milestone=0;run=Date.now()+'-'+game;initial28=fingerprint()}
  }
  el('go').onclick=()=>begin()
  finish=function(success){
   if(game!==2&&success&&read(game)?.run===run){try{if(localStorage.getItem(slot(game))===expected28)localStorage.removeItem(slot(game))}catch{}}
+  journal30.finish(success)
   run=null
   oldFinish(success)
  }
@@ -150,6 +152,7 @@ function checkpoints23(){
    p.arrived=p.z<=-LENGTH21;p.y=src.y
    p.bias=packBias(p.items);p.elapsed=elapsed;p.footing=null
   }
+  journal30.begin(v.journal30||{})
   initial28=fingerprint()
   milestone=Math.floor(distance(people)/50)
   weather=updateWeather(elapsed);tracking=false;timeBank=0;last=performance.now()

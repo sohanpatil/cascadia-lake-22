@@ -29,7 +29,15 @@ function fitHead17(T,neck,person,lid,attention){
   const alar=bell(h-.131,.048)*bell(y-6.91,.058)
   const relief=.0034*cheek-.0022*hollow+.00155*rim+.00185*lip-.00132*fold+.0014*alar
   const depth=.033+z*.1+.0039*nose+.0035*brow+.003*chin+.0014*jaw+relief*sat((z-.95)*4)
-  p.push(-x*dx*(1+.041*jaw),yy,-depth)
+  // A mild asymmetry in the cheekbone, mandible and nasal bridge
+  // leaves the fitted eyelid margins and eyeball centres untouched.
+  const side30=(person.id==='sound'?-1:1)*Math.tanh(8*x)
+  const malar30=bell(h-.40,.212)*bell(y-7.015,.124)
+  const arch30=bell(ex,.19)*bell(y-7.49,.068)
+  const bridge30=bell(h,.123)*bell(y-7.086,.106)
+  const lip30=bell(h-.174,.063)*bell(y-6.592,.064)
+  p.push(-x*dx*(1+.041*jaw+.021*jaw*side30)+.0011*bridge30,
+    yy+side30*(.00142*arch30+.00116*lip30),-depth-side30*(.00157*malar30+.0014*jaw)-.0011*bridge30)
   let j=1;while(j<keys.length-1&&keys[j][0]<y)j++
   const [a,b]=keys[j-1],[c,d]=keys[j]
   const v=b+(d-b)*sat((y-a)/(c-a)),u=642+x*(658+86*bell(y-6.62,.105)+38*bell(y-6.85,.13))
@@ -43,12 +51,12 @@ function fitHead17(T,neck,person,lid,attention){
   const trough=bell(ey+.089-.24*ex,.028)*bell(ex+.024,.11)
   const ao=shade*(1-.30*orbital-.46*nostril-.33*bell(y-6.604,.018)*bell(h,.195))*
     (1-.43*lash-.18*trough-.14*corner)
-  const flush=cheek*.043+alar*.051+lip*.048+.13*corner
+  const flush=cheek*.059+alar*.071+lip*.059+.13*corner+.026*malar30
   rgb.push(ao*(1+flush),ao*(1-.47*flush),ao*(1-.21*flush))
   // Compress both lid loops to a shared crease when blinking. The brow
   // remains anchored and the inner surface follows the edge of the lid.
   const close=sat((.16-Math.abs(ex))/.058)*sat((.135-Math.abs(ey))/.077)*sat((z-1.28)*16)
-  pose.push(close*(7.274-y)*.091,lower*sat((z-.85)*2.8),brow)
+  pose.push(close*(7.274-y)*.091,lower*sat((z-.85)*2.8)*(1-.73*sat((h-.15)*2.3)),brow*(1+.24*side30))
   sclera.push(0,0,0)
  }
  // Independent round eyeballs share a batch with the face. The shader

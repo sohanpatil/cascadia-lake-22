@@ -62,7 +62,7 @@ vec4 LinearTosRGB( in vec4 value ) {
 }
 vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
 
-uniform sampler2D duff,granite;uniform float riverClock;uniform vec4 sole25;varying vec3 weights25;varying vec3 pt25;
+uniform sampler2D duff,granite;uniform vec2 riverClock;uniform vec4 sole25;varying vec3 weights25;varying vec3 pt25;
 #define STANDARD
 #ifdef PHYSICAL
 	#define IOR
@@ -1725,10 +1725,20 @@ IncidentLight directLight;
     vec2 aa=pt25.xz-sole25.xy,bb=pt25.xz-sole25.zw;
     float shade=1.-.61*exp(-min(dot(aa,aa),dot(bb,bb))*6.);
     float v=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
-    float sparkle=texture2D(duff,pt25.xz*.33+vec2(.0,-.034)*riverClock).g;
+    float sparkle=texture2D(duff,pt25.xz*.33+vec2(.0,-.034)*riverClock.x).g;
     float pool=smoothstep(.33,.94,weights25.z+sparkle*.41-.14);
     outgoingLight+=vec3(.11,.139,.153)*pool*pow(clamp(v,0.,1.),2.);
-    outgoingLight*=.88+.085*smoothstep(.21,.58,sparkle);
+    // Project gaps in the canopy along the sun vector. The cloud edge
+    // travels across the forest faster than individual boughs sway.
+    vec2 plane30=pt25.xz-pt25.y*vec2(1.,-.6625);
+    float cloud30=.5+.5*sin(dot(plane30,vec2(.108,.144))-.16*riverClock.x);
+    float bough30=sin(dot(plane30,vec2(1.48,.64))+.21*sin(1.39*riverClock.x))+
+                  cos(dot(plane30,vec2(.39,-1.65))+.16*sin(1.18*riverClock.x));
+    float shafts30=smoothstep(.38,1.84,bough30+.72*(sparkle-.5));
+    float clear30=(1.-smoothstep(.034,.058,fogDensity))*(1.-smoothstep(.20,.88,riverClock.y));
+    float light30=clear30*shafts30*(.29+.71*cloud30);
+    outgoingLight*=vec3(.795,.834,.86)+vec3(.93,.68,.43)*light30+.085*smoothstep(.21,.58,sparkle);
+    outgoingLight+=pool*light30*vec3(.24,.21,.165)*v;
     outgoingLight=mix(outgoingLight,vec3(.34,.42,.45)*(.18+sparkle),clamp(pool*(.34+.64*v),0.,.82))*shade;
 #ifdef OPAQUE
 diffuseColor.a = 1.0;

@@ -155,7 +155,9 @@ function alpine25(T,scene){
    }
    float snow=smoothstep(.78,.92,tag25.x+.61*absN.y+.26*(strata.b-.5)+.32*(detail.a-.5));
    c=mix(c,vec3(.802,.858,.885)*(.49+.52*lum),snow);
-   c*=1.-.105*weather25;
+   // Both the rock and the inverted reflection use the same sun gap.
+   float gap30=smoothstep(.34,.71,billow25((p.xz-p.y*vec2(1.,-.6625))*.00146+vec2(-.0015,.00079)*sec25));
+   c*=mix(vec3(.78,.84,.91),vec3(1.21,1.115,1.014),gap30*(1.-.72*weather25));
    #ifdef MIRROR25
     c=mix(c,vec3(.086,.201,.19),.22);
    #endif
@@ -189,16 +191,31 @@ function alpine25(T,scene){
   out.v(x+(random()-.5)*.38*w,y+height,z+.29*w*(random()-.5),0,1,t)
   out.tri(first,first+1,first+2)
  }
+ // Estimate the opposing shore using the mapped loop. The trail is
+ // unrolled, so equal-distance pairs meet at the south end. Blend toward
+ // the north–south chord when the hiker rounds that bend.
+ const shoreline30=journey25.points
+ function chord30(i,j){
+  const a=shoreline30[i],b=shoreline30[j]
+  return Math.hypot((a[1]-b[1])*74500,(a[2]-b[2])*111190)
+ }
+ const widths30=Array.from({length:361},(_,i)=>{
+  const j=840+i,across=1200-i
+  const width=chord30(j,across)
+  return width+(.74*chord30(j,840)-width)*curve(225,15,abs(i-180)*5)
+ })
  function coast(s){
-  // The west and east walls recede into the bowl, closing near the outlet.
-  const curve25=curve(4175,4465,s)*curve(6040,5710,s)
-  return 21+curve25*(228+57*sin(s*.0069)+41*sin(.016*s)+37*crags(s/151,29))
+  const i=clamp((s-4200)/1800)*360,k=min(359,floor(i))
+  const w=widths30[k]+(widths30[k+1]-widths30[k])*(i-k)
+  return 26+.82*w+min(1,w/80)*(7*sin(.043*s)+9*crags(s/49,29))
  }
  function wall(s,t){
-  const high=141+212*bowl(s,5030,415)+56*bowl(s,5680,155)
+  const opposite=max(4200,min(6000,10200-s))
+  const bank=profile26(opposite,2)
+  const high=138+225*bowl(s,5030,415)+56*bowl(s,5680,155)+48*bank
   const height=high*(.869+.22*crags(s/157,9)+.125*crags(s/44,5))
   const shelf=.72*crags(s/85,t*4)+.28*crags(s/24,t*11)
-  const setback=15+height*(.48*t+.21*curve(.69,1,t)+.12*curve(.02,.15,t))
+  const setback=15+height*((.48-.12*bank)*t+.21*curve(.69,1,t)+.12*curve(.02,.15,t))
   const fold=height*(.116*shelf+.051*sin(.048*s+2*t))*curve(.0,.19,t)
   return [-coast(s)-setback-fold,lakeY-4+t*height,-s]
  }
@@ -341,7 +358,8 @@ function alpine25(T,scene){
    vec3 c=mix(deep,edge,nearEdge);
    vec3 reflection=day25(dir);
    c=mix(c,reflection,fresnel*.21+riffle);
-   c+=pow(max(0.,dot(dir,normalize(vec3(-.58,.46,-.55)))),260.)*vec3(.31,.28,.21);
+   float glint30=max(0.,dot(dir,normalize(vec3(-.58,.46,-.55))));
+   c+=(pow(glint30,260.)+.26*pow(glint30,36.))*vec3(.48,.42,.31)*(1.-.89*weather25);
    // Rain rings advance at independent phases and broaden near shore.
    vec2 cell=fract(st*2.4)-.5;
    float phase=fract(sec25*1.13+texture2D(noise25,floor(st*2.4)/256.).g);
@@ -419,7 +437,9 @@ function alpine25(T,scene){
   if(!zone)return
   uniforms.aperture25.value=cirque?curve(4130,4196,d)*curve(6070,6004,d):curve(2340,2400,trail)*curve(3435,3375,trail)
   uniforms.sec25.value=seconds
-  uniforms.weather25.value=clamp(((scene.fog?.density??.04)-.035)/.026)
+  // Exposure thins local fog on the lake. Use actual rain for cloud
+  // shadow, surface rings and reflections rather than that thinned fog.
+  uniforms.weather25.value=typeof weather!=='undefined'&&weather?weather.wet26:clamp(((scene.fog?.density??.04)-.035)/.026)
   uniforms.air25.value.copyLinearToSRGB(scene.fog?.color||scene.background)
   let low=d-800,high=d+800
   if(typeof cam!=='undefined'&&cam?.isPerspectiveCamera){

@@ -118,7 +118,7 @@
    },
    {
     "name": "riverClock",
-    "type": "float",
+    "type": "vec2",
     "offset": 512,
     "count": 1,
     "stride": 0,
@@ -401,7 +401,7 @@
    },
    {
     "name": "riverClock",
-    "type": "float",
+    "type": "vec2",
     "offset": 512,
     "count": 1,
     "stride": 0,

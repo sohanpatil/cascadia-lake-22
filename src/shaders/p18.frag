@@ -144,7 +144,9 @@ vec4 linearToOutputTexel( vec4 value ) { return ( sRGBTransferOETF( value ) ); }
    }
    float snow=smoothstep(.78,.92,tag25.x+.61*absN.y+.26*(strata.b-.5)+.32*(detail.a-.5));
    c=mix(c,vec3(.802,.858,.885)*(.49+.52*lum),snow);
-   c*=1.-.105*weather25;
+   // Both the rock and the inverted reflection use the same sun gap.
+   float gap30=smoothstep(.34,.71,billow25((p.xz-p.y*vec2(1.,-.6625))*.00146+vec2(-.0015,.00079)*sec25));
+   c*=mix(vec3(.78,.84,.91),vec3(1.21,1.115,1.014),gap30*(1.-.72*weather25));
    #ifdef MIRROR25
     c=mix(c,vec3(.086,.201,.19),.22);
    #endif

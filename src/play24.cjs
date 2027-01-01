@@ -8,7 +8,15 @@ if(!process.argv.some(a=>['--check','--tour','--silent','--no-window'].includes(
 const ui=require('./ui25.cjs'),opts=ui.options(process.argv)
 if(!process.argv.some(a=>['--check','--tour','--no-window'].includes(a)))g.storage25=require('./storage25.cjs')(process.env.CASCADIA_SAVES)
 const game=require('./dom24.cjs')(g),live=ui.bind(game,opts)
-function step(dt,mode=-1){g.reset24();game.step(dt);m.end(mode)}
+const camera30=game.eval('()=>journal30.pending')
+const develop30=game.eval('jpeg=>journal30.take(jpeg)')
+function step(dt,mode=-1){
+ g.reset24();game.step(dt)
+ if(mode<0&&camera30()){
+  const jpeg=m.end(2)
+  develop30(jpeg?'data:image/jpeg;base64,'+jpeg.toString('base64'):'')
+ }else m.end(mode)
+}
 for(let j=0;j<4;j++)step(1/60,0)
 // Compact the short-lived geometry builders before the first interactive frame.
 global.gc?.()

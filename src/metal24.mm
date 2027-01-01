@@ -191,7 +191,23 @@ METHOD(end24)
  [blit endEncoding];[cmd commit];[cmd waitUntilCompleted];if(cmd.error)NSLog(@"%@",cmd.error);REQUIRE(!cmd.error)
  double duration=(cmd.GPUEndTime-cmd.GPUStartTime)*1e3;cmd=nil;
  napi_value result;
- if(capture)napi_create_buffer_copy(env,1280*720*4,readback.contents,NULL,&result);
+ if(capture==2){
+  // Readback is bottom-up RGBA. Average 2x2 samples for the journal print.
+  NSBitmapImageRep *photo=[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:640 pixelsHigh:360 bitsPerSample:8 samplesPerPixel:3 hasAlpha:NO isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:1920 bitsPerPixel:24];
+  if(!photo)return NULL;
+  auto src=(const unsigned char*)readback.contents;
+  for(int y=0;y<360;y++){
+   auto dst=photo.bitmapData+y*photo.bytesPerRow;
+   for(int x=0;x<640;x++)for(int k=0;k<3;k++){
+    auto p=src+(718-2*y)*5120+x*8+k;
+    *dst++=(p[0]+p[4]+p[5120]+p[5124]+2)/4;
+   }
+  }
+  NSData *jpeg=[photo representationUsingType:NSBitmapImageFileTypeJPEG properties:@{NSImageCompressionFactor:@.85}];
+  if(!jpeg)return NULL;
+  napi_create_buffer_copy(env,jpeg.length,jpeg.bytes,NULL,&result);
+ }
+ else if(capture)napi_create_buffer_copy(env,1280*720*4,readback.contents,NULL,&result);
  else napi_create_double(env,duration,&result);
  return result;
 END

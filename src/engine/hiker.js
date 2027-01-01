@@ -480,7 +480,9 @@ function makeHiker(scene,blue=false) {
       const ridge=Math.cos(angle);
       const bias=side*x*(proximal?21:-18);
       const crimp=Math.cos(angle*1.74+bias);
-      const k=1+zone*(inner*(.035+.082*ridge+.031*crimp)-.026*(1-inner));
+      // Secondary diagonal compression folds die out before the cuffs.
+      const fan=bell(d+(proximal?-.086:.079),.051)*Math.sin(77*d-side*19*x+31*z);
+      const k=1+zone*(inner*(.035+.082*ridge+.031*crimp)-.026*(1-inner))+.041*fan*inner;
       const bunch=zone*inner*((proximal?-.006:.006)-d*.057+.0023*Math.sin(angle));
       p.setXYZ(i,x*k,y+bunch,z*k);
     });
@@ -609,6 +611,7 @@ function makeHiker(scene,blue=false) {
   let pace=0,lead=.335,landing=0,suspension=0;
   let braceAmount=0,stride=.67,transfer=0,twist=0,slope=0,bodyLean=0,step=null;
   let stopBend=0,biasLean=0,scanYaw=0,tired=0;
+  let fitting30=false,loadout30='',strapTime30=0,release30=0;
   let gaze=0,breathing=0,effort=0,turn=0,lastYaw=0;
   // CMU 07_01, as credited alongside the pelvis channels below.
   // FK at 30 Hz. R/L ankle travel, toe pitch, ankle elevation relative
@@ -637,6 +640,32 @@ function makeHiker(scene,blue=false) {
     const damp=rate=>1-Math.exp(-rate*dt),c=Math.cos(yaw),sn=Math.sin(yaw);
     const world=(lateral,forward)=>V(x+c*lateral-sn*forward,0,z-sn*lateral-c*forward);
     const toLocal=p=>V(c*(p.x-x)-sn*(p.z-z),p.y-y,sn*(p.x-x)+c*(p.z-z));
+    // The cedar is laid perpendicular to the trail. Fold its curved crown
+    // into the same contact solver as the terrain, including palms and poles.
+    // Keep the simulation's ground and camera reference free of the bump.
+    let branch30=0,log30=0;
+    if(player&&typeof logs30!=='undefined'&&typeof branches30!=='undefined'){
+      const station=z< -6000?10200+z:-z;
+      for(const d of logs30)if(Math.abs(d-station)<2.1){
+        const floor30=ground,center=z< -6000?d-10200:-d;
+        log30=ease(clamp((1.19-Math.abs(z-center))/.73,0,1));
+        ground=(u,v)=>{
+          const h=floor30(u,v),a=(v-center)/.158;
+          const r=Math.abs(a);
+          if(r>=1.28)return h;
+          // Feather the lip just outside the bark. This keeps a planted
+          // heel from jumping when the toe rolls onto the leading edge.
+          const top=floor30(u,center)+.105+.146*Math.sqrt(Math.max(0,1-a*a));
+          return h+Math.max(0,top-h)*ease(clamp((1.28-r)/.28,0,1));
+        };
+        break;
+      }
+      for(const d of branches30)if(Math.abs(d-station)<2){
+        // Stay low until the trailing pack, not just the visor, is clear.
+        branch30=ease(clamp((1.72-Math.abs(d-station))/.98,0,1));
+        break;
+      }
+    }
     const contact=(a,b,heading)=>{
       const cs=Math.cos(heading),ss=Math.sin(heading);
       const sample=(u,v)=>ground(a+cs*u-ss*v,b-ss*u-cs*v);
@@ -663,12 +692,14 @@ function makeHiker(scene,blue=false) {
       p.y=ground(p.x,p.z);return p;
     };
     // A contact stores the boot and the contralateral pole as a pair in world space.
-    const switched=player?!session?.has(player):session!==null;
+    const packing30=!!player?.packing30;
+    const switched=packing30?!fitting30:fitting30||(player?!session?.has(player):session!==null);
+    fitting30=packing30;
     if(switched)session=player?new WeakSet([player]):null;
     const reset=switched||!lastPos||rig.position.distanceToSquared(lastPos)>.55**2||phase<lastPhase;
     // Per-rig inertial channels in local space. The analytic critically
     // damped response remains bounded across frame times and sudden stops.
-    const gait=reset?(pelvis.userData.gait=new Float64Array(82)):pelvis.userData.gait;
+    const gait=reset?(pelvis.userData.gait=new Float64Array(84)):pelvis.userData.gait;
     const follow=(i,target,rate)=>{
       const error=gait[i]-target,velocity=gait[i+1];
       const delta=(velocity+rate*error)*dt,decay=Math.exp(-rate*dt);
@@ -749,6 +780,35 @@ function makeHiker(scene,blue=false) {
     const grounded=seated||lateralFall;
     const hurt=player?.hurtSide===-1?-1:1;
     const walkingPose=!falling&&!action;
+    // Preview objects are rebuilt by the menu. Only changes in actual
+    // contents trigger the shoulder-strap pull, which can be interrupted.
+    if(packing30){
+      const key=player.items.join('/')+'/'+shoe+'/'+player.layer26;
+      if(reset)strapTime30=0;
+      else if(key!==loadout30&&strapTime30>.81){
+        // Reverse a release in progress, avoiding a jump to neutral
+        // when the player adjusts several pieces in quick succession.
+        strapTime30=.36*clamp((1.2-strapTime30)/.39,0,1);
+      }
+      loadout30=key;strapTime30+=dt;
+    }
+    // The Mac launch screen uses a still preview. Finish settling the
+    // straps on arrival, yielding to the first step or action.
+    if(!packing30){
+      if(reset)release30=player?.elapsed<.1&&player.origin25===-z?0:1;
+      strapTime30=player?.elapsed||0;
+      if(release30||player?.origin25!==-z||!walkingPose||braced||sliding||player?.assist23)
+        release30=Math.min(1,release30+dt/.22);
+    }
+    const fit30=(packing30?1:1-ease(release30))*ease(clamp(strapTime30/.36,0,1))*(1-ease(clamp((strapTime30-.81)/.39,0,1)));
+    const tug30=fit30*ease(clamp((strapTime30-.44)/.26,0,1));
+    const duck30=branch30;
+    // A resting hiker first recovers their breath, then shifts weight
+    // onto the opposite leg and looks out from under the brim.
+    const survey30=walkingPose&&!sliding&&!braced&&!player?.assist23&&speed<.025
+      ?ease(clamp(((player?.resting||0)-2.8)/2.1,0,1))*(1-duck30):0;
+    const watch30=follow(82,survey30,7);
+    const restSide30=watch30*Math.sin(.52*clock+(blue?2.1:0));
     const wear=player?.energy==null?effort:1-clamp(player.energy/Math.max(1,player.cap||100),0,1);
     tired+=(clamp(wear*wear+.46*breathLoad23,0,1)-tired)*(reset?1:damp(4));
     // An exhausted hiker takes shorter steps and spends more of each
@@ -972,7 +1032,7 @@ function makeHiker(scene,blue=false) {
         poleLift=Math.max(poleLift,(ground(q.x,q.z)-q.y+.052)/Math.max(.45,Math.sin(pi*t)));
       }
       const span=L.start.p.distanceTo(target.p);
-      const next={target,pole,shift23:target.shift23,checkedShelf:true,poleLift:Math.min(.32,poleLift),height:clamp(height,.076,.303)*clamp(span/.55,.44,1)};
+      const next={target,pole,shift23:target.shift23,checkedShelf:true,poleLift:Math.min(.32,poleLift),height:clamp(height,.076,.303+.071*log30)*clamp(span/.55,.44,1)};
       const cache=step||next;
       cache.arcFoot=target.p.clone();cache.arcPole=pole.clone();cache.arcYaw=yaw;
       cache.arcHeight=next.height;cache.arcPoleLift=next.poleLift;
@@ -1237,6 +1297,14 @@ function makeHiker(scene,blue=false) {
         };
         bound=Math.max(bound,edge(-1,-.073),edge(1,-.073),edge(-1,.161),edge(1,.161),
                        edge(-1,.044),edge(1,.044));
+        if(log30){
+          // Rolling a toe projects the upper rand past the usual lug probes.
+          // Additional rails are needed only while crossing a fallen trunk.
+          for(const side of [-1,1]){
+            bound=Math.max(bound,edge(side,-.127)-.018,edge(side,-.096),
+              edge(side,-.016),edge(side,.103),edge(side,.194),edge(side,.229)-.018);
+          }
+        }
         if(movingFoot || (moving&&t>.69&&step)){
           // Start unloading the rear heel before the opposite boot lands.
           // Check both the immediate lip and the next 12 cm of its swing.
@@ -1370,10 +1438,16 @@ function makeHiker(scene,blue=false) {
       +blend*(.47*sampleWalk(1)-.009*(arc-.5))
       -.015*Math.abs(bankTurn)-.012*protect-.008*hitch;
     const compressionSlide=.076*skid+.039*lurch+.072*braceStop+.082*catchWeight+.047*stumble;
-    const wanted=y+Math.min(natural-bend23-.045*linking23-.031*rest23-compressionSlide-.067*stopBend-.036*descent-.014*tired,heightLimit);
+    const wanted=y+Math.min(natural-.215*duck30-.018*fit30-bend23-.045*linking23-.031*rest23-compressionSlide-.067*stopBend-.036*descent-.014*tired,heightLimit);
     hipHeight+=(wanted-hipHeight)*(reset?1:damp(12.5));
     if(!falling){const cap=y+heightLimit+.019+.018*Math.abs(turn)+.015*(1-moving); hipHeight-=Math.max(0,hipHeight-cap)*damp(19);}
-    pelvis.position.set(pelvisX,hipHeight-y-.029*hitch,-.014*climbing-.062*foreLoad+.049*stopBend+.027*descent+.012*drive+.012*hitch);
+    // On the far side of the log the free foot drops faster than the
+    // normal pelvis damper. The stance knee yields before the leg stretches.
+    if(log30&&!falling){
+      const excess=hipHeight-(y+heightLimit);
+      hipHeight-=.5*log30*(excess+Math.hypot(excess,.043));
+    }
+    pelvis.position.set(pelvisX+.038*restSide30,hipHeight-y-.029*hitch,.091*duck30-.014*climbing-.062*foreLoad+.049*stopBend+.027*descent+.012*drive+.012*hitch);
     if(grounded){
       // A backward skid lands on the seat; on an oblique spill the outer
       // hip takes the weight. Sample and freeze the resting point at impact.
@@ -1447,7 +1521,12 @@ function makeHiker(scene,blue=false) {
     }
     body.rotation.x+=.072*rebound23-.117*driveUp23-.217*rest23+.023*breathLoad23*breath;
     body.rotation.z+=.047*struck*driveUp23;
+    body.rotation.x-=.409*duck30+.081*log30+.081*fit30-.063*watch30;
+    body.rotation.y+=.143*restSide30-.077*tug30;
+    body.rotation.z+=.051*restSide30+.033*tug30;
+    pelvis.rotation.z-=.074*restSide30;
     if(support23){
+      body.position.z-=.036*pull27*support23;
       body.rotation.x-=(.48-.065*pull27)*support23;
       body.rotation.y+=purchase23.s*(.113+.118*pull27)*support23;
       body.rotation.z-=purchase23.s*.17*support23;
@@ -1489,6 +1568,8 @@ function makeHiker(scene,blue=false) {
     neck.rotation.x-=.062*braking27+stride26*sampleWalk(13)*2.17;
     neck.rotation.z+=.06*reflex26-.038*after26;
     neck.rotation.x-=.085*tired+.087*descent+.042*stopBend;
+    neck.rotation.x+=.22*duck30-.22*fit30+.112*watch30-.091*log30;
+    neck.rotation.y+=.4*restSide30-.104*fit30;
     // Mount the pack to the shoulders, with compression on heel strike.
     neck.rotation.x-=.081*skid+.11*catchWeight+.053*stumble;
     neck.rotation.y-=.128*stagger;
@@ -1531,7 +1612,9 @@ function makeHiker(scene,blue=false) {
     bag.position.z+=.014*braking27-.011*pull27;
     bag.position.y-=.37*impact25;
     bag.position.z+=.23*impact25;
-    bag.position.y-=.013*load23+.008*support23;
+    bag.position.y-=.013*load23+.008*support23+.016*duck30-.026*tug30;
+    bag.position.z-=.012*tug30;
+    bag.rotation.z-=.049*tug30;
     const fabric23=follow(28,clamp(-.7*shoulderLead+.45*pivotLead+.56*stagger+.42*sideVelocity,-1,1),19);
     const cinch23=follow(30,.22*support23+.17*rest23+.23*driveUp23+.11*breathLoad23*breath,23);
     // The outer hem reverses after the torso. Tightening the belt or
@@ -1555,9 +1638,13 @@ function makeHiker(scene,blue=false) {
     const fold27=follow(68,clamp(.41*braking27+.29*arrest27+.19*pull27+.15*rise29+.12*winded29-.16*inhale29,0,1),22-6*soak27);
     const hem=body.morphTargetInfluences;
     hem[0]+=(clamp(shell27+.61*snap26+.36*flutter25+.55*fabric23-.76*transfer+1.8*twist-.17*turn+.24*bodyLean,-1,1)-hem[0])*(reset?1:damp(18));
-    hem[1]+=(clamp(.18+fold27+cinch23+6.4*impact25-31*packLift-.57*liftVelocity+.28*down+.18*braceAmount,0,1)-hem[1])*(reset?1:damp(25));
+    hem[1]+=(clamp(.18+.31*duck30+.24*tug30+fold27+cinch23+6.4*impact25-31*packLift-.57*liftVelocity+.28*down+.18*braceAmount,0,1)-hem[1])*(reset?1:damp(25));
     if(falling){
       neck.rotation.x+=(grounded?-.171:kneel?.203:.49)*down-.12*shock;
+      // Tuck before impact and turn away from the striking shoulder.
+      const tuck=ramp(.054,.254)*(1-ramp(.335,.565));
+      neck.rotation.x-=tuck*(seated?.27:.139);
+      neck.rotation.y+=struck*(.177*tuck-.071*driveUp23);
       bag.position.y+=.031*shock;
       bag.rotation.x-=.134*shock;
       bag.rotation.z+=.088*catchArm*struck;
@@ -1585,7 +1672,11 @@ function makeHiker(scene,blue=false) {
     prevAct7=act7?a7:-1;
     if(act7&&!falling){
       if(snack7){
-        neck.rotation.x+=sip7*(act7.kind===1?.265:-.046);
+        // Two swallows separated by a short pause. The bottle target
+        // follows the lips through both nods and the return to neutral.
+        const swallow=bell(a7-.436,.046)+bell(a7-.59,.047);
+        neck.rotation.x+=sip7*(act7.kind===1?.249+.046*swallow:-.046+.023*Math.sin(a7*39));
+        if(act7.kind===1)body.rotation.x+=.051*sip7;
         body.rotation.y-=.65*raise7;neck.rotation.y-=.37*raise7;
       }else if(dst7){
         const look7=clamp(Math.atan2(-dst7.x,-dst7.z),-1.64,1.64);
@@ -1615,10 +1706,10 @@ function makeHiker(scene,blue=false) {
     const glance=.16*Math.tanh(5*Math.sin(clock*1.84+.73*Math.sin(clock*3.7)))*(1-.83*moving);
     const aim27=linking23?clamp(grip23.x*1.5,-1,1)*linking23:
       support23?purchase23.s*.76*support23:landingPoint?clamp(landingPoint.x*1.68,-.51,.51):0;
-    sight.x+=(clamp(aim27-turn*1.4+glance+(dst7?passSide7*.86*raise7:0),-1,1)-sight.x)*acquire;
-    sight.y+=(clamp(.26+.47*moving+.21*Math.sin(phase*2)*moving+.4*braceAmount-.44*sip7,0,1)-sight.y)*acquire;
+    sight.x+=(clamp(aim27-turn*1.4+glance+.32*restSide30+.27*fit30+(dst7?passSide7*.86*raise7:0),-1,1)-sight.x)*acquire;
+    sight.y+=(clamp(.26+.47*moving+.21*Math.sin(phase*2)*moving+.4*braceAmount-.44*sip7+.45*fit30+.33*log30-.25*watch30,0,1)-sight.y)*acquire;
     sight.z=snack7?sip7*(act7.kind===1?.31:.62+.34*Math.cos(a7*39)):.13*effort*(1+Math.sin(clock*4));
-    lid.value=Math.max(lid.value,wipeNow*.92,.84*shock,.53*lurch,.12*arrest27);
+    lid.value=Math.max(lid.value,.27*duck30,.17*sip7,.11*winded29,wipeNow*.92,.84*shock,.53*lurch,.12*arrest27);
     if(player)player.poleSupport=0;
     neck.updateMatrix();
     body.updateMatrix();
@@ -1784,6 +1875,13 @@ function makeHiker(scene,blue=false) {
       L.lastTipWorld=tip.clone().applyQuaternion(rig.quaternion).add(rig.position);
       L.lastTip8=tip.clone();
       L.prevWrist=wrist.clone();
+      if(fit30>.001){
+        const weight=fit30*(s===1?1:ease(clamp((strapTime30-.13)/.38,0,1)));
+        const hand=V(s*.128,.402-.093*tug30-(s<0?.061:0),-.157-.027*tug30).applyMatrix4(body.matrix);
+        const shaft=tip.clone().sub(wrist).lerp(V(.37*s,-.96,.088),weight).setLength(shaftLength);
+        wrist.lerp(hand,weight).sub(shoulder).clampLength(.184,.586).add(shoulder);
+        tip.copy(wrist).add(shaft);
+      }
       if(wipeNow>.001&&s===1){
         const target=V(-.035+sweep*.137,.692-.028*sweep,-.238).sub(neck.position).applyMatrix4(neck.matrix).applyMatrix4(body.matrix);
         const shaft=tip.clone().sub(wrist).lerp(V(.36,-.9,.12),wipeNow).setLength(shaftLength);
@@ -1793,7 +1891,7 @@ function makeHiker(scene,blue=false) {
       if(act7&&s===passSide7){
         const poleVec=tip.clone().sub(wrist);
         const sip=act7.kind===1, size7=sip?.146:.102;
-        const tilt7=snack7?sip7*(sip?1.75:1.04):0;
+        const tilt7=snack7?sip7*(sip?1.75+.091*Math.sin(39*a7):1.04):0;
         const toolRotation=new T.Quaternion().setFromEuler(new T.Euler(tilt7,-.88*raise7,.14*passSide7*sip7,"YXZ"));
         const offset7=V(-s*.036,.028,-.035);
         if(!falling){
@@ -1880,6 +1978,7 @@ function makeHiker(scene,blue=false) {
       if(!falling&&!act7)elbowGuide.x+=s*(.38*reaction+.21*counter);
       if(wipeNow>.001&&s===1)elbowGuide.lerp(V(.91,-1,-.46),ease(clamp(wipeNow*1.55,0,1)));
       if(act7&&s===passSide7)elbowGuide.lerp(V(.64*s,-1,snack7?-.24:.46),raise7);
+      if(fit30)elbowGuide.lerp(V(s*.74,-1,.22),fit30);
       if(contact23)elbowGuide.lerp(V(s*.59,-.78,.69),contact23);
       const elbow=bend(wrist,shoulder,.297,elbowGuide);
       connect(L.arm,elbow,shoulder,.295);connect(L.sleeve,wrist,elbow,.291);
@@ -1907,6 +2006,7 @@ function makeHiker(scene,blue=false) {
         player.poleSupport=Math.min(1,player.poleSupport+.68*seated*usable);
       }
       L.glove.position.copy(wrist);L.glove.quaternion.copy(L.pole.quaternion);
+      if(fit30)L.glove.rotateY(s*.49*fit30);
       if(contact23) L.glove.rotateY(s*(linkHand23?.48:-.34)*contact23);
     }
   };

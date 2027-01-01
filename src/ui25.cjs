@@ -14,6 +14,7 @@ function bind(host,opt){
    const write=localStorage.setItem.bind(localStorage)
    localStorage.initial25=true
    localStorage.setItem=(key,text)=>{
+    if(key.startsWith('journal30-'))return write(key,text)
     const data=JSON.parse(text)
     data.loadout25={packs:packs.flat(),team:teamKit.slice(),shoes:shoes25.slice()}
     write(key,JSON.stringify(data))
@@ -58,7 +59,7 @@ function bind(host,opt){
   conditions28:weather.clock26+'   '+Math.round(weather.temp26)+' °C',canSave27:!el('save23').disabled,muted27:!!trailAudio.muted,sheltered,shared:game===1?shared:[],msg:state==='pause'?el('saved23').textContent||'':'',
   firstScore:Number.isFinite(raceResult)?raceResult/60:null,
   raceScore:game===2&&finished?(Math.round(elapsed*60)+player.slips*300)/60:null,
-  finished,summary:el('title').textContent||'',log:(state==='done'?el('stats').innerHTML.replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim():''),
+  photo30:journal30.feedback,recap30:journal30.recap,finished,summary:el('title').textContent||'',log:(state==='done'?el('stats').innerHTML.replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim():''),
   players:people.map(p=>({id:p.id,
    weight28:p.balance28||0,braced28:!!p.brace28,
    cue28:({shelter:'tent.fill',pair:'person.2.fill',food:'fork.knife',water:'drop.fill',bench:'chair.fill',blocked:'nosign',grip:'figure.walk'})[fieldCue28(p)]||'',

@@ -5,11 +5,19 @@ Climb through the forest, circle the lake counterclockwise and follow the creek 
 
 Open [Trailward.html](../outputs/Trailward.html) in desktop Chrome to play offline, or launch the locally built Mac app. Each edition keeps its own saves.
 
+## Keep a hiking journal
+
+Press **B** on the trail to photograph the current view without the HUD. Each outing has room for three shots. The shutter leaves time and movement running. Open **Journal** at the trailhead to revisit a picture, browse older hikes or delete an entry. Deletion keeps the playable save.
+
+A photograph creates an entry immediately. Finishing records the route from your chosen start, climbing gain along the elevation profile, time in rain, falls, companions and rescues. Expedition follows the trailing hiker. Each successful race leg gets its own page. For an older save, the rain timer starts when you resume in v30. Journal entries stay on this device in the edition you used. Keep the browser file at the same path and use the same profile.
+
 ## Choose your hike
 
 - **Solo** lets you set the pace. Try **Explore** for gentler footing, **Trek** for a steady challenge or **Expert** for tighter recovery windows.
 - **Expedition** puts two hikers on one keyboard. Pack for each hiker, share the camera and finish together. The pause map tracks whoever is farther back.
 - **Race** gives each player a turn from the trailhead using Orange’s controls. Each fall adds five seconds. Times within 0.1 seconds tie. In the Mac app, press Return to begin the second turn.
+
+Walk from the trailhead to see your hiker step over a fallen cedar at 48 m and duck under a branch at 69 m. Both movements are automatic.
 
 For a first look at the lake, start at **4,190 m** and walk forward. The start menu also offers these spots along the route.
 
@@ -44,6 +52,7 @@ Use Orange’s keys in Solo and for both turns in Race. Blue joins in Expedition
 | Transfer first aid / shelter | F / G | Stick clicks |
 | Take a shelter break | T | D-pad ↑ |
 | Toggle sound | M | D-pad ↓ |
+| Take a journal photo | B | — |
 | Toggle hiking display | H | — |
 | Cycle resolution in Chrome | V | — |
 | Pause | Esc | Menu |

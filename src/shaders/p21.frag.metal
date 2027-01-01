@@ -93,7 +93,8 @@ fragment main0_out main0(main0_in in [[stage_in]], constant Block& _64 [[buffer(
     float3 param = dir;
     float3 reflection = day25(param, noise25, noise25Smplr, _64);
     c = mix(c, reflection, float3((fresnel * 0.20999999344348907470703125) + riffle));
-    c += (float3(0.310000002384185791015625, 0.2800000011920928955078125, 0.20999999344348907470703125) * powr(fast::max(0.0, dot(dir, float3(-0.628913402557373046875, 0.4987933635711669921875, -0.596383392810821533203125))), 260.0));
+    float glint30 = fast::max(0.0, dot(dir, float3(-0.628913402557373046875, 0.4987933635711669921875, -0.596383392810821533203125)));
+    c += ((float3(0.4799999892711639404296875, 0.4199999868869781494140625, 0.310000002384185791015625) * (powr(glint30, 260.0) + (0.2599999904632568359375 * powr(glint30, 36.0)))) * (1.0 - (0.88999998569488525390625 * _64.weather25)));
     float2 cell = fract(st * 2.400000095367431640625) - float2(0.5);
     float phase = fract((_64.sec25 * 1.12999999523162841796875) + noise25.sample(noise25Smplr, (floor(st * 2.400000095367431640625) / float2(256.0))).y);
     float ring = abs(length(cell) - (phase * 0.449999988079071044921875));

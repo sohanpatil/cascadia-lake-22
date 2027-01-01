@@ -1,4 +1,40 @@
-# Trailward v29 · Lake 22
+# Trailward v30 · Catch Twenty-Two
+
+## A short walk
+
+Watch the hands as you adjust supplies in Chrome. Set out and interrupt the strap pull with your first step. Walk over the cedar at 48 m, then under the branch at 69 m. At 278 m, stand on the left beside the split cedar seat to recover if tired.
+
+For a shorter trip, start an Expedition at 4,190 m. Turn toward the cirque and press **B**. Pause, save, close the game and continue. The same journal page can hold two more photographs. **Journal** and **Saved hikes** have independent delete actions.
+
+## Measurements
+
+Native Metal on Intel Iris Plus Graphics 645, 1280 × 720 at 60 Hz, 4× MSAA. These scripted walks turn the camera with audio disabled. The timings exclude startup and use presentation timestamps. Each trailhead run submitted 1,800 frames. Shorter samples used 900 frames at the log and outlet and 720 frames at the branch.
+
+| Lake 22 start | Mode | FPS | 99th percentile | Intervals over 25 ms | Longest |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Trailhead · 0 m | Solo | 59.82 | 16.74 ms | 3 of 1,797 | 50.07 ms |
+| Trailhead · 0 m | Expedition | 59.68 | 16.74 ms | 6 of 1,797 | 50.07 ms |
+| Cedar log · 44 m | Expedition | 59.82 | 16.74 ms | 2 of 897 | 33.40 ms |
+| Low branch · 64 m | Solo | 59.78 | 16.74 ms | 2 of 718 | 33.40 ms |
+| Lake outlet · 4,190 m | Expedition | 59.82 | 16.74 ms | 2 of 897 | 33.39 ms |
+
+Headless Chrome at the trailhead averaged 59.31 FPS solo and 48.81 FPS in Expedition. These are wall times over 600 animation frames with a GPU readback. Metal uses display timestamps. The two measures are different. The short samples cannot establish uninterrupted 60 FPS over the whole trail. Taking a photo also requires a GPU readback and a local write outside the timing runs.
+
+## Regression checks
+
+- Simulated 10.2 km in solo, local co-op, two race legs and a slow braced walk. Each race took 517,209 ticks. Each non-race simulation wrote 40 checkpoints. Graphics and audio were stubbed for the full hikes.
+- Compared 96 rendered views with and without terrain row culling. No pixels exceeded the RGB tolerance. Checked 300 obstacle rays, 20 rest sites, seven landscape stations and follow and orbit cameras around all six low limbs.
+- Tested both rigs at 30 and 60 Hz, including clearance, stride, a mid-gesture interruption, the drinking pose, partner assists and falls.
+- Tested browser photo capture, close and resume, deletion, interrupted input and blocked storage. Captured three real Metal JPEGs, reloaded the hike and checked its completed record. Tested the Mac journal controls in a separate fixture.
+- Checked 80 legacy saves and 400 tampered saves. Legacy hikes begin collecting rain time on resume. Controller inputs were simulated.
+
+## Scope
+
+Only Lake 22 is playable. The shoreline uses map distances and elevation samples. The rock faces, obstacles and benches are artistic interpretations. See the [source notes](https://github.com/sohanpatil/trailward/blob/main/src/geography25.txt). Hiking video descriptions were available. Exact real-world video frames and the original concept image were unavailable for a direct comparison.
+
+The gameplay movies are scripted camera passes through six locations in Chrome. They do not measure frame pacing.
+
+## Trailward v29 · Lake 22
 
 ## How to try it
 

@@ -79,7 +79,7 @@ struct Block
     float3x3 normalMapTransform;
     float4x4 directionalShadowMatrix[1];
     DirectionalLightShadow directionalLightShadows[1];
-    float riverClock;
+    float2 riverClock;
     float4 sole25;
     float3 diffuse;
     packed_float3 emissive;

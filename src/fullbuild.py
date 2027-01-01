@@ -47,6 +47,13 @@ main,save,head=web27.modify(main,save,head)
 main=main.replace('else {updateWeather(0);','else {weather=updateWeather(0);')
 import library
 main,save,head=library.modify(main,save,head)
+main=main.replace('null,bag[1]>0)','null,bag[1]>0,{packing30:true,items:bag,shoe25:shoes25[preview27],layer26:layers26[preview27]})')
+save+='\n'+get('journal30.js')
+main=main.replace('renderer.render(scene,cam);needRedraw=false','renderer.render(scene,cam);journal30.render();needRedraw=false')
+main+='\n;'+get('album30.js')
+head=head.replace('</style>',get('album30.css')+'</style>').replace('<button id="openHikes28"', '<button id="openJournal30" aria-haspopup="dialog">Journal</button><button id="openHikes28"')
+head=head.replace('<section id="ui" hidden>', '<dialog id="album30" aria-label="Hiking journal"></dialog><section id="ui" hidden><div role="status" id="snap30" hidden></div>')
+head=head.replace('<div id="stats">','<img id="cover30" alt="Last trail photograph" hidden><div id="recap30"></div><div id="stats">').replace('<div id="vitals27">','<small>Camera　 B</small><div id="vitals27">')
 chart=get('chart25.js') if Path('chart25.js').exists() else 'function showChart21(){}'
 files=['/*'+get('engine/license')+'*/']+[src(n) for n in 'three maps scanmaps scangeo ferns packmodel skin11 anatomy17 pattern17 character17 hiker weather fx15 sound15 distance15 optimize18 rig19 terrain20 feet25'.split()]+['const journey25='+get('route25.json'),get('bridges25.js'),get('alpine25.js'),get('land25.js'),src('traction13')[src('traction13').index('function footing13'):],lib,get('world25.js'),chart,save,main]
 for i,f in enumerate(files):

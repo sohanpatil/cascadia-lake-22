@@ -27,8 +27,10 @@ PYTHONPATH=. python3 survivalQA/test.py
 node tests25.cjs
 node tests/weather29.cjs
 node tests/forest.cjs
+node tests/scenery30.cjs
+python3 bindcheck24.py
 node bridgecheck25.cjs
-(cd engine && node gait26.cjs && node motion26.cjs && node movement29.cjs)
+(cd engine && node gait26.cjs && node motion26.cjs && node movement29.cjs && node traversal30.cjs)
 ```
 
 For the visual checks, install Playwright Core and desktop Chrome. Use an interactive Mac desktop and leave it idle during timings.
@@ -38,6 +40,10 @@ npm install --no-save --package-lock=false playwright-core
 mkdir -p results
 node tests/interface.cjs
 node tests/library.cjs
+node tests/album30.cjs
+node tests/visibility.cjs
+node tests/photo30.cjs
+clang -fobjc-arc tests/journal30.m -framework Cocoa -o results/journal30 && results/journal30
 node persistence25.cjs
 clang -fobjc-arc tests/saves.m -framework Cocoa -o results/saves && results/saves
 node verifyFull.cjs 0 950 1110 2600 4190 5320 9220

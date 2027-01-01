@@ -42,6 +42,11 @@ deck25.bank=(x,z,y)=>{
   }
   return y
 }
+// Keep the twigs and their cedar limb together as the follow camera passes.
+// Check raw stations because the two legs approach from opposite sides.
+function occludes30(at,distance,cameraZ){
+ return Math.abs(cameraZ+at)<.8||(distance>at+.65&&cameraZ>-at-.8)
+}
 function bridges25(T,scene){
   const {sin,cos,PI,hypot,min,max,abs}=Math
   let seed=258011
@@ -370,6 +375,107 @@ function bridges25(T,scene){
     emit(sign,paint,name+' • lettering',d,d)
     emit(wood,cedar,name+' • post',d,d)
   })
+  // Split cedar at the trailhead. A slatted cap, raised foundation and
+  // twin posts frame the existing sign without changing the atlas.
+  for(const d of [4,10197]){
+   const center=items.find(([m,a])=>a===d&&m.name.endsWith('lettering'))[0].geometry.boundingSphere.center
+   const {x,y,z}=center,b=batch()
+   for(const s of [-1,1]){
+    const u=x+s*.676
+    beam(b,[u,min(y-.56,ground(u,z)-.31),z-.14],[u,y+.48,z-.14],.16,.16,timber)
+    beam(b,[u,y+.35,z-.49],[u,y+.35,z+.25],.09,.09,timber)
+    beam(b,[u,y+.08,z-.12],[u,y+.365,z+.19],.073,.073,timber)
+    for(let i=0;i<8;i++){
+     const t=x-.923+i*.23
+     beam(b,[t,y+.60,z-.13],[t,y+.41,z-.13+s*.48],.24,.048,scale(timber,.54+.24*rnd()))
+    }
+   }
+   beam(b,[x-.99,y+.62,z-.13],[x+.99,y+.62,z-.13],.12,.075,[.61,.65,.38])
+   emit(b,cedar,'Trail 702 • shingled cap',d,d)
+  }
+  // Rest pads are on the hiker's left. Keep the foot lane and the sight
+  // line over the seat clear. Sink each leg into its own patch of ground.
+  for(const d of restSites25){
+   const b=batch(),rail=u=>[path(-d+u)-1.96,-d+u]
+   let top=grade(-d)+.44
+   for(let k=-5;k<=5;k++){
+    const [x,z]=rail(.2*k)
+    top=max(top,ground(x,z)+.23)
+   }
+   for(const s of [-1,1]){
+    const [x,z]=rail(s*.68)
+    for(const u of [-.116,.116])beam(b,[x+u,ground(x+u,z)-.34,z],[x+u,top-.08,z],.123,.141,scale(timber,.70))
+    beam(b,[x-.24,top-.113,z],[x+.24,top-.113,z],.14,.107,scale(timber,.83))
+   }
+   for(const u of [-.15,0,.15]){
+    const [x,z]=rail(-.99),[X,Z]=rail(.99)
+    beam(b,[x+u,top-.04,z],[X+u,top-.04,Z],.142,.08,scale(timber,1.23-.23*abs(u)))
+   }
+   emit(b,cedar,'Split cedar • rest',d-1,d+1)
+  }
+  // Cylindrical contact surfaces, measured vertically from the same
+  // undisturbed tread that drives the rig. Mirror them on the descent.
+  function obstruction(d,high,dir){
+   const b=batch(),base=path(-d),z=-d,steps=36,N=12
+   const h=u=>high?ground(base+dir*min(1.38,max(-1.38,u)),z)+1.648+.033*sin(3*u+(dir>0?d:10200-d))+.38*max(0,u-1.44):ground(base+dir*u,z)+.091
+   function point(i,j){
+    const u=5.4*(i/steps-.5),a=j*2*PI/N
+    const r=high?(.093-.022*u)*(1-.82*deck25.step(1.48,2.7,u)):.149
+    return [base+dir*u,h(u)+r*cos(a),z+dir*r*sin(a)]
+   }
+   for(let i=0;i<steps;i++)for(let j=0;j<N;j++){
+    const a=i*.083,t=j/N
+    quad(b,point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1),
+      scale(high&&cos((j+.5)*2*PI/N)>.55?[.74,1.18,.47]:[.89,.87,.74],.97+.27*cos((j+.5)*2*PI/N)+.12*sin(i*.59)),
+      [t,a,t,a+.083,t+1/N,a+.083,t+1/N,a])
+   }
+   if(high){
+    const x=base-dir*2.54
+    beam(b,[x,h(-2.54)-.74,z],[x+.76*dir,h(-1.78),z],.12,.10,timber)
+   }
+   for(let i=0;i<10;i++){
+    const u=high?-.24*i+.9:(i%2?1:-1)*(1.79+.08*i),x=base+dir*u
+    const y=h(u),s=i%2?1:-1,m=.17+.13*sin(i*41+d)
+    const end=[x+m*dir,y+.12+m*.61,z+s*(.08+m)*dir]
+    beam(b,[x,y,z],end,.029,.032,scale(timber,.74))
+    if(high){
+     beam(b,end,[x+(m+.21)*dir,y+.17+m,z+s*(.04+1.3*m)*dir],.012,.013,timber)
+     beam(b,end,[x+(m+.06)*dir,y+.18+m*.62,z+s*(.17+1.6*m)*dir],.011,.01,timber)
+    }
+   }
+   emit(b,cedar,high?'Overhanging cedar':'Fallen cedar',d-.4,d+.4)
+  }
+  if(typeof logs30!=='undefined'){
+   for(const dir of [-1,1]){
+    for(const d of logs30)obstruction(dir>0?d:10200-d,false,dir)
+    for(const d of branches30)obstruction(dir>0?d:10200-d,true,dir)
+   }
+  }
+  // Driftwood protrudes from the strand at the outlet and the west
+  // shore lookout. Embed the roots in the bank above the water plane.
+  for(const d of [4216,4245,4564,5205,5757,5971]){
+   const b=batch(),level=grade(-4200)-.8
+   for(let i=0;i<3;i++){
+    // Radius tapers toward the submerged end. Extend under the beach
+    // rather than starting at the trail surface, several metres above.
+    const a=-d+i*1.25,s=path(a)-1.94,len=8+rnd()*4+max(0,grade(a)-level-.75)
+    const end=a-2.7+5.4*rnd(),width=.086+.134*rnd(),h=level+.09*rnd()
+    function point(j,k){
+     const f=j/12,t=2*PI*k/9,r=width*(1-.44*f)*(.95+.07*sin(k*23+i))
+     return [s-f*len,h-.23*f+.065*sin(8*f+i)+r*cos(t),a+f*(end-a)+.091*sin(4*f)+r*sin(t)]
+    }
+    for(let j=0;j<12;j++)for(let k=0;k<9;k++){
+     const u=k/9,v=j*.43
+     quad(b,point(j,k),point(j+1,k),point(j+1,k+1),point(j,k+1),scale(timber,.72+.39*cos(u*2*PI)),
+      [u,v,u,v+.43,u+1/9,v+.43,u+1/9,v])
+    }
+    for(let j=4;j<11;j+=2){
+     const p=point(j,0)
+     beam(b,p,[p[0]-.36,p[1]+.29*rnd(),p[2]+.66*(rnd()-.5)],.029,.038,timber)
+    }
+   }
+   emit(b,cedar,'Waterline • driftwood',d-5,d+5)
+  }
   // Keep the bridge deck fixed and vary the stage beneath it. The offsets
   // stay below the lowest crossbeams even at full flow. Backtracking uses
   // the corresponding reach on the opposite side of the path.
@@ -386,6 +492,7 @@ function bridges25(T,scene){
      // Signs face the hiker. As the camera passes behind a sign, keep
      // the pack and both sets of feet visible on screen.
      mesh.visible=distance>=lo-64&&distance<=hi+64
+     if(mesh.visible&&mesh.name==='Overhanging cedar'&&typeof cam!=='undefined'&&occludes30((lo+hi)*.5,distance,cam.position.z))mesh.visible=false
      if(sign&&mesh.visible&&distance>lo-.06&&typeof cam!=='undefined'&&cam.position.z> -lo){
        const dx=mesh.geometry.boundingSphere.center.x-cam.position.x
        const dz=-lo-cam.position.z

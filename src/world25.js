@@ -1,11 +1,14 @@
+// Stations shared by the rig contact probes and the cedar mesh builder.
+// Both are mirrored for the descent by station25().
+const logs30=[48,873,3379],branches30=[69,1234,3670]
 function world25(){
  const lib=plantLibrary25(new T.Scene(),()=>0,()=>-4,60)
- const waterClock={value:0},bootShadow={value:new T.Vector4()}
+ const waterClock={value:new T.Vector2()},bootShadow={value:new T.Vector4()}
  const soil=new T.MeshStandardMaterial({map:tex('trail'),normalMap:tex('trailN'),roughness:.72,vertexColors:true})
  soil.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{duff:{value:tex('floor')},granite:{value:tex('rock')},riverClock:waterClock,sole25:bootShadow})
   s.vertexShader='attribute vec3 zones;varying vec3 weights25;varying vec3 pt25;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nweights25=zones;pt25=position;')
-  s.fragmentShader='uniform sampler2D duff,granite;uniform float riverClock;uniform vec4 sole25;varying vec3 weights25;varying vec3 pt25;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader='uniform sampler2D duff,granite;uniform vec2 riverClock;uniform vec4 sole25;varying vec3 weights25;varying vec3 pt25;\n'+s.fragmentShader.replace('#include <map_fragment>',`
     #include <map_fragment>
     vec2 tile=pt25.xz*vec2(-.128,.213)+pt25.y*.032;
     vec3 floorInk=texture2D(duff,tile).rgb;
@@ -23,10 +26,20 @@ function world25(){
     vec2 aa=pt25.xz-sole25.xy,bb=pt25.xz-sole25.zw;
     float shade=1.-.61*exp(-min(dot(aa,aa),dot(bb,bb))*6.);
     float v=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
-    float sparkle=texture2D(duff,pt25.xz*.33+vec2(.0,-.034)*riverClock).g;
+    float sparkle=texture2D(duff,pt25.xz*.33+vec2(.0,-.034)*riverClock.x).g;
     float pool=smoothstep(.33,.94,weights25.z+sparkle*.41-.14);
     outgoingLight+=vec3(.11,.139,.153)*pool*pow(clamp(v,0.,1.),2.);
-    outgoingLight*=.88+.085*smoothstep(.21,.58,sparkle);
+    // Project gaps in the canopy along the sun vector. The cloud edge
+    // travels across the forest faster than individual boughs sway.
+    vec2 plane30=pt25.xz-pt25.y*vec2(1.,-.6625);
+    float cloud30=.5+.5*sin(dot(plane30,vec2(.108,.144))-.16*riverClock.x);
+    float bough30=sin(dot(plane30,vec2(1.48,.64))+.21*sin(1.39*riverClock.x))+
+                  cos(dot(plane30,vec2(.39,-1.65))+.16*sin(1.18*riverClock.x));
+    float shafts30=smoothstep(.38,1.84,bough30+.72*(sparkle-.5));
+    float clear30=(1.-smoothstep(.034,.058,fogDensity))*(1.-smoothstep(.20,.88,riverClock.y));
+    float light30=clear30*shafts30*(.29+.71*cloud30);
+    outgoingLight*=vec3(.795,.834,.86)+vec3(.93,.68,.43)*light30+.085*smoothstep(.21,.58,sparkle);
+    outgoingLight+=pool*light30*vec3(.24,.21,.165)*v;
     outgoingLight=mix(outgoingLight,vec3(.34,.42,.45)*(.18+sparkle),clamp(pool*(.34+.64*v),0.,.82))*shade;
     #include <opaque_fragment>
   `)
@@ -103,7 +116,7 @@ function world25(){
  function* plot(n){
   if(n>=500){
    const tile=yield* plot(849-n),rotation=new T.Matrix4().makeRotationY(Math.PI).setPosition(0,0,-10200)
-   for(const obj of tile.models){obj.matrix.premultiply(rotation);obj.sphere.applyMatrix4(rotation);if(obj.box)obj.box.applyMatrix4(rotation)}
+   for(const obj of tile.models){if(obj.limb30)obj.limb30=10200-obj.limb30;obj.matrix.premultiply(rotation);obj.sphere.applyMatrix4(rotation);if(obj.box)obj.box.applyMatrix4(rotation)}
    for(const q of tile.trees){q.x=-q.x;q.z=-10200-q.z}
    for(const q of tile.sprigs)q.side29=-q.side29
    tile.lo=n*12;tile.upper=tile.lo+12
@@ -227,6 +240,21 @@ function world25(){
    plant.last29=-1;plant.touched29=false;plant.bend29=0
    plant.side29=side
    sprigs.push(plant)
+  }
+  // Anchor each low limb to a living cedar in the existing instance
+  // batches. The branch itself follows the contact heights in bridges25.
+  for(const d of branches30)if(lo<=d&&d<upper){
+   const z=-d,x=path(z)-2.54
+   const h=u=>ground(path(z)+clamp(u,-1.38,1.38),z)+1.648+.033*sin(3*u+d)+.38*max(0,u-1.44)
+   const y=min(h(-2.54)-.53,ground(x,z)-.26)
+   trees.push({x,z,r:.43})
+   for(const p of trunks[1])put(p,x,y,z,1.05,.89,1.02,d*.72,.91)
+   for(let j=0;j<16;j++){
+    const u=-2.29+j*.31+.075*sin(j*27+d)
+    const scale=.39+.19*sin(j*9+d)
+    put(shrub,path(z)+u,h(u)+.064,z+.06*sin(j*6.94),scale,scale*.82,scale,j*1.511,.93,.71*cos(j),-.31)
+    models[models.length-1].limb30=d
+   }
   }
   return {trees,models,lo,upper,sprigs}
  }
@@ -366,6 +394,7 @@ function world25(){
     for(let k=block.start;k<block.end;k++){
     const {p,matrix,c,sphere:b}=tile.models[k],o=p.obj
     const d2=b.center.distanceToSquared(cam.position)
+    if(tile.models[k].limb30&&occludes30(tile.models[k].limb30,-z,cam.position.z))continue
     if(p.close&&d2<(b.radius*.78+.18)**2)continue
     if(o.count>=p.n||abs(b.center.z-cam.position.z)>p.reach+b.radius||d2>(p.reach+b.radius)**2||!cone.intersectsSphere(b))continue
     const box=tile.models[k].box
@@ -395,7 +424,7 @@ function world25(){
     a.clearUpdateRanges();a.addUpdateRange(dirty*a.itemSize,(o.count-dirty)*a.itemSize);a.needsUpdate=true
    }
   }
-  wind27.value=gustClock29(elapsed);waterClock.value=elapsed
+  wind27.value=gustClock29(elapsed);waterClock.value.set(elapsed,weather.wet26||0)
   bootShadow.value.set(people[0].x,people[0].z,people[1]?.x??100,people[1]?.z??100)
  }
  return {trees:()=>treeList,select,active}

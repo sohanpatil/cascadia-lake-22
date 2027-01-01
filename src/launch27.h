@@ -187,7 +187,7 @@ static const CGFloat profile27[]={
  [ink27(pine27) setFill];NSRectFill(self.bounds);
  Trail27 *t=self.trail;
  if(t.page==0){
-  word27(@"Trailhead",NSMakeRect(32,518,183,52),32,YES,white27,NO);
+  word27(@"Trailhead",NSMakeRect(32,518,140,52),26,YES,white27,NO);
   word27(@"STARTING POINT",NSMakeRect(34,253,183,24),11,YES,pale27,NO);
   word27(@"DIFFICULTY",NSMakeRect(34,208,146,24),11,YES,pale27,NO);
   NSArray *tips=@[@"Gentler footing and lower energy costs.",@"Watch your footing and brace on ledges.",@"Less recovery time and a harder climb."];
@@ -230,7 +230,7 @@ static const CGFloat profile27[]={
    for(int j=0;j<4;j++)word27(rows[i][j],NSMakeRect(cols[j],418-i*33,j==0?130:114,33),14,i==0,i?white27:j==1?sun27:j==2?0x8fcdec:pale27,NO);
   }
   word27(@"Look    Drag or arrows      Recenter    C      Zoom    + / −",NSMakeRect(34,111,416,25),14,NO,pale27,NO);
-  word27(@"T    Shelter       M    Sound       H    Hide interface",NSMakeRect(34,83,416,25),14,NO,pale27,NO);
+  word27(@"T    Shelter     M    Sound     H    Hide interface     B    Photo",NSMakeRect(34,83,416,25),14,NO,pale27,NO);
   word27(@"Esc or Menu    Pause       S or X    Save while paused",NSMakeRect(34,55,420,25),14,NO,pale27,NO);
   word27(@"Counter a slip by pressing the opposite direction.",NSMakeRect(34,19,433,25),14,YES,sun27,NO);
  }
@@ -318,8 +318,10 @@ static Hike28 *read28(NSString *dir,NSInteger game,NSInteger index){
   stroke27([NSBezierPath bezierPathWithRoundedRect:NSInsetRect(b,3,3) xRadius:7 yRadius:7],1,white27);
 }
 @end
+#import "journal30.h"
 @interface Loadout25:NSObject<NSWindowDelegate>{
  NSWindow *panel;
+ Journal30 *journal;
  Trail27 *trail;
  Sheet27 *sheet;
  NSView *plan,*pack,*help,*library28;
@@ -410,6 +412,7 @@ static Hike28 *read28(NSString *dir,NSInteger game,NSInteger index){
 }
 -(void)refresh{
  NSInteger g=trail.game,m=trail.difficulty,k=trail.hiker,origin=trail.origin;
+ journal.hidden=trail.page!=4;sheet.hidden=trail.hidden=trail.page==4;
  plan.hidden=trail.page!=0;pack.hidden=trail.page!=1;help.hidden=trail.page!=2;library28.hidden=trail.page!=3;
  [station selectItemAtIndex:g==2?0:route];station.enabled=g!=2;
  trail.station=titles27()[station.indexOfSelectedItem];
@@ -462,6 +465,7 @@ static Hike28 *read28(NSString *dir,NSInteger game,NSInteger index){
  else if(tag==1){trail.page=1;trail.hiker=0;}
  else if(tag==2)trail.page=2;
  else if(tag==3){trail.page=0;[self loadLibrary28];}
+ else if(tag==70){trail.page=4;[journal open:[self directory28] background:trail.image];}
  else if(tag==7){trail.page=3;page28=0;[self loadLibrary28];}
  else if(tag==8)page28--;
  else if(tag==9)page28++;
@@ -490,6 +494,7 @@ static Hike28 *read28(NSString *dir,NSInteger game,NSInteger index){
  else if(tag>=60&&tag<66)kit[(tag-60)/3]=(tag-60)%3;
  [self refresh];
 }
+-(void)back30:(id)sender{trail.page=0;[self loadLibrary28];[self refresh];}
 -(BOOL)windowShouldClose:(id)sender{cancelled=YES;[NSApp stopModal];return NO;}
 -(void)savePreview:(NSString *)filename{
  NSView *v=panel.contentView;
@@ -511,7 +516,11 @@ static Hike28 *read28(NSString *dir,NSInteger game,NSInteger index){
  pack=[[NSView alloc] initWithFrame:sheet.bounds];[sheet addSubview:pack];
  help=[[NSView alloc] initWithFrame:sheet.bounds];[sheet addSubview:help];
  library28=[[NSView alloc] initWithFrame:sheet.bounds];[sheet addSubview:library28];
- libraryButton=choice27(plan,self,7,NSMakeRect(218,524,157,40),@"Saved hikes");
+ journal=[[Journal30 alloc] initWithFrame:panel.contentView.bounds];[panel.contentView addSubview:journal];
+ Choice27 *closeJournal=choice27(journal,self,71,NSMakeRect(35,517,116,40),@"←   Trailhead");
+ closeJournal.action=@selector(back30:);closeJournal.compact=YES;closeJournal.keyEquivalent=@"\e";
+ choice27(plan,self,70,NSMakeRect(176,524,82,40),@"Journal");
+ libraryButton=choice27(plan,self,7,NSMakeRect(263,524,127,40),@"Saved hikes");
  previous28=choice27(library28,self,8,NSMakeRect(33,21,121,38),@"Previous");
  next28=choice27(library28,self,9,NSMakeRect(323,21,121,38),@"Next");
  for(int i=0;i<4;i++)for(int k=0;k<2;k++){
@@ -522,7 +531,7 @@ static Hike28 *read28(NSString *dir,NSInteger game,NSInteger index){
  [self loadLibrary28];
  trail.difficulty=1;kit[1]=1;
  for(int j=0;j<2;j++){count[j][0]=2;count[j][1]=1;}
- Choice27 *exit=choice27(plan,self,6,NSMakeRect(380,524,64,40),@"Quit");exit.compact=YES;exit.keyEquivalent=@"\e";
+ Choice27 *exit=choice27(plan,self,6,NSMakeRect(391,524,54,40),@"Quit");exit.compact=YES;exit.keyEquivalent=@"\e";
  for(int j=0;j<3;j++){
   Choice27 *b=modes[j]=choice27(plan,self,10+j,NSMakeRect(33,442-74*j,411,67),@[@"Solo",@"Expedition",@"Race"][j]);
   b.glyph=@[@"figure.hiking",@"person.2.fill",@"stopwatch"][j];

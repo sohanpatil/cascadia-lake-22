@@ -182,7 +182,7 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
    label25(duo?@"Blue   IJKL move    O hurry    U brace\nY / P balance    8 / 9 eat or drink\nZ / N assist    3 / 4 and 6 / 7 pass supplies\nF / G swap gear    T shelter":@"Arrows look    C recenter    + / − view\nAt a seat, stop on the left for four seconds.\nRelease movement after a fall, then walk\nagain. Rest to catch your breath.",367,139,w-391,12,0xc6d9d0,NSFontWeightMedium,0,68);
    label25(@"GAMEPAD",367,214,w-393,11,0xf3bc82,NSFontWeightBold);
    label25(@"Sticks move / look    LT brace    RT hurry\nLB / RB balance    X / Y eat or drink\nA assist    B recenter    Menu pause\n← → pass    ↑ shelter    ↓ mute    L3 / R3 gear",367,231,w-391,11,0xe9f3e8,NSFontWeightMedium,0,64);
-   label25(game==2?@"Race attempts start fresh.":@"S or pad X to save when steady",367,298,w-390,12,0xffd8a4);
+   label25(game==2?@"Race attempts start fresh.":@"B   Photo      S or pad X   Save",367,298,w-390,12,0xffd8a4);
   }else{
    label25(@"HIKE LOG",365,76,w-390,11,0xf3bc82,NSFontWeightBold);
    label25(a[@"log"],365,100,w-390,13,0xe9f3e8,NSFontWeightMedium,0,190);
@@ -190,7 +190,7 @@ static void glyph27(NSString *symbol,CGFloat x,CGFloat y,CGFloat size,unsigned c
   label25(a[@"msg"],22,323,w-44,12,0xffce9d,NSFontWeightSemibold,1);
   fill25(24,h-54,w-48,1,0,0x3e5351);
   BOOL next=game==2&&number25(a[@"leg"])==0;
-  label25(paused?(help27?@"The dot follows your weight. Counter the lean or brace.     •     ?    Back":a[@"vitals"]):next?@"Pass the controls to Blue      •      Return or pad A to start":@"R or pad X trailhead      •      ⌘ W close",14,h-35,w-28,13,0xdbebe1,NSFontWeightSemibold,1);
+  label25(paused?(help27?@"The dot follows your weight. Counter the lean or brace.     •     ?    Back":a[@"vitals"]):next?@"Pass the controls to Blue      •      Return or pad A to start":@"R or pad X   Trailhead      •      ⌘ W close",14,h-35,w-28,13,0xdbebe1,NSFontWeightSemibold,1);
  }
 }
 @end
@@ -221,8 +221,8 @@ static void updateHUD25(NSDictionary *a){
  BOOL active=[state isEqual:@"play"];NSArray *players=list25(a[@"players"]);NSArray *shared=list25(a[@"shared"]);
  NSString *dist=[NSString stringWithFormat:@"%.0f",floor(number25(a[@"d"]))];
  NSString *time=clock25(a[@"time"]?:a[@"elapsed"]);
- NSString *msg=str25(a[@"msg"]);
- updatePanel25(0,active?@{@"d":dist,@"time":time,@"weather":str25(a[@"weather"]),@"limit":field25(a[@"limit"]?:@10200)}:nil);
+ NSString *msg=[state isEqual:@"done"]&&[str25(a[@"recap30"]) length]?str25(a[@"recap30"]):str25(a[@"msg"]);
+ updatePanel25(0,active?@{@"d":dist,@"time":time,@"weather":[str25(a[@"photo30"]) length]?str25(a[@"photo30"]):str25(a[@"weather"]),@"limit":field25(a[@"limit"]?:@10200)}:nil);
  NSMutableArray *vitals=[NSMutableArray array],*stats=[NSMutableArray array];
  for(int i=0;i<2;i++){
   if(i>=players.count){updatePanel25(i+1,nil);continue;}

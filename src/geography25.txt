@@ -65,3 +65,14 @@ The game reverses the turns on descent. These are changes of bearing in the gene
 USGS 3DEP terrain is sampled 12 and 26 horizontal metres on each side, perpendicular to the local map chord. The generator blends these gradients, smooths them across adjacent stations and caps extreme slopes. The resulting bank shapes apply outside the walkable tread. Distinct slope blending preserves the modeled talus and lake shore. The main creek crossing now extends about 17 m on either side of the trail with an outer drop based on these gradients. Stone arrangement, individual water steps, boardwalks and sign elevations remain game interpretations. Distance and elevation on the signs refer to the game station. The chart backdrop shows 80 m elevation contours on a coarser 32 m sampling grid, intended as an overview only.
 
 Reproduce the profile by running python3 buildroute25.py and then python3 relief26.py in that order. The second step appends relief26, turns26 and contours26 to route25.json. Run node geocheck26.cjs, node chartcheck26.cjs and node bridgecheck25.cjs for the non-rendering route, chart and bridge checks.
+
+Lake and trail details in v30
+
+Each 5 m game station on the loop now pairs with its counterpart walking the same distance from the opposite end. At stations 4700 and 5500, for example, the two mapped trail points are 452 m apart. The game uses 82% of that chord plus a shoreline offset and small variations for bays and promontories. At the southern bend, where paired points converge, the view turns toward the outlet. Gradients sampled from USGS 3DEP on the uphill side of the opposite bank influence the setback and height of the cirque. The cliffs, snow patches and runoff remain scenic interpretations. These dimensions cannot be used to estimate a real swim, climb or crossing.
+
+The mossy cedar, log steps, bridge, rocks and logs reaching into the water draw on descriptions and captions in Jennie Flaming’s Lake 22 photo guide. The spring hike video description provides a comparison for the transition from wet evergreen cover to the snowy basin. The video itself could not be verified frame by frame. The game depicts an open lake with snow remaining on the ridges. No video or photographs from these references are bundled.
+
+https://www.ordinary-adventures.com/2021/05/lake-22-hike-busy-and-worth-it/
+https://www.youtube.com/watch?v=kdqZSjkh4uU
+
+The trailhead roof, rest seats, fallen logs and low limbs are authored gameplay landmarks. The obstacle positions on the way up and down correspond exactly. To check their contact heights, run node tests/scenery30.cjs from src.
