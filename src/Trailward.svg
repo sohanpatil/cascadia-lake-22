@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#142d37"/><stop offset="1" stop-color="#51847d"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffde89"/><stop offset="1" stop-color="#fa7842"/></linearGradient>
+<clipPath id="field"><rect x="80" y="80" width="864" height="864" rx="202"/></clipPath>
+<path id="fir" d="M0 0l-18 48 9-4-23 52 14-6-28 60 21-7-34 69 54-10v28h10v-28l54 10-34-69 21 7-28-60 14 6-23-52 9 4Z"/>
+</defs>
+<g clip-path="url(#field)">
+<path fill="url(#sky)" d="M0 0h1024v1024H0Z"/>
+<circle cx="615" cy="410" r="201" fill="url(#sun)"/>
+<path fill="#87aba0" d="M0 580l224-185 88 83 142-71 177 146 160-180 233 209v250H0Z"/>
+<path fill="#20404a" d="M0 631l247-148 51 23 166-216 100 133 33-5 195 220 232-85v471H0Z"/>
+<path fill="#fff2d3" d="M298 506l166-216 100 133 33-5 118 133-106-79-35 12-65-69-13 32-34-83-39 94-4-40-71 70 17-35Z"/>
+<path fill="#4c7977" d="M230 640l211-161-36 65 65-48-63 144Zm245-17 61-115 87 80-57-20-17 39Z"/>
+<path fill="#94b8a0" d="M0 630h1024v394H0Z"/>
+<path fill="#457476" d="M0 652h1024v372H0Z"/>
+<path fill="#ffd181" d="M445 630h291l-163 20 113 12-203 23 83-22-94-13 82-7Z"/>
+<path fill="#ffae61" d="M710 690l-249 29 201 9-348 63 85-50-91-25Z"/>
+<g fill="#102a2f"><path d="M0 450L280 672 481 701 286 733 0 710Zm1024 51L733 684 552 703 1024 750Z"/>
+<use href="#fir" x="241" y="468"/><use href="#fir" x="815" y="460"/><use href="#fir" x="865" y="416"/>
+</g>
+<g fill="#091e25"><path d="M0 645Q220 736 507 811L1024 675V1024H0Z"/><use href="#fir" transform="translate(146 300) scale(2.1)"/><use href="#fir" transform="translate(319 552) scale(.9)"/><use href="#fir" transform="translate(926 298) scale(2.1)"/><use href="#fir" transform="translate(743 537) scale(1)"/></g>
+<path fill="#fa8949" d="M397 940Q330 844 536 815T706 734Q818 782 609 844Q486 881 579 955Z"/>
+</g><rect x="82" y="82" width="860" height="860" rx="200" fill="none" stroke="#bce3db" stroke-opacity=".34" stroke-width="4"/>
+</svg>

@@ -1,0 +1,85 @@
+# Trailward · Catch Twenty-Two
+
+**Lake 22, Washington · 10.2 km**  
+Climb through the forest, circle the lake counterclockwise and follow the creek back down. Save some water for the descent. Wet stone can be trickier on the way home.
+
+Open [Trailward.html](../outputs/Trailward.html) in desktop Chrome to play offline, or launch the locally built Mac app. Each edition keeps its own saves.
+
+## Choose your hike
+
+- **Solo** lets you set the pace. Try **Explore** for gentler footing, **Trek** for a steady challenge or **Expert** for tighter recovery windows.
+- **Expedition** puts two hikers on one keyboard. Pack for each hiker, share the camera and finish together. The pause map tracks whoever is farther back.
+- **Race** gives each player a turn from the trailhead using Orange’s controls. Each fall adds five seconds. Times within 0.1 seconds tie. In the Mac app, press Return to begin the second turn.
+
+For a first look at the lake, start at **4,190 m** and walk forward. The start menu also offers these spots along the route.
+
+| Start | What’s ahead |
+| ---: | --- |
+| 0 m | Full climb, lake circuit and descent |
+| 920 m | Twentytwo Creek crossing |
+| 2,400 m | Exposed traverse across loose rock |
+| 4,190 m | First lake view and shoreline walk |
+| 6,000 m | Start of the descent |
+| 9,000 m | Lower falls on the return |
+
+## Controls
+
+Use Orange’s keys in Solo and for both turns in Race. Blue joins in Expedition.
+
+| Action | Orange | Blue | Standard gamepad |
+| --- | --- | --- | --- |
+| Walk | W A S D | I J K L | Left stick |
+| Hurry | Shift | O | RT |
+| Brace or scramble | Space | U | LT |
+| Counter left / right | Q / E | Y / P | LB / RB |
+| Eat / drink | 1 / 2 | 8 / 9 | X / Y |
+| Pass food / water | 3 / 4 | 6 / 7 | D-pad ← / → |
+| Anchor or catch | Z | N | A |
+
+| Shared action | Keyboard and mouse | Standard gamepad |
+| --- | --- | --- |
+| Look around | Arrow keys or drag | Right stick |
+| Recenter | C | B |
+| Zoom | Scroll or − / + | — |
+| Transfer first aid / shelter | F / G | Stick clicks |
+| Take a shelter break | T | D-pad ↑ |
+| Toggle sound | M | D-pad ↓ |
+| Toggle hiking display | H | — |
+| Cycle resolution in Chrome | V | — |
+| Pause | Esc | Menu |
+| Save while paused | **Save hike** in Chrome, S in the app | X |
+
+Gamepad controls were checked with simulated inputs. Physical controllers remain untested.
+
+## Keep your footing
+
+**Hold brace** to slow down before wet rock or to scramble up a ledge. If you skid, keep holding to plant your poles. To recover with a step, tap the direction opposite the slip. For example, if Orange slides left, tap **E**.
+
+After a fall, release the movement keys and press again to get moving. An injury can reduce health, speed and maximum energy for the rest of the hike.
+
+In Expedition, stop beside a braced climber and hold your anchor key to help them up. Use the same key near a slipping partner to catch them.
+
+## Pack for the return
+
+Slow down before eating or drinking. Extra weight makes the climb harder, and an uneven load pulls you sideways. Balance the weight of food and water as you pack.
+
+| Supply | Weight | Restores up to |
+| --- | ---: | --- |
+| Meal | 350 g | 36 energy |
+| Water bottle | 500 g | 24 energy, 35 balance and 55 hydration |
+
+Runners trade rock grip for speed. Sandals make wet crossings harder. The rain shell is a good first choice. Fleece adds 520 g and keeps you warmer but can increase thirst. A windbreaker saves 200 g and cools faster in rain.
+
+**Rest stops** appear along the trail. At the prompt, stand just left of center for four seconds. Each hiker can use each stop once. Taking a later rest closes earlier stops for that hiker.
+
+**Sharing supplies** usually requires both hikers to slow down and come within 2 m. If one hiker runs out of energy, their partner can pass food or water from farther away. A packed shelter gives the team one shared recovery break.
+
+## Save and continue
+
+Solo and Expedition attempt a checkpoint every 250 m when footing is steady and supplies are sufficient. Pause to save manually. Select the same mode and starting point, then choose **Continue** to restore your hike and gear. In Chrome, keep the same browser profile and file location.
+
+A fresh hike in the same slot can overwrite your checkpoint on the next save. Finishing clears that checkpoint. Races do not save.
+
+From pause or results, **R** returns to packing in Chrome or restarts the hike in the Mac app.
+
+The game adapts the real Lake 22 Trail. Distances, turns and landmarks are designed for play. Do not use the game for navigation.

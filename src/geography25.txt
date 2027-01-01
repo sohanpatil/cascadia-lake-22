@@ -1,0 +1,67 @@
+Trailward • Lake 22 • geography for the experimental trail
+
+This is a game reference. The numbers are unsuitable for navigation. The 10,200 m game route includes an ascent, a counterclockwise circuit and a descent. Distances are nominal game stations. Different sources give different lengths for the hike. The return retraces the approach.
+
+Route and elevation
+
+Leg                      Start        Finish       Modeled elevation
+Trailhead to outlet          0 m      4,200 m      329.63 to 738.80 m
+Lakeside circuit         4,200 m      6,000 m      738.25 to 750.78 m
+Return to trailhead      6,000 m     10,200 m      738.80 to 329.63 m
+
+The Washington Trails Association describes 2.7 miles to the outlet and 5.4 miles round trip. The Forest Service describes a roughly one-mile additional circuit. Backpacker describes 6.2 miles total with the loop. The modeled 10.2 km is about 6.34 miles. The game uses whole 300 m sections, with 14 up, six around the lake and 14 back. The model gains 409.17 m net between the trailhead and outlet. It accumulates 482.05 m of uphill travel over all three legs, including small rises on the return and around the lake. That last figure is sensitive to the map and smoothing and is specific to this game.
+
+The Forest Service line for trail #702 has two adjoining records with trail_cn 9051.004574, object IDs 14734779 and 14723257. Their administrative mileposts span 0–1.4 and 1.4–3.9 mi. A local plane using 74,500 m per degree longitude and 111,190 m per degree latitude gives a generalized horizontal approach of 2,831.51 m plus a 1,861.23 m loop. The last vertex is 2.02 m from the outlet junction. The generator connects those two points. The loop starts at the north end, runs along the western bank first, then curves east below the north face of Mount Pilchuck and returns on the eastern bank. The lake should generally lie to the hiker's left in the loop direction.
+
+The mapped approach is substantially shorter than published walking distances. Its lower section contains very long, straight segments. The generator keeps the federal map shape and uses a separate game distance scale between selected landmarks. See the usfs_line_m column in stations25.csv. Coordinates at the 5 m game stations are interpolations. They do not establish a five-meter survey or the exact position of the in-game camera, rocks, footbridges, switchbacks or trees.
+
+The first 300 m reuse the existing lower profile. Its height values are derived from 15 direct USGS terrain samples and 46 interpolations. Elsewhere the generator reads a USGS 3DEP float raster with a 0.00004-degree grid, about 3.0 m east-west and 4.4 m north-south. It samples bilinearly and applies distance-weighted Gaussian smoothing with a standard deviation of 35 game meters on the approach and 25 around the lake. Short blends join the existing profile and the loop. These are estimates of the ground under a generalized centerline. A line displaced horizontally by tens of meters can give significant height errors on a steep slope. The last 4,200 m use exactly the same coordinates and heights as the first 4,200 m in reverse. The steepest modeled 5 m interval in the preserved lower section is 46.2% and the steepest elsewhere is 27.8%. Neither represents a measured tread grade.
+
+Landmark placement
+
+Game m       Interpretation
+0–900        Wet old-growth, moss and roots. Hemple Creek occupies station 100 from a published waypoint whose nearest point is 101 m along the mapped line and roughly 18 m away.
+965          Twentytwo Creek bridge. The WTA description places the major crossing at 0.6 mile. The Backpacker bridge waypoint is about 164 m from the nearest point of the Forest Service line. The marker follows the reported hiking distance and the nearest line longitude. Its map latitude is particularly uncertain.
+1120–2025    Cascades and switchbacks. A lower falls waypoint is about 8 m from the line. The upper falls waypoint is about 117 m from it. The game markers indicate the surrounding area along the main route.
+2415–3375    Talus and valley views. WTA places the open slope between 1.5 and 2.1 miles. The modeled 3,150 m mossy talus landmark is near a hiking waypoint about 3 m from the mapped line. Exact extent and views are approximate.
+3375–4200    Re-entry into forest, then wetlands. The 3,800 m boardwalk marker approximates the final quarter mile in the Backpacker description.
+4200–6000    The outlet junction is within roughly 15 m of the published trail junction. The west shore rock and east-side marsh markers are tied to published waypoints. The south cirque and east shore markers identify regions on the federal map. The outlet crossing is at the end of this loop in the game.
+6000–10200   Return landmarks mirror the outbound positions. Hiking markers describe areas in the source data. The rendered scenes may simplify them.
+
+Sources
+
+USDA Forest Service, National Forest System Trails
+https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TrailNFSPublish_01/MapServer/0
+
+USGS 3DEP digital elevation model, National Map
+https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer
+
+USDA Forest Service, Lake Twenty Two Trail 702
+https://nfs.fs2c.usda.gov/r06/mbs/recreation/trails/lake-twenty-two-trail-702
+
+Washington Trails Association, Lake 22
+https://www.wta.org/go-hiking/hikes/lake-22-lake-twenty-two
+
+Backpacker, Seattle WA, Lake Twenty-Two, route notes and waypoints
+https://www.backpacker.com/trips/seattle-wa-lake-twenty-two/?scope=anon
+
+Reproduction
+
+Run python3 buildroute25.py with Pillow installed in a writable copy of this reference folder. The generator uses cached geo25.geojson, terrain25.tif and profile25-lower.js. Its first lines record the exact public API queries and expected hashes. It verifies trail identity, continuity, closure, raster bounds, point spacing, approach and descent symmetry, landmark order and the preserved initial alignment. It regenerates route25.json and stations25.csv. No network is needed to regenerate these files. The CSV distinguishes raw terrain samples from modeled elevations and map distance from game distance.
+
+How real-world geography affects play in version 26
+
+The game now extracts local bends and terrain cross-sections from those cached inputs. For each of 1,201 stations from the start through the outlet return, the generator computes headings on the 30-game-metre chords before and after the station. Signed heading changes set the direction of local turns. Five major bends in the approach exceed 100 degrees on this measure.
+
+Game station    Change on map    Direction on ascent
+2,390 m         139°             Left
+2,925 m         131°             Right
+3,050 m         125°             Left
+3,385 m         102°             Right
+3,450 m         138°             Left
+
+The game reverses the turns on descent. These are changes of bearing in the generalized map data. The playable trail bends within a forward-moving corridor, so its visual turns are compressed and its world coordinates are local. That keeps terrain streaming, collision checks and the mirrored return on the same station axis. Smaller bends and tread texture remain authored approximations. The chart computes the estimated heading and grade over a 30 m window centered on the selected station, shortened at the endpoints. This grade uses game distance. The gold markers on the map show the five strongest approach bends.
+
+USGS 3DEP terrain is sampled 12 and 26 horizontal metres on each side, perpendicular to the local map chord. The generator blends these gradients, smooths them across adjacent stations and caps extreme slopes. The resulting bank shapes apply outside the walkable tread. Distinct slope blending preserves the modeled talus and lake shore. The main creek crossing now extends about 17 m on either side of the trail with an outer drop based on these gradients. Stone arrangement, individual water steps, boardwalks and sign elevations remain game interpretations. Distance and elevation on the signs refer to the game station. The chart backdrop shows 80 m elevation contours on a coarser 32 m sampling grid, intended as an overview only.
+
+Reproduce the profile by running python3 buildroute25.py and then python3 relief26.py in that order. The second step appends relief26, turns26 and contours26 to route25.json. Run node geocheck26.cjs, node chartcheck26.cjs and node bridgecheck25.cjs for the non-rendering route, chart and bridge checks.

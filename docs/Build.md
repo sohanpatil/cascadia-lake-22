@@ -1,0 +1,41 @@
+# Building Trailward
+
+Start in `src` with Python 3 and Node 24. The baked assets are in `engine`, the Metal programs and textures in `shaders`. The browser and Mac app share one simulation. Git tracks releases. A few source filenames still carry their original numbers.
+
+## Browser
+
+```sh
+cd src
+python3 fullbuild.py
+```
+
+Open `Full25.html` in Chrome. This single file is the game. The downloadable copy in `outputs` is named `Trailward.html`.
+
+## Mac
+
+After the browser build, run `sh pack25` in the same directory on a Mac with Xcode Command Line Tools. Use a standard Node 24 distribution with its headers and LICENSE alongside the bin directory. This builds and locally signs `Trailward.app`, including the runtime, so you can launch it from Finder. Tested on an Intel Mac. The build is ad hoc signed for local use.
+
+For compatibility, native saves still live in the Cascadia folder in Application Support. Browser saves stay with the current browser profile and file path.
+
+## Checks
+
+Run these from `src`.
+
+```sh
+node hikes.cjs stress solo coop slow race
+PYTHONPATH=. python3 survivalQA/test.py
+node tests25.cjs
+(cd engine && node gait26.cjs && node motion26.cjs)
+```
+
+For the visual checks, install Playwright Core and desktop Chrome. Use an interactive Mac desktop and leave it idle during timings.
+
+```sh
+npm install --no-save --package-lock=false playwright-core
+mkdir -p results
+node tests/interface.cjs
+node verifyFull.cjs 0 950 1110 2600 4190 5320 9220
+sh runs26.sh
+```
+
+If a shader changes, run `node capture26.cjs`, `node extra26.cjs`, `python3 translate24.py` and `python3 bindcheck24.py` before packaging. Translation requires glslang and SPIRV-Cross. See [source notes](../src/geography25.txt), [environment credits](Credits.txt), [character credits](credits17.txt) and the [Three.js license](../src/engine/license).

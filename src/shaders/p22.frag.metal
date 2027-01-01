@@ -1,0 +1,109 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Block
+{
+    float4x4 modelMatrix;
+    float4x4 modelViewMatrix;
+    float4x4 projectionMatrix;
+    float4x4 viewMatrix;
+    float3x3 normalMatrix;
+    packed_float3 cameraPosition;
+    uint isOrthographic;
+    packed_float3 air25;
+    float sec25;
+    float weather25;
+    float level25;
+    float aperture25;
+};
+
+struct main0_out
+{
+    float4 pc_fragColor [[color(0)]];
+};
+
+struct main0_in
+{
+    float3 point25 [[user(locn0)]];
+    float3 tag25 [[user(locn1)]];
+};
+
+static inline __attribute__((always_inline))
+float billow25(thread const float2& p, texture2d<float> noise25, sampler noise25Smplr)
+{
+    float _39 = dot(noise25.sample(noise25Smplr, p), float4(0.0419999994337558746337890625, 0.1369999945163726806640625, 0.2579999864101409912109375, 0.563000023365020751953125));
+    return _39;
+}
+
+static inline __attribute__((always_inline))
+float3 day25(thread const float3& ray, texture2d<float> noise25, sampler noise25Smplr, constant Block& _69)
+{
+    float2 p = (ray.xz / float2(fast::max(ray.y + 0.26499998569488525390625, 0.0949999988079071044921875))) * float2(0.180000007152557373046875, 0.13099999725818634033203125);
+    float4 a = noise25.sample(noise25Smplr, (p + float2(0.00031000000308267772197723388671875 * _69.sec25, 0.00016999999934341758489608764648438 * _69.sec25)));
+    float2 param = (p * 2.6400001049041748046875) - float2(0.00039999998989515006542205810546875 * _69.sec25);
+    float cloud = dot(a.yzw, float3(0.063000001013278961181640625, 0.19900000095367431640625, 0.737999975681304931640625)) + (0.2700000107288360595703125 * billow25(param, noise25, noise25Smplr));
+    float light = fast::clamp(dot(ray, float3(-0.628913402557373046875, 0.4987933635711669921875, -0.596383392810821533203125)), 0.0, 1.0);
+    float3 haze = float3(_69.air25) * float3(0.987999975681304931640625, 0.999000012874603271484375, 1.01199996471405029296875);
+    float3 top = mix(float3(0.495999991893768310546875, 0.612999975681304931640625, 0.67599999904632568359375), float3(0.3910000026226043701171875, 0.467999994754791259765625, 0.51499998569488525390625), float3(_69.weather25));
+    float3 veil = mix(top, float3(0.862999975681304931640625, 0.87999999523162841796875, 0.875999987125396728515625) - float3(0.17499999701976776123046875 * _69.weather25), float3(smoothstep(0.20999999344348907470703125, 0.87000000476837158203125, cloud)));
+    float3 skyColor = mix(haze, veil, float3(smoothstep(-0.07999999821186065673828125, 0.61000001430511474609375, ray.y))) + ((float3(0.1360000073909759521484375, 0.120999999344348907470703125, 0.087999999523162841796875) * powr(light, 14.0)) * (1.0 - (0.62999999523162841796875 * _69.weather25)));
+    if (ray.y < 0.4799999892711639404296875)
+    {
+        float2 bearing = fast::normalize(ray.xz + float2(0.0, 9.9999997473787516355514526367188e-05));
+        float2 uv = (bearing * 0.3310000002384185791015625) + (float2(_69.cameraPosition[0], _69.cameraPosition[2]) * 0.00022000000171829015016555786132812);
+        float4 mass = noise25.sample(noise25Smplr, uv);
+        float edge = ((0.134000003337860107421875 + (0.26499998569488525390625 * mass.w)) - (0.082999996840953826904296875 * mass.z)) + (0.0350000001490116119384765625 * mass.x);
+        float tree = 0.007000000216066837310791015625 * noise25.sample(noise25Smplr, (uv * 5.11999988555908203125)).x;
+        float low = ((0.0489999987185001373291015625 + (0.1509999930858612060546875 * mass.z)) + (0.01899999938905239105224609375 * mass.y)) + tree;
+        float crease = noise25.sample(noise25Smplr, ((uv * 2.0) + float2(0.0, ray.y * 0.20000000298023223876953125))).y;
+        float3 base = mix(float3(0.22599999606609344482421875, 0.31400001049041748046875, 0.3300000131130218505859375), float3(_69.air25), float3((0.540000021457672119140625 + (0.23000000417232513427734375 * _69.weather25)) + (0.119999997317790985107421875 * crease)));
+        skyColor = mix(skyColor, base, float3(0.7400000095367431640625 * (1.0 - smoothstep(edge - 0.00200000009499490261077880859375, edge + 0.0030000000260770320892333984375, ray.y))));
+        skyColor = mix(skyColor, base * float3(0.699999988079071044921875, 0.7799999713897705078125, 0.7799999713897705078125), float3(0.829999983310699462890625 * (1.0 - smoothstep(low - 0.00200000009499490261077880859375, low + 0.00200000009499490261077880859375, ray.y))));
+        skyColor = mix(skyColor, float3(_69.air25), float3(0.2800000011920928955078125 * (1.0 - smoothstep(-0.0350000001490116119384765625, 0.075999997556209564208984375, ray.y))));
+    }
+    return skyColor;
+}
+
+static inline __attribute__((always_inline))
+float3 mist25(thread const float3& rgb, thread const float3& p, texture2d<float> noise25, sampler noise25Smplr, constant Block& _69)
+{
+    float d = length(p - float3(_69.cameraPosition));
+    float2 param = ((p.zy + (p.xx * 0.4099999964237213134765625)) * float2(0.001599999959580600261688232421875, 0.0041999998502433300018310546875)) + (float2(0.000600000028498470783233642578125, 9.9999997473787516355514526367188e-05) * _69.sec25);
+    float cloud = billow25(param, noise25, noise25Smplr);
+    float band = exp((-abs(((p.y - _69.cameraPosition[1u]) - 57.0) - (80.0 * (cloud - 0.5)))) * 0.01899999938905239105224609375);
+    float air = 1.0 - exp((-d) * (0.000959999975748360157012939453125 + (0.0007900000200606882572174072265625 * _69.weather25)));
+    float3 c = mix(rgb, float3(_69.air25), float3(air * 0.829999983310699462890625));
+    c = mix(c, float3(_69.air25), float3((((0.2599999904632568359375 + (0.36000001430511474609375 * _69.weather25)) * band) * smoothstep(0.36000001430511474609375, 0.87999999523162841796875, cloud)) * smoothstep(45.0, 169.0, d)));
+    float3 mid27 = mix(float3(_69.cameraPosition), p, float3(0.540000021457672119140625));
+    float2 param_1 = (mid27.xz * 0.00209999992512166500091552734375) + float2(_69.sec25 * 0.001300000003539025783538818359375, 0.0);
+    float bank27 = billow25(param_1, noise25, noise25Smplr);
+    float veil27 = exp((-0.0309999994933605194091796875) * abs(((mid27.y - _69.cameraPosition[1u]) - 18.0) + (65.0 * (bank27 - 0.5))));
+    c = mix(c, float3(_69.air25), float3(((0.2899999916553497314453125 * veil27) * smoothstep(50.0, 285.0, d)) * smoothstep(0.36000001430511474609375, 0.670000016689300537109375, bank27)));
+    if (d > 505.0)
+    {
+        float3 param_2 = fast::normalize(p - float3(_69.cameraPosition));
+        c = mix(c, day25(param_2, noise25, noise25Smplr, _69), float3(smoothstep(505.0, 795.0, d)));
+    }
+    return mix(float3(_69.air25), c, float3(_69.aperture25));
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant Block& _69 [[buffer(0)]], texture2d<float> noise25 [[texture(0)]], sampler noise25Smplr [[sampler(0)]])
+{
+    main0_out out = {};
+    float fall = in.tag25.y;
+    float2 p = float2((in.tag25.x * 0.041000001132488250732421875) + in.tag25.z, (fall * 0.660000026226043701171875) + (_69.sec25 * 0.02899999916553497314453125));
+    float4 s = noise25.sample(noise25Smplr, p);
+    float plume27 = noise25.sample(noise25Smplr, ((p * float2(2.2999999523162841796875, 1.7000000476837158203125)) + float2(0.0030000000260770320892333984375 * sin(fall * 12.0), _69.sec25 * 0.0430000014603137969970703125))).y;
+    float width = (((0.189999997615814208984375 + (0.2899999916553497314453125 * plume27)) + (0.3499999940395355224609375 * s.y)) + (0.2800000011920928955078125 * s.w)) + (0.1599999964237213134765625 * (1.0 - fall));
+    float a = ((1.0 - smoothstep(0.1599999964237213134765625, 0.9700000286102294921875, abs(in.tag25.x) / width)) * smoothstep(0.0, 0.12999999523162841796875, fall)) * (1.0 - smoothstep(0.925000011920928955078125, 1.0, fall));
+    float3 foam = mix(float3(0.5099999904632568359375, 0.609000027179718017578125, 0.624000012874603271484375), float3(0.82700002193450927734375, 0.894999980926513671875, 0.894999980926513671875), float3((s.x * 0.550000011920928955078125) + (s.w * 0.449999988079071044921875)));
+    float3 param = foam;
+    float3 param_1 = in.point25;
+    out.pc_fragColor = float4(mist25(param, param_1, noise25, noise25Smplr, _69), (a * _69.aperture25) * (0.670000016689300537109375 + (0.3300000131130218505859375 * plume27)));
+    return out;
+}
+
