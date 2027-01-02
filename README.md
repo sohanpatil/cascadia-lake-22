@@ -28,9 +28,21 @@ The whole game is in that one file, and it runs offline.
 | Arrow keys | Look around |
 | `Shift` | Hurry |
 | `Space` | Steady yourself |
+| `H` | Show or hide health, energy and weather |
+| `M` | Sound on or off |
 | `Esc` | Pause |
 
 Player two's keys and everything else are in the [guide](docs/Guide.md).
+
+## Play with music
+
+This version has rain, wind and footsteps but no soundtrack, so bring your own:
+
+1. Start a playlist in Spotify or any other music app.
+2. In the game, press `Esc` and turn on **Music mix**. The rain and wind drop back and your footsteps stay clear.
+3. Press `Esc` again and walk.
+
+The next version comes with its own soundtrack by [Scott Buckley](https://www.scottbuckley.com.au).
 
 ## Build the Mac app
 
