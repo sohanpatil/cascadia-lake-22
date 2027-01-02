@@ -1,4 +1,4 @@
-![A hiker with a yellow bag on their pack crossing a wooden bridge over a fast creek in the rain](docs/art/creek-bridge.jpg)
+![Trailward, a hiking game. You promised a friend you’d reach the lake together. Now you’re carrying their ashes. A hiker with a yellow bag on their pack walks past a Twentytwo Creek sign toward a bridge in the mist.](docs/art/hero.jpg)
 
 *Pictures are from the version in development. The download below is an earlier one.*
 
@@ -60,7 +60,7 @@ Check it at http://localhost:8000, then upload the `site` folder to any static h
 
 ## Catch Twenty-Two
 
-![Two hikers on a misty forest trail, with a deer ahead](docs/art/expedition.jpg)
+![Three scenes: crossing the bridge over the creek, two players with a deer ahead, and stepping stones through a flooded stretch of trail](docs/art/trail.jpg)
 
 Up through the forest to Lake 22, around the shore and back down, 10.2 km in all. It rains a lot and the rocks get slippery. To skip straight to the lake, start at 4,190 m.
 
