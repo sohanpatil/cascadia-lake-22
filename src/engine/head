@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trailward · Catch Twenty-Two · Lake 22</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trailward</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f6f4e9;background:#13211f;font:14px/1.45 system-ui;overflow:hidden;user-select:none}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}[hidden]{display:none!important}
 #ui,#start,#result,#pause{position:absolute;inset:0;pointer-events:none}#ui{background:linear-gradient(#07161255,transparent 20%,transparent 74%,#06100999);text-shadow:0 1px 4px #000}

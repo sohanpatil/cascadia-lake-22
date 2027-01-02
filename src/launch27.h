@@ -147,13 +147,39 @@ static void bg27(NSImage *image,NSRect box,CGFloat pan){
 static const CGFloat profile27[]={
 329.6,326.2,349.5,378.6,403.9,423.8,431.9,449.3,454.2,453.7,449.8,440.2,447.6,454.1,460.5,463.9,479.7,505.7,530.2,546.2,562.5,569.9,577.0,584.7,596.4,604.7,616.6,626.3,637.0,648.3,660.2,673.5,681.0,693.2,705.2,711.8,720.3,727.3,732.6,736.3,739.0,738.8,738.8,745.6,747.5,745.3,746.1,741.7,740.9,745.4,746.7,742.7,740.5,739.1,748.2,749.3,744.0,741.8,742.0,739.1,738.8,738.8,739.0,736.3,732.6,727.3,720.3,711.8,705.2,693.2,681.0,673.5,660.2,648.3,637.0,626.3,616.6,604.7,596.4,584.7,577.0,569.9,562.5,546.2,530.2,505.7,479.7,463.9,460.5,454.1,447.6,440.2,449.8,453.7,454.2,449.3,431.9,423.8,403.9,378.6,349.5,326.2,329.6
 };
-@implementation Trail27
+@implementation Trail27 {
+ NSArray<NSArray<NSString *> *> *upcomingTrails;
+}
+-(instancetype)initWithFrame:(NSRect)frame {
+ if((self=[super initWithFrame:frame])){
+  upcomingTrails=@[@[@"Si You at the Top",@"Mount Si"],@[@"You've Got Mailbox",@"Mailbox Peak"],
+                   @[@"Hoh No",@"Hoh Rainforest"],@[@"What the Helens",@"Mount St. Helens"],
+                   @[@"The Disenchantments",@"the Enchantments"]];
+  NSMutableString *text=[NSMutableString stringWithString:@"Trailward. Selected trail, Catch Twenty-Two, Lake 22. Coming next."];
+  for(NSArray *row in upcomingTrails)
+   [text appendFormat:@" %@, %@, unavailable.",row[0],row[1]];
+  self.accessibilityElement=YES;
+  self.accessibilityRole=NSAccessibilityStaticTextRole;
+  self.accessibilityValue=text;
+ }
+ return self;
+}
 -(void)drawRect:(NSRect)dirty{
  bg27(self.image,self.bounds,.12);
- mark27(39,535);
- word27(@"T R A I L W A R D",NSMakeRect(84,527,250,33),15,YES,white27,NO);
- word27(@"LAKE 22    /    WASHINGTON    /    TRAIL 702",NSMakeRect(40,228,430,26),12,YES,sun27,NO);
- word27(@"Catch Twenty-Two",NSMakeRect(37,147,451,84),47,YES,white27,NO);
+ [[ink27(0x051412) colorWithAlphaComponent:.47] setFill];
+ NSRectFillUsingOperation(self.bounds,NSCompositingOperationSourceOver);
+ mark27(40,523);
+ word27(@"Trailward",NSMakeRect(84,485,370,76),55,YES,white27,NO);
+ word27(@"SELECTED TRAIL",NSMakeRect(40,441,400,24),12,YES,sun27,NO);
+ word27(@"Catch Twenty-Two",NSMakeRect(39,397,285,44),27,YES,white27,NO);
+ word27(@"Lake 22",NSMakeRect(332,397,120,44),18,YES,sun27,NO);
+ word27(@"COMING NEXT",NSMakeRect(40,347,400,26),12,YES,sun27,NO);
+ int y=308;
+ for(NSArray *row in upcomingTrails){
+  word27(row[0],NSMakeRect(40,y,224,32),16,YES,white27,NO);
+  word27(row[1],NSMakeRect(276,y,182,32),15,NO,pale27,NO);
+  y-=34;
+ }
  word27([NSString stringWithFormat:@"From %@    ·    %.2f km",self.station,(10200-self.origin)/1000.],NSMakeRect(40,128,422,24),15,NO,white27,NO);
  for(int k=0;k<2;k++){
   NSBezierPath *line=[NSBezierPath bezierPath];

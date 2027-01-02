@@ -51,7 +51,18 @@ button{transition:background .14s,color .14s}
 .aside27 .eyebrow,#load .eyebrow{display:flex;align-items:center;color:var(--ice);font-size:14px;letter-spacing:5px;font-weight:700}
 .aside27 .eyebrow svg,#load .eyebrow svg{width:48px;height:35px;color:var(--amber)}
 .aside27 h1,#start .aside27 h1{font-size:clamp(31px,4vw,77px);font-weight:500;line-height:1.04;margin:7px 0 14px;letter-spacing:-.06em}
-.aside27 .range27{font-size:12px;font-weight:600;letter-spacing:2.8px;text-transform:uppercase}
+.aside27 .title44{display:flex;align-items:center;gap:14px}
+.title44 svg{width:42px;color:var(--amber)}
+.aside27 .trail44{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.aside27 .current44{font-size:clamp(18px,2vw,26px);font-weight:600;letter-spacing:-.035em;margin:4px 0 16px}
+.current44 span{color:var(--amber);font-size:16px;letter-spacing:0}
+.aside27 .future44{margin:18px 0 0;padding:14px 16px;background:#061913d9;border-radius:10px}
+.future44 .status44{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.future44 ul{list-style:none;margin:7px 0 0;padding:0}
+.future44 li{padding:5px 0;font-size:15px}
+.future44 li+li{border-top:1px solid var(--soft)}
+.future44 span{font-size:13px;color:var(--mist)}
+.aside27 .range27{color:var(--amber);font-size:12px;font-weight:600;letter-spacing:2.8px;text-transform:uppercase}
 .aside27 .base27{margin-top:24px}
 #packRoute,#pauseRoute{font-size:14px}
 :is(#packRoute,#pauseRoute) details{margin:0!important;min-width:260px}
@@ -188,9 +199,23 @@ def modify(main,save,head):
     def select(id):
         return search(f'<select id="{id}".*?</select>',head).group().replace('<select ',f'<select aria-label="{ {"shoes25":"Footwear","layer26":"Outerwear","start25":"Starting point"}[id] }" ')
     brand=part('<div class="eyebrow">','<h1>').replace('Trailward　/　01','Trailward')
+    trails = [
+        ('Si You at the Top', 'Mount Si'),
+        ("You've Got Mailbox", 'Mailbox Peak'),
+        ('Hoh No', 'Hoh Rainforest'),
+        ('What the Helens', 'Mount St. Helens'),
+        ('The Disenchantments', 'the Enchantments'),
+    ]
+    rows = ''.join(f'<li class="trail44" aria-disabled="true">{name} <span>{place}</span><span class="status44"> unavailable</span></li>' for name, place in trails)
+    future = f'<section class="future44"><div class="range27" id="next44">Coming next</div><ul role="list" aria-labelledby="next44">{rows}</ul></section>'
+    mark = part('<div class="eyebrow">','</svg>').split('>',1)[1] + '</svg>'
     def aside(kind):
-        return f'''<aside class="aside27">{brand}
-        <div class="base27"><div class="range27">Lake 22　 /　 Washington</div><h1>Catch Twenty-Two</h1><div class="rail27"><i id="{kind}Fill27"></i></div><div id="{kind}Route"></div></div></aside>'''
+        return f'''<aside class="aside27">
+        <div class="title44"><span aria-hidden="true">{mark}</span><h1>Trailward</h1></div>
+        <div class="base27"><div class="range27">Selected trail</div>
+        <div class="trail44 current44">Catch Twenty-Two <span>Lake 22</span></div>
+        <div class="rail27"><i id="{kind}Fill27"></i></div><div id="{kind}Route"></div>
+        {future if kind == 'pack' else ''}</div></aside>'''
     game=part('<div class="modes" id="playtype">','<div class="sub" id="description">')
     for name,art in [('Solo','person'),('Expedition','pair'),('Race','flag')]:
         game=game.replace('<button>'+name,'<button>'+icon(art)+name)
