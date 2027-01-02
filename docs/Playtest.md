@@ -4,7 +4,7 @@ Start at the outlet in Expedition. Point toward the snowmelt with **5** or **0**
 
 ## Visual benchmark
 
-[Compare the six views](https://github.com/sohanpatil/trailward/blob/main/docs/art/benchmark31.jpg) from the same camera. Before development, we captured v30 with a fixed random seed and six scripted starts. The v31 run reused those poses, times and fields of view at 1280 × 720. Blind reviewers saw letters in place of version names. The final reviewer compared both columns with the original ascent and boardwalk artwork. These scores are subjective. The creek and talus have no direct equivalent in the art.
+Before development, we captured v30 with a fixed random seed and six scripted starts. The v31 run reused those poses, times and fields of view at 1280 × 720. Blind reviewers saw letters in place of version names. The final reviewer compared both columns with the original ascent and boardwalk artwork. These scores are subjective. The creek and talus have no direct equivalent in the art.
 
 | Station | Concept match, v30 → v31 | Realism, v30 → v31 |
 | --- | --- | --- |

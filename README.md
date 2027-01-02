@@ -64,4 +64,4 @@ Up through the forest to Lake 22, around the shore and back down, 10.2 km in all
 
 The route and elevation follow the real trail. The rocks, logs and waterfalls are invented, so bring a real map to the real one.
 
-[Trail notes](docs/Trails.md) · [Gameplay video](outputs/Trailward.mp4) · [Build details](docs/Build.md) · [Credits](docs/Credits.txt)
+[Trail notes](docs/Trails.md) · [Build details](docs/Build.md) · [Credits](docs/Credits.txt)
