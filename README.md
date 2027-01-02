@@ -2,37 +2,66 @@
 
 # Trailward
 
-Trailward is a hiking game about real trails in the Pacific Northwest. One trail is playable now, and more are on the way.
+A hiking game about real trails in the Pacific Northwest, for one player or two on the same keyboard.
 
-You can play alone or with a second person on the same keyboard.
+**Out now:** Catch Twenty-Two (Lake 22)
 
-## Trails
+**Next up**
+- Si You at the Top (Mount Si)
+- You've Got Mailbox (Mailbox Peak)
+- Hoh No (Hoh Rainforest)
+- What the Helens (Mount St. Helens)
+- The Disenchantments (the Enchantments)
 
-| | Trail | Where |
-| --- | --- | --- |
-| **Play now** | **Catch Twenty-Two** | Lake 22 |
-| Coming next | Si You at the Top | Mount Si |
-| Coming next | You've Got Mailbox | Mailbox Peak |
-| Coming next | Hoh No | Hoh Rainforest |
-| Coming next | What the Helens | Mount St. Helens |
-| Coming next | The Disenchantments | The Enchantments |
+## Play in your browser
 
-These five aren't in the game yet, and the order may change.
+1. Open [Trailward.html](https://github.com/sohanpatil/trailward/blob/main/outputs/Trailward.html) and click the download icon.
+2. Open the downloaded file in Chrome on a computer.
 
-## Play it
+The whole game is in that one file, and it runs offline.
 
-Download [Trailward.html](https://github.com/sohanpatil/trailward/blob/main/outputs/Trailward.html) with the download button on that page, then open it in Chrome on a computer. It works offline.
+| Key | |
+| --- | --- |
+| `W A S D` | Walk |
+| Arrow keys | Look around |
+| `Shift` | Hurry |
+| `Space` | Steady yourself |
+| `Esc` | Pause |
 
-`W A S D` to walk, arrow keys to look around, `Shift` to hurry, `Space` to steady yourself. `Esc` pauses. The rest of the controls, including player two's, are in the [guide](docs/Guide.md).
+Player two's keys and everything else are in the [guide](docs/Guide.md).
 
-## Trail 1: Catch Twenty-Two
+## Build the Mac app
+
+You need Python 3, Apple's command line tools (`xcode-select --install`) and [Node 24](https://nodejs.org/en/download). Get Node as the standalone `.tar.gz` and add its `bin` folder to your `PATH`.
+
+```sh
+git clone --depth 1 https://github.com/sohanpatil/trailward.git
+cd trailward/src
+python3 fullbuild.py
+sh pack25
+open Trailward.app
+```
+
+Drag `Trailward.app` into Applications to keep it. Tested on an Intel Mac.
+
+## Put it on a website
+
+From the `trailward` folder:
+
+```sh
+mkdir site
+cp outputs/Trailward.html site/index.html
+python3 -m http.server -d site
+```
+
+Check it at http://localhost:8000, then upload the `site` folder to any static host. There is no server or database to set up.
+
+## Catch Twenty-Two
 
 ![The trailhead, the creek crossing and the talus slope](docs/art/ascent.jpg)
 
-You walk up through the forest to Lake 22, go around it, and come back down. It rains a lot, and the rocks get slippery.
+Up through the forest to Lake 22, around the shore and back down, 10.2 km in all. It rains a lot and the rocks get slippery. To skip straight to the lake, start at 4,190 m.
 
-The full loop is 10.2 km and takes a while. For a shorter walk, pick a later starting point from the menu. 4,190 m puts you right at the lake.
+The route and elevation follow the real trail. The rocks, logs and waterfalls are invented, so bring a real map to the real one.
 
-The route and elevation are based on the real trail. Individual rocks, logs and waterfalls are made up, so don't use this to find your way around. [Trail notes](docs/Trails.md)
-
-[Gameplay video](outputs/Trailward.mp4) · [Building from source](docs/Build.md) · [Credits](docs/Credits.txt)
+[Trail notes](docs/Trails.md) · [Gameplay video](outputs/Trailward.mp4) · [Build details](docs/Build.md) · [Credits](docs/Credits.txt)
