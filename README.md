@@ -1,4 +1,6 @@
-![A hiker in an orange jacket walking beside a mountain lake](docs/art/trailward.jpg)
+![A hiker with a yellow bag on their pack crossing a wooden bridge over a fast creek in the rain](docs/art/creek-bridge.jpg)
+
+*Pictures are from the version in development. The download below is an earlier one.*
 
 # Trailward
 
@@ -58,7 +60,7 @@ Check it at http://localhost:8000, then upload the `site` folder to any static h
 
 ## Catch Twenty-Two
 
-![The trailhead, the creek crossing and the talus slope](docs/art/ascent.jpg)
+![Two hikers on a misty forest trail, with a deer ahead](docs/art/expedition.jpg)
 
 Up through the forest to Lake 22, around the shore and back down, 10.2 km in all. It rains a lot and the rocks get slippery. To skip straight to the lake, start at 4,190 m.
 
